@@ -245,6 +245,54 @@
     ids.forEach(k => el[k].addEventListener('input', upd)); upd();
   })();
 
+  /* Widget: exemplo de MLP (2 entradas → 3 escondidos → 1 saída, degrau, pesos à mão) */
+  (() => {
+    const s = $('a4-mlp'); if (!s) return;
+    const H = [
+      { w: [1, 0], b: -5, nm: 'h₁ · a luz mudou', f: 'x₁ − 5 ≥ 0' },
+      { w: [0, 1], b: -3, nm: 'h₂ · tem contorno', f: 'x₂ − 3 ≥ 0' },
+      { w: [1, -2], b: -4, nm: 'h₃ · só luz (nuvem?)', f: 'x₁ − 2x₂ − 4 ≥ 0' }];
+    const WO = [1, 1, -2], BO = -1;
+    const x1 = $('a4-mx1'), x2 = $('a4-mx2'), g = mk5(s, 'g', {});
+    const IX = 90, IY = [170, 400], HX = 450, HY = [90, 280, 470], OX = 740, OY = 280, RX = 915;
+    const upd = () => {
+      const x = [+x1.value, +x2.value];
+      $('a4-mx1o').textContent = x[0]; $('a4-mx2o').textContent = x[1];
+      const hz = H.map(h => h.w[0] * x[0] + h.w[1] * x[1] + h.b), hv = hz.map(z => z >= 0 ? 1 : 0);
+      const oz = WO.reduce((a, w, k) => a + w * hv[k], BO), y = oz >= 0 ? 1 : 0;
+      g.innerHTML = '';
+      const line = (xa, ya, xb, yb, w, on) => mk5(g, 'line', { x1: xa, y1: ya, x2: xb, y2: yb, stroke: w === 0 ? '#33302C' : w > 0 ? COB : GRY, 'stroke-width': w === 0 ? 2 : 2 + Math.abs(w) * 4, 'stroke-dasharray': w === 0 ? '6 8' : 'none', opacity: on ? 1 : .35, 'stroke-linecap': 'round' });
+      H.forEach((h, k) => IY.forEach((iy, i) => line(IX, iy, HX, HY[k], h.w[i], x[i] > 0)));
+      H.forEach((h, k) => line(HX, HY[k], OX, OY, WO[k], hv[k]));
+      [['+1', 590, 150], ['+1', 590, 268], ['−2', 590, 400]].forEach(([t, tx, ty]) => mk5(g, 'text', { x: tx, y: ty, 'text-anchor': 'middle', style: 'font:500 24px var(--f-mono);fill:#F7F5F1' }, t));
+      IY.forEach((iy, i) => {
+        mk5(g, 'circle', { cx: IX, cy: iy, r: 54, fill: '#0D0D0D', stroke: '#D8D3CB', 'stroke-width': 3 });
+        mk5(g, 'text', { x: IX, y: iy + 16, 'text-anchor': 'middle', style: 'font:700 44px var(--f-body);fill:#F7F5F1' }, String(x[i]));
+        mk5(g, 'text', { x: IX, y: iy + (i ? 92 : -70), 'text-anchor': 'middle', style: 'font:400 19px var(--f-mono);fill:#8C857B' }, i ? 'contorno' : 'brilho');
+      });
+      H.forEach((h, k) => {
+        mk5(g, 'circle', { cx: HX, cy: HY[k], r: 50, fill: hv[k] ? COB : '#262422', stroke: '#D8D3CB', 'stroke-width': 3 });
+        mk5(g, 'text', { x: HX, y: HY[k] + 15, 'text-anchor': 'middle', style: 'font:700 42px var(--f-body);fill:#fff' }, String(hv[k]));
+        mk5(g, 'text', { x: HX, y: HY[k] - 62, 'text-anchor': 'middle', style: 'font:500 19px var(--f-mono);fill:#8C857B' }, 'h' + '₁₂₃'[k]);
+      });
+      mk5(g, 'text', { x: HX, y: 548, 'text-anchor': 'middle', style: 'font:400 18px var(--f-mono);fill:#8C857B' }, 'camada escondida');
+      mk5(g, 'circle', { cx: OX, cy: OY, r: 64, fill: '#262422', stroke: '#D8D3CB', 'stroke-width': 3 });
+      mk5(g, 'text', { x: OX, y: OY - 12, 'text-anchor': 'middle', style: 'font:400 18px var(--f-mono);fill:#8C857B' }, 'z');
+      mk5(g, 'text', { x: OX, y: OY + 28, 'text-anchor': 'middle', style: `font:500 34px var(--f-mono);fill:${y ? COB : '#D8D3CB'}` }, f1(oz));
+      mk5(g, 'line', { x1: OX, y1: OY + 64, x2: OX, y2: OY + 120, stroke: GRY, 'stroke-width': 4 });
+      mk5(g, 'text', { x: OX, y: OY + 146, 'text-anchor': 'middle', style: 'font:500 22px var(--f-mono);fill:#F7F5F1' }, 'b = −1');
+      mk5(g, 'line', { x1: OX + 64, y1: OY, x2: RX - 56, y2: OY, stroke: GRY, 'stroke-width': 4 });
+      mk5(g, 'circle', { cx: RX, cy: OY, r: 56, fill: y ? COB : '#4A4540' });
+      mk5(g, 'text', { x: RX, y: OY + 18, 'text-anchor': 'middle', style: 'font:700 50px var(--f-body);fill:#fff' }, String(y));
+      mk5(g, 'text', { x: RX - 10, y: OY + 100, 'text-anchor': 'middle', style: `font:600 24px var(--f-body);fill:${y ? COB : '#D8D3CB'}` }, y ? 'tem animal' : 'vazia');
+      $('a4-mlp-h').innerHTML = H.map((h, k) => `<div><p><b>${h.nm}</b><span>${h.f}</span></p><i class="${hv[k] ? 'on' : ''}">${hv[k]}</i></div>`).join('');
+      $('a4-mlp-f').innerHTML = `saída: z = ${hv[0]} + ${hv[1]} − 2·${hv[2]} − 1 = <b>${f1(oz)}</b> → ŷ = <b>${y}</b>`;
+    };
+    [x1, x2].forEach(e => e.addEventListener('input', upd));
+    s.closest('section').querySelectorAll('.mlp-pre button').forEach(bt => bt.addEventListener('click', ev => { ev.stopPropagation(); const [a, c] = bt.dataset.x.split(','); x1.value = a; x2.value = c; upd(); }));
+    upd();
+  })();
+
   /* Widget: a reta de decisão */
   (() => {
     const s = $('a5-geo'); if (!s) return;
