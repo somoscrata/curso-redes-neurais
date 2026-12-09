@@ -1,0 +1,375 @@
+<!-- title: Aula 03 · Conhecendo os dados · CRATA -->
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aula 03 / 32 · 04/12/2026</div>
+  </div>
+  <h1 style="font-size:104px;max-width:1200px;margin-bottom:40px;line-height:1.02">Conhecendo <em>os dados</em></h1>
+  <p class="lead" style="margin:0 0 90px;color:var(--on-dark-soft);max-width:1100px">Tratamento de dados e análise exploratória, célula a célula</p>
+  <aside class="note"><ul><li>Curso: Redes Neurais, Fundamentos e Aplicações Práticas · Unidade 1 · Resolver. Hoje: carregar e inspecionar um dataset, encontrar dados faltantes (inclusive os disfarçados), limpar e ler distribuições.</li><li>Exemplo novo: armadilhas fotográficas (câmeras de fauna) numa floresta. Continua sendo visão computacional, mas a aula inteira é sobre a planilha que acompanha as fotos, antes de qualquer rede.</li><li>A aula é uma análise exploratória (EDA) feita ao vivo. Cada tela de código tem a célula à direita e a animação do resultado à esquerda: a seta avança executa a próxima célula. Também dá para clicar na célula.</li><li>Antes de cada célula, pedir que a turma preveja o resultado. Prever e depois rodar é o que fixa.</li><li>Arquivos para a turma: <code>dados/armadilhas.csv</code> e <code>dados/aula03_eda.ipynb</code> (as mesmas células dos slides). Os dados são ilustrativos, gerados para a aula; as saídas nos slides são as saídas reais das células.</li></ul></aside>
+</section>
+
+<!-- 02 · RETOMADA -->
+<section class="slide light" data-t="Retomada">
+  <p class="kicker">Da aula 2 para cá</p>
+  <h2 style="font-size:64px">Antes de treinar qualquer coisa, <em>abra os dados</em>.</h2>
+  <div class="a3-ask">
+    <div><b>01</b><p>As entradas que temos são as que vão chegar no uso?</p></div>
+    <div><b>02</b><p>Quem rotulou? Do mesmo jeito em todo o dataset?</p></div>
+    <div><b>03</b><p>O que está faltando, e por quê?</p></div>
+    <div><b>04</b><p>Quantos exemplos da classe rara existem para medir?</p></div>
+  </div>
+  <p class="lead" style="margin-top:56px;color:var(--on-light);font-size:32px"><strong style="color:var(--cobre)">Hoje vamos abrir um dataset do zero, célula por célula.</strong></p>
+  <aside class="note"><ul><li>Na aula 2 o foco foi o problema: o que prever, para quem, e como medir. Hoje o foco são os dados que vão alimentar esse problema.</li><li>Cada pergunta do slide só se responde abrindo o dataset. É o roteiro de hoje.</li><li>Explicar a troca de exemplo: hoje usamos um dataset em que os problemas aparecem rápido na tela, para treinar o olhar.</li><li>Tempo: 5 minutos.</li></ul></aside>
+</section>
+
+<!-- 03 · OBJETIVOS -->
+<section class="slide dark" data-t="Objetivos">
+  <p class="kicker">Ao final desta aula você consegue</p>
+  <h2 style="font-size:64px">Abrir um dataset e saber <em>o que procurar</em>, antes de treinar.</h2>
+  <ol class="qs mt">
+    <li><div><strong>Carregar e inspecionar.</strong><span>Tamanho, tipos de cada coluna e uma amostra aleatória, não só as primeiras linhas.</span></div></li>
+    <li><div><strong>Encontrar o que falta.</strong><span>Os vazios visíveis, os disfarçados, e a pergunta mais importante: por que falta?</span></div></li>
+    <li><div><strong>Limpar com decisões explícitas.</strong><span>Rótulos inconsistentes, duplicatas, arquivos com defeito. Cada remoção é contada.</span></div></li>
+    <li><div><strong>Ler distribuições.</strong><span>Classes, horários e origens, e o que elas mudam na formulação do problema.</span></div></li>
+  </ol>
+  <aside class="note"><ul><li>Roteiro: retomada e abertura (15 min); quatro partes com código ao vivo (80 min); fechamento (10 min).</li><li>Se faltar tempo, o slide de hora do dia e o de câmera × espécie podem ser mostrados rapidamente: as células estão no notebook.</li></ul></aside>
+</section>
+
+<!-- 04 · ABERTURA -->
+<section class="slide copper" data-t="Abertura">
+  <p class="kicker">Um grupo de pesquisa de fauna mandou um HD</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:88px">“Estão aqui <em style="color:var(--ink);font-style:normal">9.753 fotos</em> de 24 câmeras na floresta, e uma planilha com o que tem em cada uma.”</p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">Em duplas, 3 minutos: o que vocês olham antes de treinar qualquer coisa? Listem 5 perguntas.</p>
+  </div>
+  <aside class="note"><ul><li>O cenário é ilustrativo: uma reserva com 24 câmeras, março a junho de 2026. A planilha é o <code>armadilhas.csv</code>.</li><li>Recolher as perguntas e agrupá-las no quadro em quatro famílias, que são as quatro partes da aula: o que tem na tabela; o que falta; o que precisa ser limpo; como as coisas se distribuem.</li><li>Guardar as perguntas da turma: no fim, conferir quantas foram respondidas pelas células.</li></ul></aside>
+</section>
+
+<!-- 05 · O PROBLEMA -->
+<section class="slide light" data-t="Armadilhas fotográficas">
+  <p class="kicker">Armadilha fotográfica · dispara com calor e movimento</p>
+  <h2 style="font-size:58px">Milhares de fotos. Muitas <em>vazias</em>. Algumas, raras.</h2>
+  <div class="a3-frames">
+    <figure><img src="img/armadilha-cateto.jpg" alt="Grupo de catetos fotografado por armadilha fotográfica, de dia"><figcaption><b>cateto</b> · de dia, colorida, em grupo</figcaption></figure>
+    <figure><img src="img/armadilha-onca.jpg" alt="Onça-pintada fotografada por armadilha fotográfica, borrada pelo movimento"><figcaption><b>onça-pintada</b> · rara, e borrada</figcaption></figure>
+    <figure><img src="img/armadilha-tatu-noite.jpg" alt="Tatu fotografado à noite por armadilha fotográfica em infravermelho" style="object-position:50% 100%"><figcaption><b>tatu</b> · de noite, infravermelho</figcaption></figure>
+  </div>
+  <p class="lead a3-goal">O que se quer de uma rede aqui: <strong>separar as fotos vazias e dizer qual animal aparece</strong>, para o pesquisador revisar só o que importa, <strong>sem perder os raros</strong>.</p>
+  <p class="src" style="color:var(--on-light-soft)">Fotos reais: R. Hatakeyama (PE do Rio Doce, MG) e Terrasos, CC BY-SA 4.0 · não fazem parte do dataset da aula</p>
+  <aside class="note"><ul><li>Armadilhas fotográficas são câmeras presas a árvores que disparam quando sentem calor e movimento. São usadas para inventariar fauna sem perturbar os animais.</li><li>O gargalo é humano: alguém precisa olhar cada foto. Em projetos grandes, a maior parte das fotos é vazia. No Snapshot Serengeti, Norouzzadeh et al. (PNAS, 2018) relatam que cerca de três quartos das imagens não tinham animal, e propõem justamente uma rede para separar vazias antes de identificar espécies.</li><li>As três fotos são reais: catetos e onça-pintada no Parque Estadual do Rio Doce (MG), tatu à noite numa câmera da Terrasos (Colômbia). Repare na faixa embaixo da foto do tatu: é o carimbo que a câmera grava, com temperatura, nome da câmera, data e hora. É de lá que saem as colunas da nossa planilha. E a onça está borrada: o animal mais raro nem sempre vem na melhor foto.</li><li>Repare no objetivo: o erro caro não é marcar uma vazia como animal (o pesquisador olha e descarta), é jogar fora a única foto de onça do mês.</li><li>Observação para a aula toda: de noite a câmera usa infravermelho e a foto sai em preto e branco. Guardem isso.</li></ul></aside>
+</section>
+
+<!-- 06 · DATASHEET -->
+<section class="slide light" data-t="Datasheet" data-steps="6">
+  <p class="kicker">Datasheets for Datasets · seis perguntas antes de abrir os dados</p>
+  <h2 style="font-size:58px">Quem fez esse dataset, <em>como e para quê</em>?</h2>
+  <div class="a3-ds">
+    <div class="rv"><b>01</b><div><strong>Por que foi coletado?</strong><span>Inventário de mamíferos e aves de chão. Não foi pensado para treinar IA.</span></div></div>
+    <div class="rv"><b>02</b><div><strong>Como foi coletado?</strong><span>24 câmeras de dois modelos, março a junho, três fotos por disparo.</span></div></div>
+    <div class="rv"><b>03</b><div><strong>Quem rotulou, e como?</strong><span>Três voluntários, cada um com um lote de câmeras. Sem dupla checagem.</span></div></div>
+    <div class="rv"><b>04</b><div><strong>Qual é a unidade?</strong><span>A linha é a foto. O evento é a visita do animal: a sequência.</span></div></div>
+    <div class="rv"><b>05</b><div><strong>O que ficou de fora?</strong><span>Lugares sem câmera. E junho de cinco câmeras, que ainda não foi rotulado.</span></div></div>
+    <div class="rv"><b>06</b><div><strong>Para que <em>não</em> deve ser usado?</strong><span>Para afirmar que o modelo funciona em outra floresta, sem testar lá.</span></div></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">T. Gebru et al., “Datasheets for Datasets”, Communications of the ACM, 2021 · respostas do cenário ilustrativo da aula</p>
+  <aside class="note"><ul><li>Revelar uma pergunta por clique e pedir que a turma tente responder antes.</li><li>Gebru et al. propõem que todo dataset venha com uma “ficha técnica”, como os componentes eletrônicos: motivação, composição, coleta, rotulação, usos recomendados e não recomendados.</li><li>As respostas deste datasheet vieram da conversa com quem coletou, não do CSV. Várias delas vão ser confirmadas (ou desmentidas) pelas células: dois modelos de câmera, três voluntários, três fotos por disparo, junho sem rótulo.</li><li>A pergunta 4 é a mais importante para a aula 4: três fotos da mesma visita são quase iguais. Se uma vai para o treino e outra para o teste, o teste vira cola.</li></ul></aside>
+</section>
+
+<!-- 07 · PARTE 1 -->
+<section class="slide copper" data-t="Parte 1">
+  <p class="kicker">Parte 1 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Primeiro, <em style="color:var(--ink);font-style:normal">olhe</em> a tabela.</p>
+    <p class="lead" style="color:var(--warm)">Tamanho, primeiras linhas, amostra e tipos</p>
+  </div>
+</section>
+
+<!-- 08 · CARREGAR -->
+<section class="slide dark nbs" data-t="Carregar" data-steps="4" id="s-load">
+  <p class="kicker">Células 1 a 3 · carregar e olhar</p>
+  <h2>As primeiras linhas <em>mentem</em> sobre o dataset.</h2>
+  <div class="nb">
+    <div class="viz" id="v-load"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="1"></div><div class="cell sd" data-go="2" data-c="2"></div><div class="cell sd" data-go="3" data-c="3"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Antes da célula 1: quantas linhas e colunas vocês esperam? (9.753 fotos, então 9.753 linhas, se cada linha for uma foto.)</li><li>Célula 2: <code>head()</code> mostra as 5 primeiras. Todas da C01, todas vazias, todas parecidas. O arquivo está ordenado por câmera e por tempo, e o começo de um arquivo raramente representa o todo.</li><li>Célula 3: <code>sample()</code> sorteia. Em 5 linhas já aparecem quase todos os problemas da aula: um NaN no rótulo e na temperatura, uma data em 2000, “Vazia” e “vazia” escritos diferente, uma câmera com outra resolução. Pedir que a turma ache cada um antes de mostrar os destaques.</li><li><code>random_state</code> fixa o sorteio: todo mundo vê a mesma amostra. É reprodutibilidade.</li></ul></aside>
+</section>
+
+<!-- 09 · TIPOS -->
+<section class="slide dark nbs" data-t="Tipos de cada coluna" data-steps="3" id="s-types">
+  <p class="kicker">Células 4 e 5 · tipos e valores distintos</p>
+  <h2>O tipo de cada coluna já <em>denuncia</em> problemas.</h2>
+  <div class="nb">
+    <div class="viz" id="v-types"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="4"></div><div class="cell sd" data-go="2" data-c="5"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li><code>info()</code>: três pistas. <code>datahora</code> é <code>object</code>, isto é, texto: o pandas não sabe que é data. <code>n_animais</code> é <code>float64</code>, mas ninguém conta 2,5 queixadas: a coluna virou decimal porque tem vazios (NaN é um número decimal). E as contagens de não nulos mostram onde faltam dados.</li><li><code>nunique()</code>: valores distintos por coluna. <code>especie</code> tem 38, mas a equipe disse 12 classes. <code>largura</code> tem 2: dois modelos de câmera. <code>arquivo</code> tem 9.692 valores distintos em 9.753 linhas: há nomes repetidos. Guardar essas três observações.</li><li>Perguntar: qual coluna é o y? (<code>especie</code>.) Quais podem ser X no momento da decisão? (A foto, a câmera, a hora. <code>n_animais</code> é outro rótulo, não entrada.)</li></ul></aside>
+</section>
+
+<!-- 10 · PARTE 2 -->
+<section class="slide copper" data-t="Parte 2">
+  <p class="kicker">Parte 2 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">O vazio também é <em style="color:var(--ink);font-style:normal">dado</em>.</p>
+    <p class="lead" style="color:var(--warm)">Onde falta, o que falta disfarçado, e por quê</p>
+  </div>
+</section>
+
+<!-- 11 · FALTANTES -->
+<section class="slide dark nbs" data-t="Quanto falta" data-steps="3" id="s-na">
+  <p class="kicker">Células 6 e 7 · contar e desenhar os vazios</p>
+  <h2>O número diz <em>quanto</em> falta. O desenho diz <em>onde</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-na"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="6"></div><div class="cell sd" data-go="2" data-c="7"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Célula 6: <code>isna()</code> marca True onde está vazio; <code>sum()</code> conta os True por coluna. Três colunas têm vazios: espécie e número de animais (779, sempre juntos) e temperatura (2.797, 29% das linhas).</li><li>Célula 7: a mesma tabela de True/False desenhada como imagem, com as linhas na ordem do arquivo (ordenado por câmera). Vazios espalhados aparecem como chuvisco; vazios em bloco aparecem como faixas.</li><li>O desenho mostra duas coisas que o número não mostra: a temperatura falta em um bloco contínuo (o último terço das câmeras); o rótulo falta espalhado e, no fim, em pedaços maiores. Faixas sugerem uma causa. Próximo passo: descobrir qual.</li><li>Existe uma biblioteca só para isso (<code>missingno</code>), mas o <code>imshow</code> mostra que não é mágica.</li></ul></aside>
+</section>
+
+<!-- 12 · DATAS -->
+<section class="slide dark nbs" data-t="Faltante disfarçado" data-steps="3" id="s-dt">
+  <p class="kicker">Células 8 e 9 · converter as datas</p>
+  <h2>Nem todo vazio aparece como <em>NaN</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-dt"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="8"></div><div class="cell sd" data-go="2" data-c="9"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>O <code>info()</code> disse que <code>datahora</code> é texto. <code>pd.to_datetime</code> converte, e aí dá para perguntar o ano, o mês, a hora.</li><li>Antes de rodar a célula 8: o estudo foi de março a junho de 2026. Que anos vocês esperam ver? Só 2026. Aparecem 387 fotos em 2000.</li><li>Célula 9: só duas câmeras. Quando a pilha acaba ou é trocada, várias câmeras voltam o relógio para a data de fábrica. A foto é boa, o animal é real, mas a data é falsa. É um dado faltante disfarçado de valor.</li><li>Outros disfarces comuns: 0 ou -999 no lugar de “não medido”, “desconhecido”, “-”, data 1900-01-01, idade 0. Procurar valores repetidos demais e valores impossíveis.</li><li>A correção vem na parte 3. A pergunta que fica para a equipe de campo: dá para recuperar a data real pela ordem dos arquivos e pela data da troca de pilha?</li></ul></aside>
+</section>
+
+<!-- 13 · POR QUE FALTA (CÓDIGO) -->
+<section class="slide dark nbs" data-t="Onde falta" data-steps="3" id="s-why">
+  <p class="kicker">Células 10 e 11 · cruzar o vazio com outras colunas</p>
+  <h2>Agrupe o vazio por outra coluna e <em>a causa aparece</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-why"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="10"></div><div class="cell sd" data-go="2" data-c="11"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Técnica: <code>coluna.isna()</code> vira 0 e 1; a média por grupo é a fração de vazios no grupo.</li><li>Célula 10: temperatura falta 0% nas câmeras C01 a C16 e 100% nas C17 a C24. São as de largura 2560: o modelo B, que não tem termômetro. A falta é explicada por outra coluna que nós vemos.</li><li>Célula 11: o rótulo falta 6,4% de dia e 12,8% de noite, o dobro. Hipótese, conferida com os voluntários: fotos noturnas são em preto e branco, borradas, com o animal longe; quem rotula pula as difíceis. (Uma parte é junho das C20 a C24, que ainda não foi rotulado.)</li><li>Isso é grave: se apagarmos as linhas sem rótulo, o dataset fica mais fácil que a floresta, e o modelo vai parecer melhor do que é justamente nas fotos noturnas.</li></ul></aside>
+</section>
+
+<!-- 14 · POR QUE FALTA (CONCEITO) -->
+<section class="slide light" data-t="Por que falta?">
+  <p class="kicker">Antes de apagar ou preencher</p>
+  <h2 style="font-size:58px">Antes de preencher o vazio, pergunte <em>por que ele existe</em>.</h2>
+  <div class="a3-mech">
+    <div class="card"><span class="lbl">Ao acaso</span><h3>O cartão corrompeu</h3><p>A falta não tem relação com nada. Apagar perde dados, mas não distorce.</p><p class="a3-mx">raro na vida real</p></div>
+    <div class="card"><span class="lbl">Por outra coluna</span><h3>Modelo B não mede</h3><p>A falta é explicada por algo que vemos. Dá para tratar separando os grupos.</p><p class="a3-mx">temperatura: <span class="xv">100%</span> vazia nas C17–C24</p></div>
+    <div class="card hot"><span class="lbl">Pelo próprio conteúdo</span><h3>A foto difícil é pulada</h3><p>A falta esconde justamente os casos difíceis. Apagar deixa o dataset fácil demais.</p><p class="a3-mx">rótulo: <span class="xv">12,8%</span> vazio à noite, <span class="xv">6,4%</span> de dia</p></div>
+  </div>
+  <div class="a3-dec">
+    <div><span>temperatura</span><p>Fora das features: metade das câmeras nunca vai ter.</p></div>
+    <div><span>especie vazia</span><p>Separar para rotular. Nunca preencher com “vazia”.</p></div>
+    <div><span>data em 2000</span><p>Virar NaT, e avisar a equipe de campo.</p></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">Classificação de D. B. Rubin (1976): MCAR, MAR e MNAR</p>
+  <aside class="note"><ul><li>Nomes técnicos: MCAR (missing completely at random, falta totalmente ao acaso), MAR (missing at random, a falta depende de colunas observadas) e MNAR (missing not at random, a falta depende do próprio valor ou de algo não observado).</li><li>O rótulo noturno está na fronteira: em parte é explicado pela hora (observada), mas o que realmente decide é a dificuldade da foto, que não está em coluna nenhuma. Na prática, tratar como o caso perigoso.</li><li>Preencher com a média ou com o valor mais comum tem o mesmo problema de apagar: inventa linhas “típicas” onde provavelmente havia linhas atípicas. Preencher <code>especie</code> com “vazia” (a classe mais comum) seria o pior erro possível aqui: transforma animais em fotos vazias.</li><li>A temperatura poderia ser usada só no modelo A, mas aí o modelo não funciona nas câmeras B. Decisão de formulação: X = só a foto.</li><li>A pergunta “por que falta?” não se responde com código: se responde conversando com quem coletou.</li></ul></aside>
+</section>
+
+<!-- 15 · PARTE 3 -->
+<section class="slide copper" data-t="Parte 3">
+  <p class="kicker">Parte 3 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Limpar é <em style="color:var(--ink);font-style:normal">decidir</em>.</p>
+    <p class="lead" style="color:var(--warm)">Rótulos, duplicatas, datas e fotos com defeito</p>
+  </div>
+</section>
+
+<!-- 16 · RÓTULOS -->
+<section class="slide dark nbs" data-t="Rótulos inconsistentes" data-steps="3" id="s-lab">
+  <p class="kicker">Células 12 e 13 · padronizar os rótulos</p>
+  <h2>Três voluntários, <em>38 jeitos</em> de escrever 12 classes.</h2>
+  <div class="nb">
+    <div class="viz" id="v-lab"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="12"></div><div class="cell sd" data-go="2" data-c="13"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · ␣ marca um espaço no fim do texto</p>
+  <aside class="note"><ul><li>Célula 12: o <code>nunique()</code> já tinha avisado (38). <code>value_counts()</code> mostra a causa: maiúscula (“Cutia” e “cutia”), espaço sobrando no fim (“cutia ” e “cutia”), sem acento e sem hífen (“onca pintada”) e uma palavra diferente (“vazio” e “vazia”). O espaço é invisível na tela: por isso o slide marca com ␣.</li><li>Para a rede, “Cutia” e “cutia” seriam duas classes diferentes, e ela teria de aprender a distinguir o que não tem diferença nenhuma.</li><li>Célula 13: <code>strip()</code> tira espaços das pontas, <code>lower()</code> deixa tudo minúsculo, e o dicionário <code>mapa</code> corrige o que sobra. O mapa é escrito olhando a lista, à mão. Não existe função que adivinhe que “vazio” é “vazia”.</li><li>Pista útil: cada voluntário tinha um estilo e um lote de câmeras. Um estilo diferente por câmera é também um atalho para a rede (aula 2): conferir sempre <code>pd.crosstab(df.camera, df.especie)</code> antes de limpar.</li></ul></aside>
+</section>
+
+<!-- 17 · DUPLICATAS -->
+<section class="slide dark nbs" data-t="Duplicatas e relógio" data-steps="3" id="s-dup">
+  <p class="kicker">Células 14 e 15 · remover cópias e marcar datas falsas</p>
+  <h2>A mesma pasta, <em>importada duas vezes</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-dup"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="14"></div><div class="cell sd" data-go="2" data-c="15"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>O <code>nunique()</code> já tinha avisado: 9.692 nomes de arquivo em 9.753 linhas. <code>duplicated()</code> marca as linhas iguais a uma anterior, coluna por coluna.</li><li>Célula 14: as 61 duplicatas são todas da C03, todas de abril, e estão no fim do arquivo. Alguém copiou a pasta de abril de novo. Se uma cópia cai no treino e a outra no teste, o modelo “acerta” fotos que já viu: é vazamento (aula 4).</li><li>Aqui as cópias são exatas. Na vida real, as piores são as quase-duplicatas: as três fotos da mesma sequência, a mesma foto redimensionada. Essas não aparecem no <code>duplicated()</code>; aparecem agrupando por sequência e comparando imagens reduzidas.</li><li>Célula 15: além de remover as cópias, marcamos as datas de 2000 como NaT (o NaN das datas). Não apagamos as fotos: elas continuam úteis para treinar. Só a data delas é que não serve.</li></ul></aside>
+</section>
+
+<!-- 18 · BRILHO -->
+<section class="slide dark nbs" data-t="Fotos com defeito" data-steps="3" id="s-br">
+  <p class="kicker">Células 16 e 17 · a distribuição do brilho das fotos</p>
+  <h2>Um histograma acha as fotos que <em>ninguém olhou</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-br"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="16"></div><div class="cell sd" data-go="2" data-c="17"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · brilho = média dos pixels, de 0 a 255</p>
+  <aside class="note"><ul><li><code>brilho</code> é a média dos pixels da foto (0 é preto, 255 é branco). Foi calculado uma vez para cada imagem e guardado na planilha. Propriedades simples das imagens (brilho, tamanho, nitidez) são a EDA das fotos sem precisar abrir uma por uma.</li><li>Antes de rodar: que formato vocês esperam? A curva tem duas corcovas: noite (infravermelho, média 67,5) e dia (cor, média 123,3). Duas populações de imagens bem diferentes no mesmo dataset.</li><li>E um pico colado no zero: 23 fotos praticamente pretas. Célula 17: todas da C05, que parou de funcionar em meados de abril. Removemos e documentamos quantas.</li><li>Regra prática: ordenar por qualquer propriedade e olhar os extremos. As 20 fotos mais escuras, as 20 mais claras, os 20 arquivos menores. Os defeitos moram nas pontas.</li></ul></aside>
+</section>
+
+<!-- 19 · PARTE 4 -->
+<section class="slide copper" data-t="Parte 4">
+  <p class="kicker">Parte 4 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Conte antes de <em style="color:var(--ink);font-style:normal">treinar</em>.</p>
+    <p class="lead" style="color:var(--warm)">Classes, horários e câmeras</p>
+  </div>
+</section>
+
+<!-- 20 · CLASSES -->
+<section class="slide dark nbs" data-t="Distribuição das classes" data-steps="3" id="s-cls">
+  <p class="kicker">Células 18 e 19 · contar por foto e por visita</p>
+  <h2>Contar fotos ou visitas? <em>A unidade muda a conta.</em></h2>
+  <div class="nb">
+    <div class="viz" id="v-cls"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="18"></div><div class="cell sd" data-go="2" data-c="19"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Célula 18: metade das fotos rotuladas é vazia. A onça-pintada tem 87 fotos.</li><li>Célula 19: <code>groupby("sequencia").first()</code> transforma cada visita (as três fotos de um disparo) em uma linha. As 87 fotos de onça são 30 visitas. Para medir o modelo, isto é o que importa: 30 eventos independentes, não 87.</li><li>Perguntar: se o teste tiver 15% das visitas, quantas onças sobram para medir? Cerca de 4 ou 5. Errar uma muda a sensibilidade em 20 pontos.</li><li>A proporção de vazias (54% das visitas rotuladas) também é informação de formulação: um primeiro modelo “tem animal ou não?” já economiza metade do trabalho do pesquisador.</li></ul></aside>
+</section>
+
+<!-- 21 · HORA -->
+<section class="slide dark nbs" data-t="Hora do dia" data-steps="3" id="s-hr">
+  <p class="kicker">Células 20 e 21 · a hora de cada visita</p>
+  <h2>A hora decide a cor da foto. <em>E a espécie também.</em></h2>
+  <div class="nb">
+    <div class="viz" id="v-hr"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="20"></div><div class="cell sd" data-go="2" data-c="21"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · visitas com animal e data válida</p>
+  <aside class="note"><ul><li>Célula 20: as visitas com animal acontecem de dia e de noite, com pico no fim da manhã. A faixa escura marca as horas em que a foto sai em infravermelho, preto e branco.</li><li>Célula 21: cutia só de dia, paca só de noite. Isso é biologia real (cutia é diurna, paca é noturna), e é ótimo para o pesquisador. Para a rede, é um atalho: “foto colorida” quase já quer dizer “não é paca”.</li><li>Perguntar: o que acontece com uma paca fotografada de dia? Ou uma cutia sob a luz infravermelho do amanhecer? A rede pode errar porque aprendeu a cor, não o animal.</li><li>Na EDA isso vira uma tarefa para a avaliação: medir o desempenho separado em fotos de dia e de noite.</li></ul></aside>
+</section>
+
+<!-- 22 · CÂMERA × ESPÉCIE -->
+<section class="slide dark nbs" data-t="Câmera e espécie" data-steps="2" id="s-ct">
+  <p class="kicker">Célula 22 · de que câmera vem cada espécie</p>
+  <h2>Uma câmera tem <em>41% das queixadas</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-ct"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="22"></div>
+      <div class="card" style="padding:26px 28px;margin-top:4px"><span class="lbl">O que é a C09</span><p style="font-size:23px">Um barreiro: lugar onde os bichos comem argila. O fundo da foto, a lama e as árvores, é sempre o mesmo.</p></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · cada coluna soma 100% · Beery et al., ECCV 2018</p>
+  <aside class="note"><ul><li><code>crosstab</code> com <code>normalize="columns"</code>: para cada espécie, que fração das visitas veio de cada câmera. Cada coluna soma 1.</li><li>A maioria das espécies se espalha pelas câmeras. A C09 concentra queixadas (41%), antas (18%) e catetos (15%).</li><li>O risco: a rede aprende “fundo de barreiro = queixada”. Beery, Van Horn e Perona (ECCV 2018) mostraram isso com armadilhas fotográficas reais: modelos que vão bem nas câmeras do treino caem bastante em câmeras novas, porque aprendem o fundo.</li><li>Consequência para a aula 4: dividir treino e teste por câmera, não por foto. Assim o teste mede o que importa: funciona numa câmera que o modelo nunca viu?</li></ul></aside>
+</section>
+
+<!-- 23 · DESBALANCEAMENTO -->
+<section class="slide light" data-t="Desbalanceamento">
+  <p class="kicker">1.682 visitas vazias · 30 visitas de onça-pintada</p>
+  <h2 style="font-size:58px">A classe rara é a que <em>mais custa errar</em>. O que fazer?</h2>
+  <div class="a3-imb">
+    <div class="card"><span class="lbl">Na divisão · aula 4</span><h3>Estratificar</h3><p>Treino, validação e teste com a mesma proporção de cada classe.</p></div>
+    <div class="card"><span class="lbl">Na perda · aulas 8 e 18</span><h3>Pesar os erros</h3><p>Errar uma onça custa mais no treino do que errar uma vazia.</p></div>
+    <div class="card"><span class="lbl">Nos dados · aula 23</span><h3>Reamostrar</h3><p>Mostrar a classe rara mais vezes, ou a comum menos vezes.</p></div>
+    <div class="card hot"><span class="lbl">Na métrica · aula 20</span><h3>Medir a classe rara</h3><p>Sensibilidade por classe, nunca só acurácia.</p></div>
+  </div>
+  <p class="lead" style="margin-top:50px;color:var(--on-light);font-size:40px;max-width:1640px"><strong style="color:var(--cobre)">Primeiro, decidam a formulação.</strong> “Tem animal?” é quase meio a meio. A espécie vem depois, só nas fotos com animal.</p>
+  <aside class="note"><ul><li>Hoje é só o mapa: cada técnica tem sua aula. O papel da EDA é medir o desbalanceamento e decidir cedo.</li><li>A decisão mais barata é de formulação, em dois estágios: primeiro “vazia ou animal” (54% contra 46% das visitas rotuladas, quase balanceado), depois a espécie. É o que fazem muitos sistemas de armadilha fotográfica, como o de Norouzzadeh et al. (2018).</li><li>Reamostrar tem custo: repetir 30 visitas de onça facilita decorar aquelas fotos (overfitting, aula 17).</li><li>As técnicas mudam o treino, nunca o teste. O teste precisa ter a proporção do mundo real, senão as métricas mentem.</li></ul></aside>
+</section>
+
+<!-- 24 · FUNÇÃO DE LIMPEZA -->
+<section class="slide dark nbs" data-t="A limpeza vira função" data-steps="2" id="s-fn">
+  <p class="kicker">Célula 23 · tudo o que decidimos, numa função</p>
+  <h2>Limpeza que não é <em>reprodutível</em> não foi feita.</h2>
+  <div class="nb">
+    <div class="viz" id="v-fn"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="23"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Cada decisão das partes 2 e 3 vira uma linha da função. Quando chegarem as fotos de julho, roda a mesma função, e o resultado é o mesmo, sem depender de quem lembra o que fez no Colab.</li><li>O funil resume a limpeza: de 9.753 linhas, 61 cópias e 23 fotos pretas saíram; 772 fotos sem rótulo ficam guardadas para rotular (não foram jogadas fora); 8.897 fotos rotuladas para treinar. E 387 fotos ficaram com a data como NaT.</li><li>Atenção ao <code>.copy()</code>: sem ele, o pandas avisa (SettingWithCopyWarning) que pode estar alterando uma fatia de outra tabela. Vale mostrar o aviso se alguém tirar.</li><li>Na aula 4, esta função entra antes da divisão em treino e teste; tudo o que “aprende” com os dados (média para preencher, por exemplo) precisa ser ajustado só no treino.</li></ul></aside>
+</section>
+
+<!-- 27 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <p class="kicker">Em uma frase</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:84px;color:var(--white)">O modelo só pode aprender o que <em style="color:var(--ink);font-style:normal">está nos dados</em>, inclusive os erros deles.</p>
+    <p class="body" style="font-size:34px;max-width:1450px;color:var(--warm)">Quem não olhou os dados vai descobrir os problemas deles pelo modelo, e mais tarde.</p>
+  </div>
+  <aside class="note"><ul><li>Voltar às perguntas da abertura: quantas foram respondidas por alguma célula? Quais ficaram sem resposta (e precisam de conversa com quem coletou)?</li></ul></aside>
+</section>
+
+<!-- 28 · PRÓXIMA -->
+<section class="slide dark" data-t="Próxima aula">
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:40px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Olhe uma amostra aleatória, os tipos e os valores distintos antes de qualquer gráfico.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Antes de apagar ou preencher, descubra por que falta.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Conte por unidade e por origem. A limpeza vira função, com o funil.</p></div>
+  </div>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 4 · segunda, 07/12/2026 · 19h</span>
+    <h3 style="font-size:44px">Treino, validação e teste</h3>
+    <p>Generalização, data leakage e baseline. As três fotos da mesma visita e a câmera do barreiro mostram por que a divisão não pode ser foto a foto.</p>
+  </div>
+  <aside class="note"><ul><li>Fechar no horário. A próxima aula continua com estas câmeras: a tarefa passa a ser separar foto vazia de foto com animal, e a “mesma visita” e a “mesma câmera” de hoje são o que não pode ficar dos dois lados da divisão.</li></ul></aside>
+</section>
+
+<!-- 29 · REFERÊNCIAS -->
+<section class="slide light" data-t="Referências">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Para ir além</h2>
+  <div class="refs" style="font-size:21px;line-height:1.45">
+    <p><b>Gebru, T. et al.</b> Datasheets for Datasets. Communications of the ACM, 64(12), 2021.</p>
+    <p><b>Rubin, D. B.</b> Inference and Missing Data. Biometrika, 63(3), 1976.</p>
+    <p><b>Beery, S.; Van Horn, G.; Perona, P.</b> Recognition in Terra Incognita. ECCV, 2018.</p>
+    <p><b>Norouzzadeh, M. S. et al.</b> Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning. PNAS, 115(25), 2018.</p>
+    <p><b>Karpathy, A.</b> A Recipe for Training Neural Networks. karpathy.github.io, 2019.</p>
+    <p><b>McKinney, W.</b> Python for Data Analysis, cap. 7 (limpeza e preparação de dados). 3. ed. O'Reilly, 2022.</p>
+    <p><b>Huyen, C.</b> Designing Machine Learning Systems, cap. 4 (dados de treino). O'Reilly, 2022.</p>
+    <p><b>Géron, A.</b> Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, cap. 2. 3. ed. O'Reilly, 2022.</p>
+    <p><b>pandas.</b> User Guide: Working with missing data. pandas.pydata.org/docs</p>
+    <p><b>Google for Developers.</b> Machine Learning Crash Course: Working with data. developers.google.com/machine-learning/crash-course</p>
+  </div>
+  <p class="small" style="margin-top:16px">O dataset das armadilhas (armadilhas.csv) é ilustrativo, gerado para esta aula com problemas plantados. As saídas mostradas nas células são as reais, rodando o notebook aula03_eda.ipynb sobre ele. As fotos do slide 5 são reais, de outros projetos, e não fazem parte do dataset.</p>
+</section>
+
+<!-- 30 · CRÉDITOS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Catetos</b> · “Collared peccary (Pecari tajacu) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+    <p><b style="color:var(--paper)">Onça-pintada</b> · “Jaguar (Panthera onca) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+    <p><b style="color:var(--paper)">Tatu à noite</b> · “F08 Terrasos - Dasypus novemcinctus”, Terrasos, CC BY-SA 4.0. Reduzida e recortada.</p>
+  </div>
+  <p class="small" style="margin-top:30px">Fotos obtidas no Wikimedia Commons (commons.wikimedia.org). São de outros projetos de monitoramento e não fazem parte do armadilhas.csv, que é ilustrativo. Licença CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0</p>
+</section>
+
+<!-- 31 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até segunda</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>

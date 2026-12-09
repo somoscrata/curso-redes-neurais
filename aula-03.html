@@ -1,0 +1,2169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula 03 · Conhecendo os dados · CRATA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Syne:wght@700;800&display=swap">
+<style>
+:root{
+  --ink:#0D0D0D; --graphite:#1A1A1A; --carvao:#262422; --paper:#F7F5F1; --white:#fff;
+  --cobre:#C4622D; --cobre-deep:#9E4A1C; --peach:#FFD9C1; --warm:#FFF6F0;
+  --on-dark:#D8D3CB; --on-dark-soft:#8C857B; --on-light:#26241F; --on-light-soft:#6A655C;
+  --rule-light:#DDD8D1; --rule-dark:#33302C;
+  --f-display:"Syne","Arial Black",sans-serif;
+  --f-body:"DM Sans",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Palco fixo 1920x1080, escalado para caber na tela (projetor) */
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center;flex:none}
+.slide{position:absolute;inset:0;padding:110px 140px 120px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.dark{background:var(--ink);color:var(--on-dark);--soft:var(--on-dark-soft);--strong:var(--paper);--line:var(--rule-dark);--panel:var(--graphite)}
+.light{background:var(--paper);color:var(--on-light);--soft:var(--on-light-soft);--strong:var(--ink);--line:var(--rule-light);--panel:var(--white)}
+.copper{background:var(--cobre);color:var(--warm);--soft:var(--peach);--strong:var(--white);--line:rgba(255,255,255,.3);--panel:rgba(0,0,0,.12)}
+
+/* Tipografia */
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--cobre);margin:0 0 28px}
+.copper .kicker{color:var(--peach)}
+h1,h2{color:var(--strong);margin:0;font-weight:700;letter-spacing:-.025em}
+h2{font-size:72px;line-height:1.04;max-width:1500px}
+h2 em,h1 em{font-style:normal;color:var(--cobre)}
+.copper h2 em{color:var(--ink)}
+p{margin:0}
+.lead{font-size:34px;line-height:1.4;color:var(--soft);max-width:1300px;margin-top:28px}
+.body{font-size:30px;line-height:1.45}
+.small{font-size:22px;line-height:1.45;color:var(--soft)}
+.mono{font-family:var(--f-mono)}
+.src{position:absolute;left:140px;bottom:56px;font-family:var(--f-mono);font-size:17px;color:var(--soft);max-width:1400px;letter-spacing:.02em}
+.grow{flex:1;min-height:0}
+.mt{margin-top:56px}
+
+/* Cabeçalho de seção (número + nome do bloco) */
+.tag{position:absolute;top:52px;right:140px;font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+
+/* Capa */
+.cover h1{font-family:var(--f-display);font-weight:800;font-size:116px;line-height:1;letter-spacing:-.01em;max-width:1120px;position:relative}
+.cover .brand{display:flex;align-items:center;gap:18px;font-family:var(--f-display);font-weight:800;font-size:34px;color:var(--paper);letter-spacing:.04em}
+.cover .meta{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;color:var(--cobre);text-transform:uppercase}
+.cover-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}
+.cover-net{position:absolute;right:0;top:0;width:900px;height:1080px;opacity:.9;pointer-events:none}
+
+/* Grades */
+.cols{display:grid;gap:40px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:40px}
+.card h3{margin:0 0 14px;font-size:34px;color:var(--strong);letter-spacing:-.01em}
+.card p{font-size:25px;line-height:1.45}
+.card .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:18px;display:block}
+.card.hot{border-color:var(--cobre);background:linear-gradient(180deg,rgba(196,98,45,.16),rgba(196,98,45,.04))}
+.big-num{font-family:var(--f-display);font-weight:800;font-size:96px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+
+/* Pergunta central */
+.q{font-size:120px;line-height:1.02;font-weight:700;color:var(--strong);letter-spacing:-.035em;max-width:1600px}
+
+/* Fluxo (regras x exemplos) */
+.flow{display:flex;align-items:center;gap:28px}
+.flow .box{border:2px solid var(--line);border-radius:20px;padding:34px 44px;font-size:38px;font-weight:600;color:var(--strong);background:var(--panel);min-width:220px;text-align:center}
+.flow .box.out{border-color:var(--cobre);color:var(--cobre)}
+.flow .box.prog{background:var(--strong);color:var(--panel);border-color:var(--strong)}
+.flow .op{font-size:44px;color:var(--soft);font-weight:400}
+.flow-label{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:20px}
+
+/* Lista de regras que quebram */
+.rule{display:flex;gap:22px;align-items:flex-start;font-size:30px;line-height:1.35;padding:22px 0;border-top:1px solid var(--line)}
+.rule .x{flex:none;width:44px;height:44px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px;margin-top:-2px}
+.rule s{color:var(--soft);text-decoration-thickness:2px}
+
+/* Citação */
+blockquote{margin:0;font-size:64px;line-height:1.15;font-weight:600;color:var(--strong);letter-spacing:-.02em;max-width:1500px}
+blockquote em{font-style:normal;color:var(--cobre)}
+
+/* TEP */
+.tep{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--strong)}
+.tep>div{padding:36px 36px 0 0}
+.tep b{display:block;font-family:var(--f-display);font-size:150px;line-height:1;color:var(--cobre)}
+.tep strong{display:block;font-size:34px;color:var(--strong);margin:14px 0 12px}
+.tep p{font-size:30px;line-height:1.45}
+
+/* Linha do tempo */
+.tl{position:relative;height:470px;margin-top:120px}
+.tl .axis{position:absolute;left:0;right:0;top:200px;height:2px;background:var(--line)}
+.ev{position:absolute;top:0;width:200px;transform:translateX(-50%);text-align:left}
+.ev .dot{position:absolute;top:191px;left:0;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.ev.k .dot{background:var(--cobre)}
+.ev .yr{font-family:var(--f-mono);font-size:24px;color:var(--cobre);position:absolute;top:150px;left:0}
+.ev .what{position:absolute;top:240px;left:0;font-size:23px;line-height:1.3;color:var(--strong);font-weight:600;width:196px}
+.ev .who{display:block;font-weight:400;color:var(--soft);font-size:19px;margin-top:6px}
+.ev .aula{position:absolute;top:96px;left:0;font-family:var(--f-mono);font-size:16px;letter-spacing:.1em;color:var(--ink);background:var(--peach);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.ev.up .what{top:auto;bottom:250px}
+.winter{position:absolute;top:186px;height:30px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.35) 0 6px,transparent 6px 12px);border-radius:4px}
+
+/* Barra de comparação */
+.bars{display:flex;flex-direction:column;gap:34px}
+.bar{display:grid;grid-template-columns:330px 1fr 200px;align-items:center;gap:28px;font-size:28px}
+.bar .track{height:44px;background:var(--line);border-radius:8px;overflow:hidden;position:relative}
+.bar .fill{height:100%;background:var(--cobre);border-radius:8px}
+.bar .fill.grey{background:var(--soft)}
+.bar b{font-family:var(--f-mono);font-size:30px;color:var(--strong)}
+
+/* Demo */
+.demo{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:44px;align-items:start}
+.demo canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.ctl{margin-bottom:30px}
+.ctl label{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:24px;color:var(--soft);margin-bottom:12px}
+.ctl label span:last-child{color:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--cobre);height:36px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:10px 0 34px}
+.readout div{border-top:2px solid var(--line);padding-top:16px}
+.readout b{display:block;font-family:var(--f-mono);font-size:56px;color:var(--paper);font-weight:500}
+.readout b.hot{color:var(--cobre)}
+.readout span{font-size:20px;color:var(--soft)}
+.btn{border:2px solid var(--line);background:transparent;border-radius:999px;padding:16px 30px;font-size:22px;font-weight:600;margin:0 12px 12px 0}
+.btn.primary{background:var(--cobre);border-color:var(--cobre);color:var(--white)}
+.lvtabs{position:absolute;top:44px;right:140px;display:flex;gap:6px;background:var(--graphite);border:1px solid var(--line);border-radius:999px;padding:6px}
+.lvtabs button{border:0;background:transparent;color:var(--soft);font-size:21px;font-weight:600;padding:12px 24px;border-radius:999px}
+.lvtabs button.on{background:var(--paper);color:var(--ink)}
+.demo-f{font-size:26px;margin-bottom:26px;color:var(--soft);min-height:72px}
+.ctlbox{height:210px}
+.wlab{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:20px;color:var(--soft);margin:0 0 12px}
+.wlab span:first-child{color:var(--paper)}
+.wbars{display:flex;gap:3px;height:160px;background:var(--graphite);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:ns-resize;touch-action:none;position:relative}
+.wbars::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:1px solid var(--line)}
+.wbars i{flex:1;position:relative}
+.wbars i b{position:absolute;left:0;right:0;background:var(--cobre);border-radius:3px}
+.wbars i b.neg{background:var(--soft)}
+
+/* Ciclo */
+.loop-wrap{display:grid;grid-template-columns:820px 1fr;gap:80px;align-items:center;margin-top:30px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:70px 1fr;gap:20px;padding:24px 0;border-top:1px solid var(--line);font-size:28px;line-height:1.4}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-mono);color:var(--cobre);font-size:26px;padding-top:3px}
+.steps li strong{color:var(--strong)}
+.steps .aula{font-family:var(--f-mono);font-size:18px;color:var(--soft);display:block;margin-top:4px}
+
+/* Aplicações */
+.app{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:10px;padding:24px 0;border-top:1px solid var(--line);font-size:28px}
+.app .in{color:var(--soft)}
+.app .arr{color:var(--cobre);font-size:34px;text-align:center}
+.app .out{color:var(--strong);font-weight:600}
+.app .ex{grid-column:1/-1;font-size:20px;color:var(--soft);font-family:var(--f-mono);margin-top:6px}
+
+/* Limites */
+.lim{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:34px}
+.lim .card{padding:26px 32px}
+.lim .card h3{font-size:30px}
+.lim .card p{font-size:22px}
+.lim .ref{display:block;margin-top:10px;font-family:var(--f-mono);font-size:16px;color:var(--on-light-soft)}
+.panda{display:flex;align-items:center;gap:18px;margin:6px 0 18px;font-family:var(--f-mono);font-size:22px}
+.panda span{background:var(--paper);border:1px solid var(--rule-light);border-radius:10px;padding:10px 16px}
+.panda span.bad{border-color:var(--cobre);color:var(--cobre-deep)}
+
+/* Desafio editável */
+.slot{min-height:110px;border:2px dashed var(--line);border-radius:18px;padding:26px 30px;font-size:30px;line-height:1.4;color:var(--paper);outline:none}
+.slot:empty::before{content:attr(data-ph);color:var(--soft)}
+.slot:focus{border-color:var(--cobre);border-style:solid}
+
+/* Prática */
+.qs{list-style:none;margin:0;padding:0;counter-reset:q}
+h2+.qs{margin-top:64px}
+.qs li{counter-increment:q;display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.35}
+.qs li::before{content:counter(q);width:46px;height:46px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px}
+.qs li strong{color:var(--strong)}
+.qs li span{display:block;font-size:22px;color:var(--soft);margin-top:4px}
+
+/* Referências */
+.refs{columns:2;column-gap:80px;font-size:24px;line-height:1.5;margin-top:44px}
+.refs p{break-inside:avoid;margin:0 0 18px;padding-left:22px;text-indent:-22px}
+.refs b{color:var(--strong);font-weight:600}
+
+
+/* Apresentação: campos a preencher */
+.who{display:grid;grid-template-columns:420px 1fr;gap:100px;margin-top:60px;align-items:start}
+.avatar{width:420px;height:420px;border-radius:50%;background:var(--graphite);border:3px solid var(--cobre);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:112px;color:var(--cobre);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.facts{display:flex;flex-direction:column}
+.facts div{display:grid;grid-template-columns:240px 1fr;gap:30px;padding:26px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.4;color:var(--strong)}
+.facts span{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding-top:8px}
+.motto{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:110px}
+.motto>div{padding:40px 44px 40px 0;border-top:3px solid var(--strong)}
+.motto>div+div{padding-left:44px;border-left:1px solid var(--line)}
+.motto b{display:block;font-family:var(--f-display);font-weight:800;font-size:50px;color:var(--cobre);line-height:1;margin-bottom:26px}
+.motto p{font-size:30px;line-height:1.45}
+.motto .aulas{display:block;margin-top:18px;font-family:var(--f-mono);font-size:19px;color:var(--soft);letter-spacing:.08em}
+.handoff{display:flex;gap:0;margin-top:auto;border-radius:18px;overflow:hidden;font-family:var(--f-mono);font-size:22px;letter-spacing:.06em}
+.handoff div{padding:24px 30px}
+
+
+/* Preditivo x generativo */
+.pg{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;margin-top:46px}
+.pg-col>.flow-label{margin-bottom:18px}
+.pg-sub{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.pg .card{padding:34px 36px}
+.pg .card h3{font-size:32px;margin-bottom:10px}
+.pg .card p{font-size:23px}
+.io{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 18px;font-family:var(--f-mono);font-size:20px}
+.io span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.io span.o{border-color:var(--cobre);color:var(--cobre-deep);background:var(--warm);font-weight:500}
+.io i{font-style:normal;color:var(--cobre)}
+.nnw{display:grid;grid-template-columns:1000px 1fr;gap:56px;margin-top:30px;align-items:start}
+.nnw-fig svg{display:block}
+.nnw-side{display:flex;flex-direction:column;gap:16px}
+.nnw-it{border-top:1px solid var(--line);padding-top:14px}
+.nnw-it .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:6px}
+.nnw-it.hot .lbl{color:var(--cobre)}
+.nnw-it p{font-size:23px;line-height:1.4;margin:0;color:var(--paper)}
+.nnw-it b{color:var(--cobre)}
+.nnw-f{font-family:var(--f-mono);font-size:19px !important}
+.nnw-file{margin:4px 0 0;background:#000;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:var(--f-mono);font-size:17px;line-height:1.6;color:var(--paper);white-space:pre}
+.nnw-file .c{color:var(--soft)}
+.btn.sm{padding:10px 20px;font-size:19px;margin:0 8px 0 0}
+.nn-pre{display:flex;flex-wrap:wrap;gap:0;margin-top:12px}
+.nn-row{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:14px;font-size:21px;color:var(--paper);height:40px}
+.nn-row span:last-child{font-family:var(--f-mono);font-size:18px;color:var(--soft);text-align:right}
+.nn-status{font-family:var(--f-mono);font-size:18px !important;color:var(--soft) !important;margin-top:12px !important;min-height:26px}
+#nn-svg circle.nd{cursor:pointer}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:30px}
+.pg2 .card{padding:32px 36px;background:var(--white)}
+.pg2 .card h3{font-size:34px;margin-bottom:18px}
+em.c{font-style:normal;color:var(--cobre)}
+.exl{display:flex;flex-direction:column;gap:12px}
+.ex{display:grid;grid-template-columns:auto 22px auto 1fr;align-items:center;gap:12px;font-family:var(--f-mono);font-size:20px}
+.ex span.ex-i{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.ex i{font-style:normal;color:var(--cobre)}
+.ex span.ex-o{border:1px solid var(--cobre);border-radius:10px;padding:8px 12px;background:var(--warm);color:var(--cobre-deep);font-weight:500;justify-self:start}
+.ex span.ex-w{font-family:var(--f-body);font-size:19px;color:var(--on-light-soft);text-align:right}
+.gen4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px}
+.gen4 .card{min-height:440px}
+.gen4 .card{padding:28px 28px;background:var(--white);display:flex;flex-direction:column}
+.gq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:25px;line-height:1.4;color:var(--on-light);min-height:190px}
+.gq.mono{font-family:var(--f-mono);font-size:22px}
+.gimg{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:190px}
+.gimg img{width:100%;height:190px;object-fit:cover;border-radius:10px}
+.gen4 .card p.ga{font-size:24px;line-height:1.4;color:var(--cobre-deep);margin:14px 0 0;font-weight:500}
+.gen4 .card p.gt{margin-top:auto;padding-top:22px;font-family:var(--f-mono);font-size:18px;letter-spacing:.04em;color:var(--on-light-soft)}
+.pg-def{font-size:24px;line-height:1.45;color:var(--on-light-soft);margin-bottom:26px}
+.pg-def strong{color:var(--ink)}
+
+
+/* Cronograma */
+.sched{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:40px}
+.u-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);padding-bottom:12px;border-bottom:2px solid var(--cobre);margin-bottom:6px;white-space:nowrap}
+.u ol{list-style:none;margin:0;padding:0}
+.u li{display:grid;grid-template-columns:40px 70px 1fr;align-items:baseline;gap:6px;padding:9px 0 9px 12px;border-bottom:1px solid var(--rule-dark);font-size:20px;line-height:1.25;color:var(--on-dark);border-left:3px solid #4A4540}
+.u li.crata{border-left-color:var(--cobre)}
+.u li .n{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.u li .d{font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft)}
+.u li.now{background:rgba(196,98,45,.18)}
+.u li.now .t,.u li.now .n{color:var(--paper);font-weight:600}
+.u li b{font-family:var(--f-mono);font-size:13px;font-weight:500;background:var(--cobre);color:var(--white);padding:2px 8px;border-radius:5px;margin-left:6px;letter-spacing:.08em;text-transform:uppercase;vertical-align:2px}
+.u li.mile .t{color:var(--cobre);font-weight:600}
+.u li.gap{display:block;border-left-color:transparent;padding:7px 12px;font-family:var(--f-mono);font-size:15px;color:var(--on-dark-soft);background:repeating-linear-gradient(90deg,rgba(140,133,123,.18) 0 6px,transparent 6px 12px)}
+.legend{display:flex;gap:40px;margin-top:28px;font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.legend span{display:flex;align-items:center;gap:10px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px}
+.sw.c{background:var(--cobre)}.sw.i{background:#4A4540}.sw.m{border:2px solid var(--cobre)}
+
+
+/* Imagens */
+.ph{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#ddd}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:20px;line-height:1.25;font-weight:600}
+.ph figcaption small{display:block;font-weight:400;font-size:16px;color:#FFD9C1}
+.ph .badge{position:absolute;top:12px;left:12px;font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;background:var(--cobre);color:#fff}
+.ph .badge.ok{background:#2F6B4F}
+.photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:600px}
+.lim .card.img{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:start}
+.lim .card.img .ph{height:170px}
+.adv{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.adv figure{margin:0;text-align:center;font-family:var(--f-mono);font-size:15px;color:var(--on-light)}
+.adv figure img,.adv figure svg{display:block;width:108px;height:84px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.adv figure.bad{color:var(--cobre-deep);font-weight:500}
+.adv b{font-size:26px;color:var(--soft);font-weight:400}
+.credit{font-family:var(--f-mono);font-size:14px;color:var(--soft);margin-top:8px}
+
+
+/* História em etapas */
+.story{position:relative;flex:1;min-height:0;margin-top:34px}
+.st{position:absolute;inset:0;display:grid;grid-template-columns:820px 1fr;gap:70px;opacity:0;transform:translateX(30px);transition:opacity .45s,transform .45s;pointer-events:none}
+.st.on{opacity:1;transform:none;pointer-events:auto}
+.st-img{margin:0;border-radius:20px;overflow:hidden;position:relative;height:520px}
+.st-img img{width:100%;height:100%;display:block}
+.st-img figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;font-family:var(--f-mono);font-size:14px;color:#fff;background:rgba(0,0,0,.55)}
+.st-txt{padding-top:6px}
+.st-y{font-family:var(--f-display);font-weight:800;font-size:110px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+.st-t{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);margin-top:14px}
+.st-txt h3{font-size:46px;line-height:1.1;color:var(--paper);margin:18px 0 22px;letter-spacing:-.02em}
+.st-p{font-size:27px;line-height:1.5;color:var(--on-dark)}
+.st-aula{display:inline-block;margin-top:26px;font-family:var(--f-mono);font-size:17px;letter-spacing:.1em;background:var(--peach);color:var(--ink);padding:7px 14px;border-radius:7px}
+.sdots{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin-top:26px;height:96px}
+.sline{position:absolute;left:0;right:0;top:11px;height:2px;background:var(--rule-dark)}
+.swinter{position:absolute;left:calc(100%/7*1 + 12px);width:calc(100%/7*1);top:6px;height:12px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.45) 0 6px,transparent 6px 12px)}
+.sd{position:relative;background:none;border:0;padding:0;text-align:left;color:var(--on-dark-soft)}
+.sd i{display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid #4A4540;transition:all .3s}
+.sd span{display:block;font-family:var(--f-mono);font-size:19px;margin-top:12px}
+.sd b{display:block;font-weight:500;font-size:17px;margin-top:2px}
+.sd.past i{background:var(--cobre);border-color:var(--cobre)}
+.sd.past span{color:var(--on-dark)}
+.sd.cur i{background:var(--cobre);border-color:var(--paper);box-shadow:0 0 0 6px rgba(196,98,45,.35)}
+.sd.cur span,.sd.cur b{color:var(--paper)}
+
+
+/* Camadas (representações) */
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:46px;margin-top:46px}
+.ly{position:relative}
+.ly+.ly::before{content:"→";position:absolute;left:-37px;top:178px;font-size:34px;color:var(--cobre)}
+.ly-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.ly-img{position:relative;margin:0;width:100%;aspect-ratio:1;border-radius:16px;overflow:visible}
+.ly-img>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.ly-zoom{position:absolute;right:-8px;bottom:-14px;width:58%;border:4px solid #fff;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ly-out{background:var(--ink);border-radius:16px;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:28px}
+.ly-out div{display:grid;grid-template-columns:1fr 60px;grid-template-rows:auto 12px;gap:6px 10px;font-size:22px;color:var(--paper)}
+.ly-out span{grid-column:1}
+.ly-out b{grid-column:2;grid-row:1;text-align:right;font-family:var(--f-mono);font-weight:500;color:var(--paper)}
+.ly-out i{grid-column:1/-1;grid-row:2;height:12px;border-radius:6px;background:var(--cobre);display:block;min-width:6px}
+.ly-out div:not(:first-child) i{background:#5C5850}
+.ly-c{font-size:21px;line-height:1.4;margin-top:32px;color:var(--on-light)}
+.ly-c strong{color:var(--ink)}
+
+
+/* Por que agora: detalhes */
+.inet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inet{position:relative;margin:0;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.inet img{width:100%;height:100%;object-fit:cover;display:block}
+.inet figcaption{position:absolute;left:8px;bottom:8px;font-family:var(--f-mono);font-size:15px;background:var(--paper);color:var(--ink);padding:3px 8px;border-radius:5px}
+.synth{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.synth figure{margin:0;aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.synth img{width:100%;height:100%;object-fit:cover;display:block}
+.synth-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;background:var(--cobre);color:#fff;padding:10px 18px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.video{position:relative;display:block;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer}
+.video img,.video iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.video .play{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:var(--cobre);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.video .play::after{content:"";position:absolute;left:42px;top:31px;border-left:38px solid #fff;border-top:24px solid transparent;border-bottom:24px solid transparent}
+.video-l{position:absolute;left:16px;bottom:14px;font-family:var(--f-mono);font-size:17px;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:6px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:50px}
+.tool{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:18px;padding:26px 26px 28px}
+.tool.hot{border-color:var(--cobre)}
+.tool-logo{height:110px;background:#fff;border-radius:12px;display:grid;place-items:center;padding:16px;margin-bottom:18px}
+.tool-logo img{height:78px;width:auto;max-width:100%;object-fit:contain}
+.tool b{display:block;font-size:28px;color:var(--paper);margin-bottom:6px}
+.tool span{font-size:20px;line-height:1.4;color:var(--on-dark)}
+
+.scale-bars{gap:20px}
+.scale-bars .bar{grid-template-columns:400px 1fr 170px;font-size:25px}
+.scale-bars .track{height:34px}
+.scale-bars b{font-size:26px}
+
+
+.srow{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.srow.show{opacity:1;transform:none}
+.srow .track{position:relative}
+.srow .fill{width:0;transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.srow .fill:not(.grey){min-width:0}
+.srow .tiny{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft);white-space:nowrap}
+.srow.cur span,.srow.cur b{color:var(--paper);font-weight:700}
+.scale-cap{font-family:var(--f-mono);font-size:20px;letter-spacing:.08em;color:var(--on-dark-soft);margin-top:34px;min-height:28px}
+.scale-cap b{color:var(--cobre);font-weight:500}
+
+
+/* Paradigma */
+.para{margin-top:46px}
+.para-h{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-light-soft);margin-bottom:14px}
+.para-row{display:grid;grid-template-columns:1fr 56px 1fr 56px 300px 56px 1fr;align-items:stretch}
+.pop{display:grid;place-items:center;font-size:40px;color:var(--on-light-soft)}
+.pb{border-radius:20px;padding:22px 26px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.pb-l{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.pb b{font-size:38px;letter-spacing:-.01em;line-height:1.1}
+.pb-ex{font-size:21px;line-height:1.35;opacity:.9}
+.pb code{font-family:var(--f-mono);font-size:19px}
+.k-reg{background:var(--cobre);color:#fff}
+.k-res{background:var(--peach);color:var(--ink)}
+.k-dad{background:#fff;border-color:var(--rule-light);color:var(--ink)}
+.k-eng{background:var(--ink);color:var(--paper);justify-content:center}
+.k-eng .pb-l{display:none}
+#s-para .para-ml{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
+#s-para.k1 .para-ml{opacity:1;transform:none}
+.para-swap{margin-top:40px;font-size:30px;line-height:1.4;color:var(--on-light)}
+.para-swap strong{color:var(--ink)}
+.sw-r,.sw-a{padding:2px 12px;border-radius:8px;font-weight:600}
+.sw-r{background:var(--cobre);color:#fff}
+.sw-a{background:var(--peach);color:var(--ink)}
+
+/* Chrome do deck */
+#bar{position:fixed;left:0;bottom:0;height:5px;background:var(--cobre);transition:width .3s;z-index:5}
+#hud{position:fixed;right:20px;bottom:18px;display:flex;gap:10px;align-items:center;z-index:5;font-family:var(--f-mono);font-size:13px;color:#8C857B;opacity:.25;transition:opacity .2s}
+#hud:hover{opacity:1}
+#hud button{background:rgba(26,26,26,.85);border:1px solid #33302C;border-radius:999px;padding:8px 14px;color:#D8D3CB}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(13,13,13,.96);color:#D8D3CB;border-top:2px solid var(--cobre);padding:20px 28px 28px;font-size:17px;line-height:1.55;z-index:6;display:none}
+#notes.on{display:block}
+#notes h4{margin:0 0 8px;font-family:var(--f-mono);font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+#notes ul{margin:0;padding-left:20px}
+.note{display:none}
+/* ===== Aula 2 ===== */
+/* Escada do pedido à pergunta */
+.lad{display:flex;flex-direction:column;margin-top:50px}
+.lad-r{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center;padding:34px 0;border-top:1px solid var(--line);opacity:.16;transform:translateX(-14px);transition:opacity .45s,transform .45s}
+.lad-r.on{opacity:1;transform:none}
+.lad-r .lk{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+.lad-r .lk b{display:block;font-family:var(--f-display);font-size:56px;line-height:1;letter-spacing:0;margin-bottom:6px}
+.lad-r .lt{font-size:40px;line-height:1.3;color:var(--strong);font-weight:600}
+.lad-r .lt small{display:block;font-size:22px;font-weight:400;color:var(--soft);margin-top:6px}
+.lad-r .lq{font-size:22px;line-height:1.4;color:var(--soft);border-left:3px solid var(--line);padding-left:22px}
+
+/* Checklist "precisa de ML?" */
+.need{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;margin-top:50px;align-items:start}
+.rule1{background:var(--ink);color:var(--paper);border-radius:22px;padding:44px 48px}
+.rule1 .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:20px}
+.rule1 p.qt{font-size:46px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--paper)}
+.rule1 p.qt em{font-style:normal;color:var(--cobre)}
+.rule1 p.by{font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);margin-top:22px}
+.rule1 .heur{margin-top:34px;border-top:1px solid var(--rule-dark);padding-top:24px;font-size:24px;line-height:1.45;color:var(--on-dark)}
+.rule1 .heur b{color:var(--paper)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:34px 0;border-top:1px solid var(--line);font-size:34px;line-height:1.35;color:var(--strong)}
+.chk li::before{content:"?";width:44px;height:44px;border-radius:50%;border:2px solid var(--cobre);color:var(--cobre);display:grid;place-items:center;font-weight:700;font-size:24px}
+.chk li span{display:block;font-size:21px;color:var(--soft);margin-top:4px}
+
+/* Tabela de dados */
+.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:25px;margin-top:16px}
+.dt th{font-family:var(--f-mono);font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--soft);text-align:left;padding:14px 18px;border-bottom:2px solid var(--line);vertical-align:bottom;line-height:1.3}
+.dt td{padding:15px 18px;border-bottom:1px solid var(--line);color:var(--strong);font-family:var(--f-mono)}
+.dt .yc{background:var(--warm);color:var(--cobre-deep)}
+.dt th.yc{color:var(--cobre-deep)}
+.dt tr.hl td{background:rgba(196,98,45,.10)}
+.dt tr.hl td.yc{background:#FFE6D6}
+.brace{display:grid;grid-template-columns:1fr 290px;gap:0;margin-top:8px;font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+.brace div{border-top:3px solid var(--strong);padding-top:10px;margin-right:12px;color:var(--strong)}
+.brace div+div{border-color:var(--cobre);color:var(--cobre);margin-right:0}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+.parts div{border-top:2px solid var(--line);padding-top:16px}
+.parts b{display:block;font-size:30px;color:var(--strong);margin-bottom:6px}
+.parts b i{font-style:normal;font-family:var(--f-mono);color:var(--cobre);font-weight:500;margin-left:8px;font-size:24px}
+.parts p{font-size:22px;line-height:1.4}
+
+/* Feature ou não? */
+.cx{width:100%;border-collapse:separate;border-spacing:8px 0;margin-top:30px;table-layout:fixed}
+.cx th{padding:0;vertical-align:bottom}
+.cx th button{width:100%;height:124px;box-sizing:border-box;border:2px solid var(--rule-dark);background:var(--graphite);color:var(--paper);border-radius:14px 14px 0 0;font-size:21px;font-weight:600;line-height:1.25;padding:12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:all .3s}
+.cx th button i{font-style:normal;font-family:var(--f-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft)}
+.cx th button:hover{border-color:var(--on-dark-soft)}
+.cx td{background:var(--graphite);border-left:2px solid var(--rule-dark);border-right:2px solid var(--rule-dark);padding:12px 12px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark);transition:all .3s}
+.cx tr:last-child td{border-bottom:2px solid var(--rule-dark);border-radius:0 0 14px 14px}
+.cx .f button,.cx td.f{border-color:#7FA88F}
+.cx .f button i{color:#9CC7AC}
+.cx .y button{border-color:var(--cobre);background:var(--cobre)}
+.cx .y button i{color:var(--peach)}
+.cx td.y{border-color:var(--cobre);background:rgba(196,98,45,.22);color:var(--paper)}
+.cx .x button{border-color:#5C5850;color:var(--on-dark-soft)}
+.cx .x button i{color:#E07A45}
+.cx td.x{border-color:#5C5850;color:#5C5850;text-decoration:line-through}
+.cx-v{margin-top:28px;display:grid;grid-template-columns:360px 1fr auto;gap:30px;align-items:center;min-height:110px;border-top:1px solid var(--rule-dark);padding-top:22px}
+.cx-v .vv{font-family:var(--f-body);font-weight:700;font-size:40px;letter-spacing:-.02em;color:var(--cobre);line-height:1.1}
+.cx-v .vt{font-size:27px;line-height:1.4;color:var(--paper)}
+.cx-v .vt span{display:block;font-size:21px;color:var(--on-dark-soft);margin-top:4px}
+
+/* Casos reais */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
+.case{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:36px 40px;display:flex;flex-direction:column}
+.case .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.case h3{margin:0 0 16px;font-size:36px;line-height:1.12;color:var(--ink);letter-spacing:-.015em}
+.case p{font-size:26px;line-height:1.45}
+.case .st2{display:flex;align-items:baseline;gap:18px;margin:22px 0 4px;font-family:var(--f-display);font-weight:800;color:var(--cobre);font-size:62px;line-height:1}
+.case .st2 s{color:var(--on-light-soft);text-decoration-thickness:4px;font-size:48px}
+.case .st2 small{font-family:var(--f-body);font-weight:400;font-size:20px;color:var(--on-light-soft);line-height:1.3}
+.case .les{margin-top:auto;padding-top:22px;border-top:1px solid var(--line);font-size:26px;font-weight:600;color:var(--ink)}
+.case .les em{font-style:normal;color:var(--cobre)}
+
+/* Tipos de tarefa */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:46px}
+.kind{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 30px 28px;display:flex;flex-direction:column}
+.kind.reg{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+.kind .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.kind h3{margin:0;font-size:36px;color:var(--ink);letter-spacing:-.015em}
+.kind.reg h3{color:var(--paper)}
+.kind .what{font-size:23px;color:var(--on-light-soft);margin:6px 0 20px}
+.kind.reg .what{color:var(--on-dark-soft)}
+.kind .pic{height:120px;margin-bottom:20px}
+.kind ul{list-style:none;margin:0;padding:0;font-size:21px;line-height:1.35}
+.kind li{padding:9px 0;border-top:1px solid var(--line)}
+.kind.reg li{border-color:var(--rule-dark)}
+.kind .out{margin-top:auto;padding-top:18px;font-family:var(--f-mono);font-size:17px;color:var(--cobre-deep)}
+.kind.reg .out{color:#E07A45}
+
+/* Quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:40px}
+.qz{display:grid;grid-template-columns:52px 1fr 330px;align-items:center;gap:18px;padding:18px 22px;border-radius:16px;background:var(--graphite);border:1px solid var(--rule-dark);min-height:104px}
+.qz .n{font-family:var(--f-mono);font-size:22px;color:var(--on-dark-soft)}
+.qz .p{font-size:27px;line-height:1.3;color:var(--paper)}
+.qz .a{font-family:var(--f-mono);font-size:19px;line-height:1.35;color:var(--ink);background:var(--peach);border-radius:10px;padding:10px 14px;opacity:0;transform:scale(.92);transition:opacity .35s,transform .35s}
+.qz .a b{display:block;font-family:var(--f-body);font-size:23px;font-weight:700}
+.qz.rev .a{opacity:1;transform:none}
+.qz.rev{border-color:#4A4540}
+.qz.tricky .a{background:var(--cobre);color:#fff}
+
+/* Canvas: mesma base, duas tarefas */
+.rc{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:40px;align-items:start}
+.rc canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.rc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:8px}
+.rc-side .bigv{font-family:var(--f-mono);font-size:72px;color:var(--cobre);line-height:1.05}
+.rc-side p{font-size:25px;line-height:1.45;color:var(--on-dark)}
+.rc-side p b{color:var(--paper)}
+.rc-side .blk{border-top:1px solid var(--rule-dark);padding-top:18px;margin-top:24px}
+
+/* Métricas */
+.lvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:46px}
+.lvl .card{padding:34px 36px;display:flex;flex-direction:column}
+.lvl .card h3{font-size:32px}
+.lvl .card p{font-size:26px}
+.lvl .card .eg{margin-top:auto;padding-top:20px;font-family:var(--f-mono);font-size:19px;line-height:1.45;color:var(--cobre-deep);border-top:1px solid var(--line)}
+.lvl .card.hot .eg{color:var(--cobre-deep)}
+.fm{font-family:var(--f-mono);font-size:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 14px;color:var(--ink)}
+
+/* Grade de 100 pontos */
+.acc{display:grid;grid-template-columns:640px 1fr;gap:90px;margin-top:40px;align-items:start}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:14px;width:640px}
+.grid100 i{display:block;aspect-ratio:1;border-radius:50%;background:#4A4540;transition:background .25s}
+.grid100 i.pos{background:var(--cobre)}
+.acc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.acc-side .bigv{font-family:var(--f-display);font-weight:800;font-size:150px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.acc-side .bigv.bad{color:var(--cobre)}
+.acc-side .row2{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.acc-side p{font-size:26px;line-height:1.45;color:var(--on-dark)}
+.acc-side .ctl label span:last-child{color:var(--cobre)}
+.lg{display:flex;gap:30px;margin-top:22px;font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft)}
+.lg span{display:flex;align-items:center;gap:10px}
+.lg i{width:18px;height:18px;border-radius:50%;display:inline-block;background:#4A4540}
+.lg i.pos{background:var(--cobre)}
+.lg i.ring{background:transparent;border:3px solid var(--paper)}
+
+/* Limiar */
+.thr{display:grid;grid-template-columns:1120px minmax(0,1fr);gap:60px;margin-top:30px;align-items:start}
+.thr svg{display:block;background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+.thr-side .cnt{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.thr-side .cnt div{border-top:2px solid var(--rule-dark);padding-top:12px}
+.thr-side .cnt b{display:block;font-family:var(--f-mono);font-weight:500;font-size:60px;color:var(--paper);line-height:1.05}
+.thr-side .cnt div.hot b{color:var(--cobre)}
+.thr-side .cnt span{font-size:20px;line-height:1.3;color:var(--on-dark-soft)}
+.thr-side .pres{margin-top:26px}
+.thr-side .pres p{font-size:21px;line-height:1.4;color:var(--on-dark-soft);margin-top:6px}
+
+/* Zillow */
+.zs{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:56px}
+.zs div{border-top:3px solid var(--cobre);padding-top:22px}
+.zs b{display:block;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:76px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.zs p{font-size:24px;line-height:1.4;margin-top:14px}
+.zl{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:56px}
+.zl p{font-size:27px;line-height:1.45}
+.zl p strong{color:var(--paper)}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.ficha .col h4{margin:0 0 10px;font-family:var(--f-display);font-size:40px;color:var(--cobre);display:flex;align-items:baseline;gap:14px}
+.ficha .col h4 span{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);font-weight:400}
+.ficha .fl{font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);margin:14px 0 6px}
+.ficha .slot{min-height:76px;font-size:21px;padding:14px 18px;border-radius:12px}
+.formula{font-family:var(--f-mono);font-size:34px;color:var(--paper);background:var(--graphite);border:1px solid var(--rule-dark);border-radius:16px;padding:22px 30px;margin-top:30px;display:inline-block}
+.formula em{font-style:normal;color:var(--cobre)}
+
+/* ===== Aula 2 ===== */
+/* Escada do pedido à pergunta */
+.lad{display:flex;flex-direction:column;margin-top:50px}
+.lad-r{display:grid;grid-template-columns:300px 1fr 330px;gap:40px;align-items:center;padding:26px 0;border-top:1px solid var(--line);opacity:.16;transform:translateX(-14px);transition:opacity .45s,transform .45s}
+.lad-r.on{opacity:1;transform:none}
+.lad-r .lk{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+.lad-r .lk b{display:block;font-family:var(--f-display);font-size:56px;line-height:1;letter-spacing:0;margin-bottom:6px}
+.lad-r .lt{font-size:34px;line-height:1.3;color:var(--strong);font-weight:600}
+.lad-r .lt small{display:block;font-size:22px;font-weight:400;color:var(--soft);margin-top:6px}
+.lad-r .lq{font-size:22px;line-height:1.4;color:var(--soft);border-left:3px solid var(--line);padding-left:22px}
+
+/* Checklist "precisa de ML?" */
+.need{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;margin-top:50px;align-items:start}
+.rule1{background:var(--ink);color:var(--paper);border-radius:22px;padding:44px 48px}
+.rule1 .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:20px}
+.rule1 p.qt{font-size:46px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--paper)}
+.rule1 p.qt em{font-style:normal;color:var(--cobre)}
+.rule1 p.by{font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);margin-top:22px}
+.rule1 .heur{margin-top:34px;border-top:1px solid var(--rule-dark);padding-top:24px;font-size:24px;line-height:1.45;color:var(--on-dark)}
+.rule1 .heur b{color:var(--paper)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);font-size:29px;line-height:1.35;color:var(--strong)}
+.chk li::before{content:"?";width:44px;height:44px;border-radius:50%;border:2px solid var(--cobre);color:var(--cobre);display:grid;place-items:center;font-weight:700;font-size:24px}
+.chk li span{display:block;font-size:21px;color:var(--soft);margin-top:4px}
+
+/* Tabela de dados */
+.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:25px;margin-top:16px}
+.dt th{font-family:var(--f-mono);font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--soft);text-align:left;padding:14px 18px;border-bottom:2px solid var(--line);vertical-align:bottom;line-height:1.3}
+.dt td{padding:15px 18px;border-bottom:1px solid var(--line);color:var(--strong);font-family:var(--f-mono)}
+.dt .yc{background:var(--warm);color:var(--cobre-deep)}
+.dt th.yc{color:var(--cobre-deep)}
+.dt tr.hl td{background:rgba(196,98,45,.10)}
+.dt tr.hl td.yc{background:#FFE6D6}
+.brace{display:grid;grid-template-columns:1fr 290px;gap:0;margin-top:8px;font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+.brace div{border-top:3px solid var(--strong);padding-top:10px;margin-right:12px;color:var(--strong)}
+.brace div+div{border-color:var(--cobre);color:var(--cobre);margin-right:0}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+.parts div{border-top:2px solid var(--line);padding-top:16px}
+.parts b{display:block;font-size:30px;color:var(--strong);margin-bottom:6px}
+.parts b i{font-style:normal;font-family:var(--f-mono);color:var(--cobre);font-weight:500;margin-left:8px;font-size:24px}
+.parts p{font-size:22px;line-height:1.4}
+
+/* Feature ou não? */
+.cx{width:100%;border-collapse:separate;border-spacing:8px 0;margin-top:30px;table-layout:fixed}
+.cx th{padding:0;vertical-align:bottom}
+.cx th button{width:100%;height:124px;box-sizing:border-box;border:2px solid var(--rule-dark);background:var(--graphite);color:var(--paper);border-radius:14px 14px 0 0;font-size:21px;font-weight:600;line-height:1.25;padding:12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:all .3s}
+.cx th button i{font-style:normal;font-family:var(--f-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft)}
+.cx th button:hover{border-color:var(--on-dark-soft)}
+.cx td{background:var(--graphite);border-left:2px solid var(--rule-dark);border-right:2px solid var(--rule-dark);padding:12px 12px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark);transition:all .3s}
+.cx tr:last-child td{border-bottom:2px solid var(--rule-dark);border-radius:0 0 14px 14px}
+.cx .f button,.cx td.f{border-color:#7FA88F}
+.cx .f button i{color:#9CC7AC}
+.cx .y button{border-color:var(--cobre);background:var(--cobre)}
+.cx .y button i{color:var(--peach)}
+.cx td.y{border-color:var(--cobre);background:rgba(196,98,45,.22);color:var(--paper)}
+.cx .x button{border-color:#5C5850;color:var(--on-dark-soft)}
+.cx .x button i{color:#E07A45}
+.cx td.x{border-color:#5C5850;color:#5C5850;text-decoration:line-through}
+.cx-v{margin-top:28px;display:grid;grid-template-columns:360px 1fr auto;gap:30px;align-items:center;min-height:110px;border-top:1px solid var(--rule-dark);padding-top:22px}
+.cx-v .vv{font-family:var(--f-body);font-weight:700;font-size:40px;letter-spacing:-.02em;color:var(--cobre);line-height:1.1}
+.cx-v .vt{font-size:27px;line-height:1.4;color:var(--paper)}
+.cx-v .vt span{display:block;font-size:21px;color:var(--on-dark-soft);margin-top:4px}
+
+/* Casos reais */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
+.case{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:36px 40px;display:flex;flex-direction:column}
+.case .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.case h3{margin:0 0 16px;font-size:36px;line-height:1.12;color:var(--ink);letter-spacing:-.015em}
+.case p{font-size:23px;line-height:1.45}
+.case .st2{display:flex;align-items:baseline;gap:18px;margin:22px 0 4px;font-family:var(--f-display);font-weight:800;color:var(--cobre);font-size:62px;line-height:1}
+.case .st2 s{color:var(--on-light-soft);text-decoration-thickness:4px;font-size:48px}
+.case .st2 small{font-family:var(--f-body);font-weight:400;font-size:20px;color:var(--on-light-soft);line-height:1.3}
+.case .les{margin-top:auto;padding-top:22px;border-top:1px solid var(--line);font-size:26px;font-weight:600;color:var(--ink)}
+.case .les em{font-style:normal;color:var(--cobre)}
+
+/* Tipos de tarefa */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:46px}
+.kind{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 30px 28px;display:flex;flex-direction:column}
+.kind.reg{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+.kind .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.kind h3{margin:0;font-size:36px;color:var(--ink);letter-spacing:-.015em}
+.kind.reg h3{color:var(--paper)}
+.kind .what{font-size:23px;color:var(--on-light-soft);margin:6px 0 20px}
+.kind.reg .what{color:var(--on-dark-soft)}
+.kind .pic{height:120px;margin-bottom:20px}
+.kind ul{list-style:none;margin:0;padding:0;font-size:21px;line-height:1.35}
+.kind li{padding:9px 0;border-top:1px solid var(--line)}
+.kind.reg li{border-color:var(--rule-dark)}
+.kind .out{margin-top:auto;padding-top:18px;font-family:var(--f-mono);font-size:17px;color:var(--cobre-deep)}
+.kind.reg .out{color:#E07A45}
+
+/* Quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:40px}
+.qz{display:grid;grid-template-columns:52px 1fr 330px;align-items:center;gap:18px;padding:18px 22px;border-radius:16px;background:var(--graphite);border:1px solid var(--rule-dark);min-height:104px}
+.qz .n{font-family:var(--f-mono);font-size:22px;color:var(--on-dark-soft)}
+.qz .p{font-size:27px;line-height:1.3;color:var(--paper)}
+.qz .a{font-family:var(--f-mono);font-size:19px;line-height:1.35;color:var(--ink);background:var(--peach);border-radius:10px;padding:10px 14px;opacity:0;transform:scale(.92);transition:opacity .35s,transform .35s}
+.qz .a b{display:block;font-family:var(--f-body);font-size:23px;font-weight:700}
+.qz.rev .a{opacity:1;transform:none}
+.qz.rev{border-color:#4A4540}
+.qz.tricky .a{background:var(--cobre);color:#fff}
+
+/* Canvas: mesma base, duas tarefas */
+.rc{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:40px;align-items:start}
+.rc canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.rc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:8px}
+.rc-side .bigv{font-family:var(--f-mono);font-size:72px;color:var(--cobre);line-height:1.05}
+.rc-side p{font-size:25px;line-height:1.45;color:var(--on-dark)}
+.rc-side p b{color:var(--paper)}
+.rc-side .blk{border-top:1px solid var(--rule-dark);padding-top:18px;margin-top:24px}
+
+/* Métricas */
+.lvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:46px}
+.lvl .card{padding:34px 36px;display:flex;flex-direction:column}
+.lvl .card h3{font-size:32px}
+.lvl .card p{font-size:23px}
+.lvl .card .eg{margin-top:auto;padding-top:20px;font-family:var(--f-mono);font-size:19px;line-height:1.45;color:var(--cobre-deep);border-top:1px solid var(--line)}
+.lvl .card.hot .eg{color:var(--cobre-deep)}
+.fm{font-family:var(--f-mono);font-size:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 14px;color:var(--ink)}
+
+/* Grade de 100 pontos */
+.acc{display:grid;grid-template-columns:640px 1fr;gap:90px;margin-top:40px;align-items:start}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:14px;width:640px}
+.grid100 i{display:block;aspect-ratio:1;border-radius:50%;background:#4A4540;transition:background .25s}
+.grid100 i.pos{background:var(--cobre)}
+.acc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.acc-side .bigv{font-family:var(--f-display);font-weight:800;font-size:150px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.acc-side .bigv.bad{color:var(--cobre)}
+.acc-side .row2{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.acc-side p{font-size:26px;line-height:1.45;color:var(--on-dark)}
+.acc-side .ctl label span:last-child{color:var(--cobre)}
+.lg{display:flex;gap:30px;margin-top:22px;font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft)}
+.lg span{display:flex;align-items:center;gap:10px}
+.lg i{width:18px;height:18px;border-radius:50%;display:inline-block;background:#4A4540}
+.lg i.pos{background:var(--cobre)}
+.lg i.ring{background:transparent;border:3px solid var(--paper)}
+
+/* Limiar */
+.thr{display:grid;grid-template-columns:1120px minmax(0,1fr);gap:60px;margin-top:30px;align-items:start}
+.thr svg{display:block;background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+.thr-side .cnt{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.thr-side .cnt div{border-top:2px solid var(--rule-dark);padding-top:12px}
+.thr-side .cnt b{display:block;font-family:var(--f-mono);font-weight:500;font-size:60px;color:var(--paper);line-height:1.05}
+.thr-side .cnt div.hot b{color:var(--cobre)}
+.thr-side .cnt span{font-size:20px;line-height:1.3;color:var(--on-dark-soft)}
+.thr-side .pres{margin-top:26px}
+.thr-side .pres p{font-size:21px;line-height:1.4;color:var(--on-dark-soft);margin-top:6px}
+
+/* Zillow */
+.zs{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:56px}
+.zs div{border-top:3px solid var(--cobre);padding-top:22px}
+.zs b{display:block;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:76px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.zs p{font-size:24px;line-height:1.4;margin-top:14px}
+.zl{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:56px}
+.zl p{font-size:27px;line-height:1.45}
+.zl p strong{color:var(--paper)}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.ficha .col h4{margin:0 0 10px;font-family:var(--f-display);font-size:40px;color:var(--cobre);display:flex;align-items:baseline;gap:14px}
+.ficha .col h4 span{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);font-weight:400}
+.ficha .fl{font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);margin:14px 0 6px}
+.ficha .slot{min-height:76px;font-size:21px;padding:14px 18px;border-radius:12px}
+.formula{font-family:var(--f-mono);font-size:34px;color:var(--paper);background:var(--graphite);border:1px solid var(--rule-dark);border-radius:16px;padding:22px 30px;margin-top:30px;display:inline-block}
+.formula em{font-style:normal;color:var(--cobre)}
+
+
+/* ===== Visão computacional ===== */
+.px{display:grid;grid-template-columns:560px 520px 1fr;gap:50px;margin-top:36px;align-items:start}
+.px-photo{position:relative}
+.px-photo img{width:560px;height:560px;border-radius:18px;display:block;background:#000}
+.px-photo canvas{position:absolute;left:0;top:0;width:560px;height:560px;cursor:crosshair;touch-action:none}
+.px-tag{position:absolute;left:14px;bottom:14px;font-family:var(--f-mono);font-size:16px;color:#fff;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px}
+.px-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:520px;height:520px;background:#000;border:2px solid var(--paper);border-radius:8px;overflow:hidden}
+.px-grid i{display:flex;flex-direction:column;justify-content:center;align-items:center;font-style:normal;font-family:var(--f-mono);font-size:13px;line-height:1.15}
+.px-cap{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft);margin-top:12px}
+.px-side{display:flex;flex-direction:column;gap:14px}
+.px-side div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.px-side .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:4px}
+.px-side .hot .lbl{color:var(--cobre)}
+.px-side p{font-size:23px;line-height:1.4;color:var(--paper)}
+.px-side b{color:var(--cobre);font-weight:600}
+.cx td .thumb{object-fit:cover;background:#000;display:block;height:84px;width:140px;border-radius:8px;transition:opacity .3s}
+.cx td.x .thumb{opacity:.3}
+.kd{display:grid;grid-template-columns:1000px 1fr;gap:60px;margin-top:34px;align-items:start}
+.kd-fig{position:relative}
+.kd-fig canvas{width:1000px;height:620px;border-radius:20px;display:block;border:1px solid var(--line)}
+.kd-new{position:absolute;right:6px;bottom:4px;background:rgba(13,13,13,.75)!important}
+.kd-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:14px}
+.kd-out{min-height:250px}
+.kd-bar{display:grid;grid-template-columns:200px 1fr 70px;gap:14px;align-items:center;font-size:22px;color:var(--paper);height:44px}
+.kd-bar i{display:block;height:14px;border-radius:7px;background:#4A4540;position:relative;overflow:hidden}
+.kd-bar i b{position:absolute;left:0;top:0;bottom:0;background:var(--cobre);border-radius:7px}
+.kd-bar span:last-child{font-family:var(--f-mono);font-size:19px;text-align:right;color:var(--on-dark-soft)}
+.kd-bar.top span{color:var(--paper);font-weight:600}
+.kd-big{font-family:var(--f-mono);font-size:80px;color:var(--cobre);line-height:1}
+.kd-band{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:20px;font-size:20px}
+.kd-band span{padding:6px 12px;border-radius:8px;color:var(--on-dark-soft);border:1px solid var(--rule-dark)}
+.kd-band span.on{background:var(--cobre);border-color:var(--cobre);color:#fff;font-weight:600}
+.kd-box{font-family:var(--f-mono);font-size:19px;line-height:1.7;color:var(--paper)}
+.kd-box em{font-style:normal;color:var(--on-dark-soft)}
+.kd-p{font-size:24px;line-height:1.45;color:var(--on-dark);margin-top:22px;border-top:1px solid var(--rule-dark);padding-top:18px}
+.kd-p b{color:var(--paper)}
+.kd-u{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft);margin-top:14px;line-height:1.5}
+.lg i.ok{background:#3E6B45}
+.leaves100{display:block}
+
+
+/* ===== Aprofundamento ===== */
+pre.code{margin:0;background:#000;border:1px solid var(--rule-dark);border-radius:16px;padding:30px 30px;font-family:var(--f-mono);font-size:21px;line-height:1.75;color:var(--paper);white-space:pre;overflow:hidden}
+pre.code .c{color:var(--on-dark-soft)}
+pre.code .s{color:#E07A45}
+.shapes{display:flex;flex-direction:column;gap:30px}
+.shapes div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.shapes b{font-family:var(--f-mono);font-weight:500;font-size:26px;color:var(--cobre)}
+.shapes p{font-size:26px;line-height:1.42;margin-top:4px}
+.shapes strong{color:var(--paper)}
+.shapes .hot{border-top:2px solid var(--cobre)}
+.mx{display:flex;flex-direction:column;margin-top:36px}
+.mx-r{display:grid;grid-template-columns:220px 1fr;gap:30px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}
+.mx-k{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block}
+.mx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:36px;color:var(--strong);line-height:1.3;margin:0}
+.mx-f b{color:var(--cobre);font-weight:600}
+.mx-t{font-size:23px;line-height:1.4;color:var(--soft)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:44px}
+.units .card{padding:32px 34px;display:flex;flex-direction:column}
+.units .card h3{font-family:var(--f-mono);font-weight:500;font-size:28px}
+.units .card p{font-size:27px}
+.units .eg{margin-top:auto;padding-top:16px;font-family:var(--f-mono);font-size:19px;color:var(--cobre-deep)}
+.res{display:grid;grid-template-columns:560px 560px 1fr;gap:40px;margin-top:36px;align-items:start}
+.res-fig{position:relative}
+.res-fig canvas{width:560px;height:560px;border-radius:18px;display:block;background:#000;image-rendering:pixelated}
+.res-side .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.res-side .bigv{font-family:var(--f-mono);font-size:64px;color:var(--cobre);line-height:1.05}
+.res-side p{font-size:23px;line-height:1.45;color:var(--on-dark)}
+.res-side .ctl label span:last-child{color:var(--cobre)}
+.kp{display:grid;grid-template-columns:640px 1fr;gap:70px;margin-top:40px;align-items:start}
+.kt{border-collapse:collapse;font-size:26px;width:100%}
+.kt th{font-family:var(--f-mono);font-weight:400;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-light-soft);padding:12px 16px;text-align:left}
+.kt td{font-family:var(--f-mono);font-size:44px;color:var(--ink);text-align:center;padding:22px;border:2px solid var(--rule-light);background:var(--white)}
+.kt td.ag{background:var(--warm);color:var(--cobre-deep);border-color:var(--peach)}
+.kp-m{display:flex;flex-direction:column;gap:18px}
+.kp-m>div{border-top:1px solid var(--line);padding-top:14px}
+.kp-m>div.hot{border-top:3px solid var(--cobre)}
+.kp-m .mx-f{font-size:32px;margin-top:6px}
+.kp-m .mx-t{font-size:21px;margin-top:4px}
+.yt{width:100%;border-collapse:collapse;margin-top:40px;font-size:26px}
+.yt th{font-family:var(--f-mono);font-weight:400;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-light-soft);text-align:left;padding:12px 16px;border-bottom:2px solid var(--ink)}
+.yt td{padding:22px 16px;border-bottom:1px solid var(--line);color:var(--on-light);vertical-align:middle}
+.yt td b{color:var(--ink)}
+.yt td.m{font-family:var(--f-mono);font-size:20px;color:var(--cobre-deep)}
+.smx{display:grid;grid-template-columns:560px 1fr 1fr;gap:50px;margin-top:40px;align-items:start}
+.smx .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:14px}
+.sm-row{display:grid;grid-template-columns:150px 1fr 70px;gap:14px;align-items:center;height:62px;font-size:21px;color:var(--paper)}
+.sm-row span:last-child{font-family:var(--f-mono);font-size:20px;color:var(--cobre);text-align:right}
+.sm-f{font-size:28px!important;color:var(--paper)!important;margin-bottom:16px!important;min-height:50px}
+.sm-s{font-family:var(--f-mono);font-size:22px;color:var(--cobre);margin-top:16px;border-top:1px solid var(--rule-dark);padding-top:12px}
+.sm-out .kd-bar{height:62px}
+.ord{display:grid;grid-template-columns:1fr 1fr 1fr 360px;gap:26px;margin-top:40px;align-items:stretch}
+.ord .card{padding:30px 30px;display:flex;flex-direction:column}
+.ord .card h3{font-size:30px}
+.ord .card p{font-size:25px}
+.ord .eg{margin-top:auto;padding-top:16px;font-family:var(--f-mono);font-size:18px;color:var(--cobre-deep)}
+.qwk .lbl{font-family:var(--f-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:10px}
+.ppv{display:grid;grid-template-columns:1000px 1fr;gap:70px;margin-top:40px;align-items:start}
+.ppv-bar{display:flex;height:90px;border-radius:14px;overflow:hidden;gap:3px}
+.ppv-bar div{transition:flex-grow .3s}
+#ppv-tp{background:var(--cobre)}#ppv-fp{background:#8C857B}
+.ppv-t{width:100%;border-collapse:collapse;margin-top:30px;font-size:24px}
+.ppv-t th{font-family:var(--f-mono);font-weight:400;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule-dark)}
+.ppv-t td{font-family:var(--f-mono);font-size:40px;color:var(--paper);padding:14px 16px;border-bottom:1px solid var(--rule-dark)}
+.ppv-t td.hot{color:var(--cobre)}
+#s-ppv .mx-f,#s-cost .mx-f{color:var(--paper)}
+.cost{display:grid;grid-template-columns:1fr 860px;gap:60px;margin-top:40px;align-items:start}
+.cost .mx-f{font-size:27px;white-space:nowrap}
+.cost p{font-size:24px;line-height:1.45}
+.cost svg{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+
+
+/* RGB em três canais */
+.rgb{display:grid;grid-template-columns:460px 1fr;gap:56px;margin-top:24px;align-items:start}
+.rgb-photo img,.rgb-photo canvas{width:460px!important;height:460px!important}
+.rgb-l{display:block;font-family:var(--f-mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft);margin-bottom:10px}
+.rgb-l.r{color:#FF6B5E}.rgb-l.g{color:#5FD38A}.rgb-l.b{color:#6FA8FF}
+.rgb-g{display:grid;grid-template-columns:repeat(6,48px);grid-auto-rows:34px;gap:3px;background:#000;border:2px solid #000;border-radius:8px;overflow:hidden;width:max-content}
+.rgb-g i{display:grid;place-items:center;font-style:normal;font-family:var(--f-mono);font-size:16px;cursor:crosshair;transition:outline .1s;outline:3px solid transparent;outline-offset:-3px}
+.rgb-g i.on{outline-color:#fff}
+.rgb-c{grid-template-columns:repeat(6,40px);grid-auto-rows:40px}
+.rgb-top{display:grid;grid-template-columns:auto 50px 1fr;align-items:center;gap:20px}
+.rgb-eq,.rgb-op{font-family:var(--f-mono);font-size:44px;color:var(--on-dark-soft);text-align:center}
+.rgb-op{align-self:center;padding-top:26px}
+.rgb-sel{border-left:1px solid var(--rule-dark);padding-left:30px}
+.rgb-sw{display:flex;align-items:center;gap:20px;margin-bottom:14px}
+.rgb-sw i{width:74px;height:74px;border-radius:12px;border:2px solid #fff;display:block}
+.rgb-tri{font-family:var(--f-mono);font-size:34px;color:var(--paper)}
+.rgb-bar{display:grid;grid-template-columns:28px 1fr 60px;gap:14px;align-items:center;height:36px;font-family:var(--f-mono);font-size:22px}
+.rgb-bar i{height:16px;border-radius:8px;background:#26241F;position:relative;overflow:hidden}
+.rgb-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .15s}
+.rgb-bar em{font-style:normal;text-align:right;color:var(--paper)}
+.rgb-bar.r span{color:#FF6B5E}.rgb-bar.r b{background:#E5483B}
+.rgb-bar.g span{color:#5FD38A}.rgb-bar.g b{background:#2FAF63}
+.rgb-bar.b span{color:#6FA8FF}.rgb-bar.b b{background:#3A7BE0}
+.rgb-hint{font-family:var(--f-mono);font-size:15px;color:var(--on-dark-soft);margin-top:10px}
+.rgb-ch{display:grid;grid-template-columns:auto 40px auto 40px auto;align-items:start;gap:10px;margin-top:18px}
+.rgb-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:18px}
+.rgb-parts div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.rgb-parts div.hot{border-top-color:var(--cobre)}
+.rgb-parts .lbl{font-family:var(--f-mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:4px}
+.rgb-parts .hot .lbl{color:var(--cobre)}
+.rgb-parts p{font-size:20px;line-height:1.4;color:var(--paper)}
+.rgb-parts b{color:var(--cobre);font-weight:600}
+.cx td{overflow-wrap:anywhere;font-size:19px;line-height:1.35}
+.rgb-line{margin-top:30px;font-size:30px;color:var(--on-dark);border-top:1px solid var(--rule-dark);padding-top:22px}
+.rgb-line b{color:var(--cobre);font-weight:600}
+.rgb2{display:grid;grid-template-columns:440px 1fr;gap:50px;margin-top:40px;align-items:start}
+.rgb2 .rgb-photo img,.rgb2 .rgb-photo canvas{width:440px!important;height:440px!important}
+.rgb2 .rgb-ch{margin-top:0;grid-template-columns:auto 36px auto 36px auto;gap:6px}
+.rgb2 .rgb-g{grid-template-columns:repeat(6,54px);grid-auto-rows:52px}
+.rgb2 .rgb-g i{font-size:18px}
+.rgb2 .rgb-l{font-size:20px;margin-bottom:14px}
+.rgb2 .rgb-op{padding-top:150px}
+.rgb-pick{display:flex;align-items:center;gap:16px;margin-top:30px;font-family:var(--f-mono);font-size:24px;color:var(--on-dark-soft)}
+.rgb-pick i{width:40px;height:40px;border-radius:8px;border:2px solid #fff;display:inline-block}
+.rgb-pick b{color:var(--paper);font-weight:500}
+
+/* Escada de tensores */
+.ten-cap{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:10px}
+.ten-cap div{border-top:2px solid var(--rule-dark);padding-top:14px;transition:opacity .4s}
+.ten-cap div.hot{border-top-color:var(--cobre)}
+.ten-cap b{display:block;font-size:30px;color:var(--paper);font-weight:600}
+.ten-cap .sh{display:block;font-family:var(--f-mono);font-size:24px;color:var(--cobre);margin:6px 0 8px}
+.ten-cap p{font-size:21px;line-height:1.35;color:var(--on-dark-soft)}
+.ten-mem{margin-top:34px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark-soft);transition:opacity .4s}
+.ten-mem b{color:var(--paper);font-weight:500}
+#ten-svg g.st{transition:opacity .4s}
+.cs2 .case h3{font-size:38px;margin-bottom:28px}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:18px}
+.cmp>div{background:var(--paper);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.cmp b{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--on-light-soft)}
+.cmp small{font-size:20px;line-height:1.3;color:var(--on-light-soft)}
+.cmp .hi{background:rgba(196,98,45,.12)}
+.cmp .hi b{color:var(--cobre)}
+.cmp .ar{align-self:center;font-size:40px;color:var(--cobre)}
+.cs2 .cap{margin:16px 0 0;font-family:var(--f-mono);font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-light-soft)}
+.cs2 .les{margin-top:28px}
+.o2-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:40px}
+.o2-scale span{padding:14px 18px;font-family:var(--f-mono);font-size:19px;color:#fff;border-radius:10px}
+.o2-scale span:nth-child(1){background:#E9B898;color:var(--ink)}
+.o2-scale span:nth-child(2){background:#DC9466;color:var(--ink)}
+.o2-scale span:nth-child(3){background:#C4622D}
+.o2-scale span:nth-child(4){background:#9C4A1F}
+.o2-scale span:nth-child(5){background:#6E3314}
+.o2{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.o2-c{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:30px 34px;display:flex;flex-direction:column}
+.o2-c.hot{background:rgba(196,98,45,.10);border-color:var(--cobre)}
+.o2-c .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.o2-c h3{margin:0;font-size:34px;line-height:1.15;color:var(--ink);letter-spacing:-.015em}
+.o2-d{margin:16px 0 0;font-family:var(--f-mono);font-size:21px;color:var(--on-light-soft)}
+.o2-v{margin:auto 0 0;padding-top:28px;font-size:25px;line-height:1.35;font-weight:600;color:var(--ink)}
+.o2-v.no{color:#A33A1A}
+.o2-v.ok{color:var(--cobre-deep)}
+.thr-side .pres{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.thr-side .pres .btn{margin:0;width:100%;padding:12px 10px;font-size:18px;white-space:nowrap;text-align:center}
+.tl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:36px;align-items:stretch;margin-top:48px}
+.tl-c{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:22px;padding:34px 40px}
+.tl-c.hot{border-color:var(--cobre);background:rgba(196,98,45,.14)}
+.tl-c .lbl{display:block;font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);margin-bottom:18px}
+.tl-c.hot .lbl{color:var(--cobre)}
+.tl-c ul{list-style:none;margin:0;padding:0}
+.tl-c li{font-size:30px;line-height:1.3;color:var(--paper);padding:12px 0;border-top:1px solid var(--rule-dark)}
+.tl-c li:first-child{border-top:0;padding-top:0}
+.tl-c li b{color:var(--cobre)}
+.tl-ar{align-self:center;font-size:56px;color:var(--cobre)}
+.tl-les{margin-top:48px;font-size:34px;line-height:1.35;color:var(--paper);max-width:1600px}
+.tl-les em{font-style:normal;color:var(--cobre)}
+
+/* ===== Base v2 compartilhada (aulas 3+) ===== */
+/* Revelação progressiva genérica: em slides com data-steps, .rv aparece quando o passo >= índice */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.rv.on{opacity:1;transform:none}
+
+/* ===== Aula 3 ===== */
+/* ---------- Telas de código: animação à esquerda, célula à direita ---------- */
+.nbs h2{font-size:54px;max-width:1640px}
+.nbs .kicker{margin-bottom:22px}
+.nb{display:grid;grid-template-columns:880px 1fr;gap:46px;margin-top:30px;flex:1;min-height:0}
+.viz{position:relative;background:var(--graphite);border:1px solid var(--rule-dark);border-radius:22px;overflow:hidden;min-height:0}
+.viz>svg{position:absolute;inset:0;width:100%;height:100%}
+.viz .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--f-mono);font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:#4A4540}
+.viz .idle b{display:block;font-family:var(--f-display);font-size:120px;line-height:1;color:#2E2B28;letter-spacing:0;margin-bottom:18px}
+.cells{display:flex;flex-direction:column;gap:16px;min-height:0}
+.cell{border:1px solid var(--rule-dark);border-left:5px solid #3A3632;border-radius:14px;background:#000;overflow:hidden;cursor:pointer;transition:border-color .3s,opacity .3s;flex:none}
+.cell .pr{display:block;font-family:var(--f-mono);font-size:16px;color:#5C564F;padding:12px 22px 0;letter-spacing:.04em}
+.cell pre.code span{display:inline;margin:0;font-family:inherit;font-size:inherit}
+.cell .pr{margin:0!important}
+.cell pre.code{border:0;border-radius:0;background:transparent;padding:6px 22px 16px;font-size:20px;line-height:1.6}
+.cell.cur{border-left-color:var(--cobre)}
+.cell.cur .pr{color:var(--cobre)}
+.cell.past .pr{color:var(--on-dark-soft)}
+.cell.run{border-left-color:var(--cobre);animation:a3run .5s ease-in-out infinite alternate}
+@keyframes a3run{to{border-left-color:#5a2a10}}
+.cell .out{display:none;border-top:1px dashed var(--rule-dark);padding:10px 22px 14px;background:#0A0A0A}
+.cell.past .out.has{display:block}
+.cell .out pre{margin:0;font-family:var(--f-mono);font-size:16px;line-height:1.42;color:var(--on-dark);white-space:pre}
+.cell .out .pr{padding:0 0 6px}
+.cell .out.sm pre{font-size:14px;line-height:1.36}
+pre.code .k{color:#C9A0FF}
+pre.code .n{color:#7FC8A9}
+pre.code .f{color:#F2D49B}
+
+/* Peças das animações (HTML dentro de .viz) */
+.vz{position:absolute;inset:0;padding:30px 34px;font-family:var(--f-mono);color:var(--on-dark)}
+.vz .cap{font-family:var(--f-body);font-size:26px;line-height:1.35;color:var(--paper)}
+.vz .cap em{font-style:normal;color:var(--cobre)}
+.vz .mut{color:var(--on-dark-soft)}
+.fade{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.fade.in{opacity:1;transform:none}
+.dft{border-collapse:collapse;font-family:var(--f-mono);white-space:nowrap}
+.dft th{font-weight:500;color:var(--on-dark-soft);text-align:right;padding:6px 7px;border-bottom:1px solid #3A3632}
+.dft td{text-align:right;padding:7px 7px;border-bottom:1px solid #26231F;color:var(--paper)}
+.dft th:first-child,.dft td:first-child{color:#5C564F}
+.dft td.hl{background:rgba(196,98,45,.28);color:#FFD9C1;border-radius:4px}
+.dft td.na{color:var(--cobre);font-weight:500}
+.dft tr{opacity:0;transition:opacity .35s}
+.dft tr.in{opacity:1}
+.chip{position:absolute;left:0;top:0;font-family:var(--f-mono);white-space:nowrap;border:1px solid #4A4540;border-radius:999px;padding:6px 14px;background:#211F1C;color:var(--paper);transition:transform .9s cubic-bezier(.6,.05,.25,1),opacity .5s,background .5s,border-color .5s}
+.chip small{color:var(--on-dark-soft);margin-left:8px;font-size:.8em}
+.chip.grp{background:var(--cobre);border-color:var(--cobre);color:var(--white);font-weight:500}
+.chip.grp small{color:var(--peach)}
+.tl{fill:var(--on-dark-soft);font-family:var(--f-mono)}
+.flag{position:absolute;font-family:var(--f-body);font-size:20px;line-height:1.3;color:var(--paper);background:var(--cobre);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.flag:after{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:var(--cobre)}
+
+/* Tipos (info) */
+.ty{display:grid;grid-template-columns:150px 96px 1fr 90px 80px;align-items:center;column-gap:14px;row-gap:0}
+.ty>div{padding:11px 0;border-bottom:1px solid #26231F;font-size:19px}
+.ty .h{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#5C564F;border-color:#3A3632}
+.ty .dty{font-size:15px;border-radius:6px;padding:3px 8px;background:#2E2B28;color:var(--on-dark);justify-self:start}
+.ty .dty.obj{background:#3B3046;color:#D9C4FF}
+.ty .dty.flt{background:#2C4036;color:#A9E0C4}
+.ty .dty.int{background:#2F3A48;color:#B9D3F2}
+.ty .nbar{height:14px;background:#2E2B28;border-radius:7px;overflow:hidden;position:relative}
+.ty .nbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--on-dark-soft);border-radius:7px;transition:width .8s ease-out}
+.ty .nbar i.part{background:var(--cobre)}
+.ty .num{text-align:right;color:var(--paper)}
+.ty .nu{text-align:right;color:var(--on-dark-soft);opacity:0;transition:opacity .4s}
+.ty .nu.in{opacity:1}
+.ty .nu.hot{color:var(--cobre);font-weight:500}
+.ty .row-hot{background:rgba(196,98,45,.12)}
+
+/* Fotos de armadilha (ilustração) */
+.trap{position:relative;border-radius:14px;overflow:hidden;background:#000}
+.trap svg{display:block;width:100%;height:auto}
+.a3-frames{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+.a3-frames figure{margin:0}
+.a3-frames img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#000}
+.a3-frames figcaption{font-family:var(--f-mono);font-size:19px;color:var(--on-light-soft);margin-top:12px;letter-spacing:.04em}
+.a3-frames figcaption b{color:var(--cobre);font-weight:500}
+.a3-ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:auto;margin-bottom:30px;border-top:2px solid var(--ink)}
+.a3-ficha>div{padding:20px 26px 0 0}
+.a3-ficha>div+div{padding-left:26px;border-left:1px solid var(--line)}
+.a3-ficha b{display:block;font-family:var(--f-display);font-size:52px;line-height:1;color:var(--cobre);margin-bottom:10px}
+.a3-ficha p{font-size:27px;line-height:1.38}
+
+/* Retomada */
+.a3-line{margin-top:44px;font-size:40px;line-height:1.35;color:var(--ink);max-width:1600px;border-left:6px solid var(--cobre);padding-left:30px}
+.a3-line b{font-family:var(--f-display);color:var(--cobre)}
+.a3-ask{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;border-top:2px solid var(--ink)}
+.a3-ask>div{padding:26px 30px 0 0}
+.a3-ask>div+div{padding-left:30px;border-left:1px solid var(--line)}
+.a3-ask b{display:block;font-family:var(--f-display);font-size:72px;line-height:1;color:var(--cobre);margin-bottom:12px}
+.a3-ask p{font-size:26px;line-height:1.4}
+
+/* Datasheet */
+.a3-ds{display:grid;grid-template-columns:1fr 1fr;gap:0 70px;margin-top:40px}
+.a3-ds>div{display:grid;grid-template-columns:76px 1fr;gap:18px;padding:24px 0;border-top:1px solid var(--line)}
+.a3-ds b{font-family:var(--f-display);font-size:44px;line-height:1;color:var(--cobre)}
+.a3-ds strong{display:block;font-size:31px;color:var(--ink);line-height:1.25}
+.a3-ds strong em{font-style:normal;color:var(--cobre)}
+.a3-ds span{display:block;font-size:23px;line-height:1.4;color:var(--on-light-soft);margin-top:6px}
+
+/* Por que falta */
+.a3-mech{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+.a3-mech .card{padding:32px 34px;display:flex;flex-direction:column}
+.a3-mech .card h3{font-size:34px}
+.a3-mech .card p{font-size:25px}
+.a3-mech .card .a3-mx{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:19px;line-height:1.5;color:var(--on-light-soft)}
+.a3-mech .card .a3-mx .xv{color:var(--cobre-deep)}
+.a3-dec{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:30px}
+.a3-dec>div{border-top:3px solid var(--ink);padding-top:16px}
+.a3-dec span{font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre)}
+.a3-dec p{font-size:26px;line-height:1.38;color:var(--ink);margin-top:8px}
+
+/* Desbalanceamento */
+.a3-imb{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:auto}
+.a3-imb .card{padding:36px 34px;display:flex;flex-direction:column}
+.a3-imb .card .lbl{font-size:18px;margin-bottom:22px;min-height:44px}
+.a3-imb .card h3{font-size:40px;margin-bottom:16px}
+.a3-imb .card p{font-size:28px;line-height:1.42}
+.a3-imb+.lead{margin-bottom:auto}
+
+
+
+/* Antes de executar */
+.pre-lb{position:absolute;left:34px;top:26px;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#5C564F}
+.pre-q{position:absolute;left:34px;right:34px;bottom:30px;font-family:var(--f-body);font-size:32px;line-height:1.3;color:var(--paper);font-weight:600}
+.pre-q em{font-style:normal;color:var(--cobre)}
+.pre-q code{font-family:var(--f-mono);font-size:.85em;color:var(--peach)}
+.pre-file{margin-top:56px;font-size:24px;color:var(--paper)}
+.pre-file span{font-size:17px;color:var(--on-dark-soft);margin-left:14px}
+.pre-csv{margin:18px 0 0;padding:20px 22px;background:#000;border:1px solid #3A3632;border-radius:12px;font-family:var(--f-mono);font-size:14.5px;line-height:1.75;color:var(--on-dark);white-space:pre;overflow:hidden}
+.pre-csv.big{font-size:26px;line-height:1.6;display:inline-block;padding:22px 34px}
+.pre-chips{display:flex;flex-wrap:wrap;gap:16px;margin-top:70px;max-width:780px}
+.pre-chips span{font-size:24px;border:1px solid #4A4540;border-radius:999px;padding:10px 22px;background:#211F1C;color:var(--paper)}
+.pre-chips i{font-style:normal;color:var(--cobre);margin-left:12px}
+.pre-mini{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin-top:70px}
+.pre-mini div{border-top:1px solid #3A3632;padding-top:14px}
+.pre-mini b{display:block;font-weight:400;font-size:52px;color:var(--paper)}
+.pre-mini b.hot{color:var(--cobre)}
+.pre-mini span{font-size:17px;color:var(--on-dark-soft);letter-spacing:.04em}
+.pre-grad{margin-top:110px}
+.pre-grad i{display:block;height:90px;border-radius:12px;background:linear-gradient(90deg,#000,#fff)}
+.pre-grad div{display:flex;justify-content:space-between;margin-top:14px;font-size:17px;color:var(--on-dark-soft)}
+.pre-list{margin:60px 0 0;padding:0;list-style:none;counter-reset:p}
+.pre-list li{counter-increment:p;display:flex;gap:18px;font-family:var(--f-body);font-size:27px;color:var(--paper);padding:13px 0;border-bottom:1px solid #26231F}
+.pre-list li:before{content:"0" counter(p);font-family:var(--f-mono);font-size:20px;color:var(--cobre);padding-top:5px}
+.pre-list span{margin-left:auto;font-family:var(--f-mono);font-size:21px;color:var(--on-dark-soft)}
+#s-types .cell pre.code{font-size:18px}
+#s-types .cell .out.sm pre{font-size:12.5px;line-height:1.3}
+.a3-goal{margin:auto 0 30px!important;max-width:1640px!important;font-size:34px!important;color:var(--on-light)!important}
+.a3-goal strong{color:var(--cobre)}
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- title: Aula 03 · Conhecendo os dados · CRATA -->
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aula 03 / 32 · 04/12/2026</div>
+  </div>
+  <h1 style="font-size:104px;max-width:1200px;margin-bottom:40px;line-height:1.02">Conhecendo <em>os dados</em></h1>
+  <p class="lead" style="margin:0 0 90px;color:var(--on-dark-soft);max-width:1100px">Tratamento de dados e análise exploratória, célula a célula</p>
+  <aside class="note"><ul><li>Curso: Redes Neurais, Fundamentos e Aplicações Práticas · Unidade 1 · Resolver. Hoje: carregar e inspecionar um dataset, encontrar dados faltantes (inclusive os disfarçados), limpar e ler distribuições.</li><li>Exemplo novo: armadilhas fotográficas (câmeras de fauna) numa floresta. Continua sendo visão computacional, mas a aula inteira é sobre a planilha que acompanha as fotos, antes de qualquer rede.</li><li>A aula é uma análise exploratória (EDA) feita ao vivo. Cada tela de código tem a célula à direita e a animação do resultado à esquerda: a seta avança executa a próxima célula. Também dá para clicar na célula.</li><li>Antes de cada célula, pedir que a turma preveja o resultado. Prever e depois rodar é o que fixa.</li><li>Arquivos para a turma: <code>dados/armadilhas.csv</code> e <code>dados/aula03_eda.ipynb</code> (as mesmas células dos slides). Os dados são ilustrativos, gerados para a aula; as saídas nos slides são as saídas reais das células.</li></ul></aside>
+</section>
+
+<!-- 02 · RETOMADA -->
+<section class="slide light" data-t="Retomada">
+  <p class="kicker">Da aula 2 para cá</p>
+  <h2 style="font-size:64px">Antes de treinar qualquer coisa, <em>abra os dados</em>.</h2>
+  <div class="a3-ask">
+    <div><b>01</b><p>As entradas que temos são as que vão chegar no uso?</p></div>
+    <div><b>02</b><p>Quem rotulou? Do mesmo jeito em todo o dataset?</p></div>
+    <div><b>03</b><p>O que está faltando, e por quê?</p></div>
+    <div><b>04</b><p>Quantos exemplos da classe rara existem para medir?</p></div>
+  </div>
+  <p class="lead" style="margin-top:56px;color:var(--on-light);font-size:32px"><strong style="color:var(--cobre)">Hoje vamos abrir um dataset do zero, célula por célula.</strong></p>
+  <aside class="note"><ul><li>Na aula 2 o foco foi o problema: o que prever, para quem, e como medir. Hoje o foco são os dados que vão alimentar esse problema.</li><li>Cada pergunta do slide só se responde abrindo o dataset. É o roteiro de hoje.</li><li>Explicar a troca de exemplo: hoje usamos um dataset em que os problemas aparecem rápido na tela, para treinar o olhar.</li><li>Tempo: 5 minutos.</li></ul></aside>
+</section>
+
+<!-- 03 · OBJETIVOS -->
+<section class="slide dark" data-t="Objetivos">
+  <p class="kicker">Ao final desta aula você consegue</p>
+  <h2 style="font-size:64px">Abrir um dataset e saber <em>o que procurar</em>, antes de treinar.</h2>
+  <ol class="qs mt">
+    <li><div><strong>Carregar e inspecionar.</strong><span>Tamanho, tipos de cada coluna e uma amostra aleatória, não só as primeiras linhas.</span></div></li>
+    <li><div><strong>Encontrar o que falta.</strong><span>Os vazios visíveis, os disfarçados, e a pergunta mais importante: por que falta?</span></div></li>
+    <li><div><strong>Limpar com decisões explícitas.</strong><span>Rótulos inconsistentes, duplicatas, arquivos com defeito. Cada remoção é contada.</span></div></li>
+    <li><div><strong>Ler distribuições.</strong><span>Classes, horários e origens, e o que elas mudam na formulação do problema.</span></div></li>
+  </ol>
+  <aside class="note"><ul><li>Roteiro: retomada e abertura (15 min); quatro partes com código ao vivo (80 min); fechamento (10 min).</li><li>Se faltar tempo, o slide de hora do dia e o de câmera × espécie podem ser mostrados rapidamente: as células estão no notebook.</li></ul></aside>
+</section>
+
+<!-- 04 · ABERTURA -->
+<section class="slide copper" data-t="Abertura">
+  <p class="kicker">Um grupo de pesquisa de fauna mandou um HD</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:88px">“Estão aqui <em style="color:var(--ink);font-style:normal">9.753 fotos</em> de 24 câmeras na floresta, e uma planilha com o que tem em cada uma.”</p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">Em duplas, 3 minutos: o que vocês olham antes de treinar qualquer coisa? Listem 5 perguntas.</p>
+  </div>
+  <aside class="note"><ul><li>O cenário é ilustrativo: uma reserva com 24 câmeras, março a junho de 2026. A planilha é o <code>armadilhas.csv</code>.</li><li>Recolher as perguntas e agrupá-las no quadro em quatro famílias, que são as quatro partes da aula: o que tem na tabela; o que falta; o que precisa ser limpo; como as coisas se distribuem.</li><li>Guardar as perguntas da turma: no fim, conferir quantas foram respondidas pelas células.</li></ul></aside>
+</section>
+
+<!-- 05 · O PROBLEMA -->
+<section class="slide light" data-t="Armadilhas fotográficas">
+  <p class="kicker">Armadilha fotográfica · dispara com calor e movimento</p>
+  <h2 style="font-size:58px">Milhares de fotos. Muitas <em>vazias</em>. Algumas, raras.</h2>
+  <div class="a3-frames">
+    <figure><img src="img/armadilha-cateto.jpg" alt="Grupo de catetos fotografado por armadilha fotográfica, de dia"><figcaption><b>cateto</b> · de dia, colorida, em grupo</figcaption></figure>
+    <figure><img src="img/armadilha-onca.jpg" alt="Onça-pintada fotografada por armadilha fotográfica, borrada pelo movimento"><figcaption><b>onça-pintada</b> · rara, e borrada</figcaption></figure>
+    <figure><img src="img/armadilha-tatu-noite.jpg" alt="Tatu fotografado à noite por armadilha fotográfica em infravermelho" style="object-position:50% 100%"><figcaption><b>tatu</b> · de noite, infravermelho</figcaption></figure>
+  </div>
+  <p class="lead a3-goal">O que se quer de uma rede aqui: <strong>separar as fotos vazias e dizer qual animal aparece</strong>, para o pesquisador revisar só o que importa, <strong>sem perder os raros</strong>.</p>
+  <p class="src" style="color:var(--on-light-soft)">Fotos reais: R. Hatakeyama (PE do Rio Doce, MG) e Terrasos, CC BY-SA 4.0 · não fazem parte do dataset da aula</p>
+  <aside class="note"><ul><li>Armadilhas fotográficas são câmeras presas a árvores que disparam quando sentem calor e movimento. São usadas para inventariar fauna sem perturbar os animais.</li><li>O gargalo é humano: alguém precisa olhar cada foto. Em projetos grandes, a maior parte das fotos é vazia. No Snapshot Serengeti, Norouzzadeh et al. (PNAS, 2018) relatam que cerca de três quartos das imagens não tinham animal, e propõem justamente uma rede para separar vazias antes de identificar espécies.</li><li>As três fotos são reais: catetos e onça-pintada no Parque Estadual do Rio Doce (MG), tatu à noite numa câmera da Terrasos (Colômbia). Repare na faixa embaixo da foto do tatu: é o carimbo que a câmera grava, com temperatura, nome da câmera, data e hora. É de lá que saem as colunas da nossa planilha. E a onça está borrada: o animal mais raro nem sempre vem na melhor foto.</li><li>Repare no objetivo: o erro caro não é marcar uma vazia como animal (o pesquisador olha e descarta), é jogar fora a única foto de onça do mês.</li><li>Observação para a aula toda: de noite a câmera usa infravermelho e a foto sai em preto e branco. Guardem isso.</li></ul></aside>
+</section>
+
+<!-- 06 · DATASHEET -->
+<section class="slide light" data-t="Datasheet" data-steps="6">
+  <p class="kicker">Datasheets for Datasets · seis perguntas antes de abrir os dados</p>
+  <h2 style="font-size:58px">Quem fez esse dataset, <em>como e para quê</em>?</h2>
+  <div class="a3-ds">
+    <div class="rv"><b>01</b><div><strong>Por que foi coletado?</strong><span>Inventário de mamíferos e aves de chão. Não foi pensado para treinar IA.</span></div></div>
+    <div class="rv"><b>02</b><div><strong>Como foi coletado?</strong><span>24 câmeras de dois modelos, março a junho, três fotos por disparo.</span></div></div>
+    <div class="rv"><b>03</b><div><strong>Quem rotulou, e como?</strong><span>Três voluntários, cada um com um lote de câmeras. Sem dupla checagem.</span></div></div>
+    <div class="rv"><b>04</b><div><strong>Qual é a unidade?</strong><span>A linha é a foto. O evento é a visita do animal: a sequência.</span></div></div>
+    <div class="rv"><b>05</b><div><strong>O que ficou de fora?</strong><span>Lugares sem câmera. E junho de cinco câmeras, que ainda não foi rotulado.</span></div></div>
+    <div class="rv"><b>06</b><div><strong>Para que <em>não</em> deve ser usado?</strong><span>Para afirmar que o modelo funciona em outra floresta, sem testar lá.</span></div></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">T. Gebru et al., “Datasheets for Datasets”, Communications of the ACM, 2021 · respostas do cenário ilustrativo da aula</p>
+  <aside class="note"><ul><li>Revelar uma pergunta por clique e pedir que a turma tente responder antes.</li><li>Gebru et al. propõem que todo dataset venha com uma “ficha técnica”, como os componentes eletrônicos: motivação, composição, coleta, rotulação, usos recomendados e não recomendados.</li><li>As respostas deste datasheet vieram da conversa com quem coletou, não do CSV. Várias delas vão ser confirmadas (ou desmentidas) pelas células: dois modelos de câmera, três voluntários, três fotos por disparo, junho sem rótulo.</li><li>A pergunta 4 é a mais importante para a aula 4: três fotos da mesma visita são quase iguais. Se uma vai para o treino e outra para o teste, o teste vira cola.</li></ul></aside>
+</section>
+
+<!-- 07 · PARTE 1 -->
+<section class="slide copper" data-t="Parte 1">
+  <p class="kicker">Parte 1 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Primeiro, <em style="color:var(--ink);font-style:normal">olhe</em> a tabela.</p>
+    <p class="lead" style="color:var(--warm)">Tamanho, primeiras linhas, amostra e tipos</p>
+  </div>
+</section>
+
+<!-- 08 · CARREGAR -->
+<section class="slide dark nbs" data-t="Carregar" data-steps="4" id="s-load">
+  <p class="kicker">Células 1 a 3 · carregar e olhar</p>
+  <h2>As primeiras linhas <em>mentem</em> sobre o dataset.</h2>
+  <div class="nb">
+    <div class="viz" id="v-load"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="1"></div><div class="cell sd" data-go="2" data-c="2"></div><div class="cell sd" data-go="3" data-c="3"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Antes da célula 1: quantas linhas e colunas vocês esperam? (9.753 fotos, então 9.753 linhas, se cada linha for uma foto.)</li><li>Célula 2: <code>head()</code> mostra as 5 primeiras. Todas da C01, todas vazias, todas parecidas. O arquivo está ordenado por câmera e por tempo, e o começo de um arquivo raramente representa o todo.</li><li>Célula 3: <code>sample()</code> sorteia. Em 5 linhas já aparecem quase todos os problemas da aula: um NaN no rótulo e na temperatura, uma data em 2000, “Vazia” e “vazia” escritos diferente, uma câmera com outra resolução. Pedir que a turma ache cada um antes de mostrar os destaques.</li><li><code>random_state</code> fixa o sorteio: todo mundo vê a mesma amostra. É reprodutibilidade.</li></ul></aside>
+</section>
+
+<!-- 09 · TIPOS -->
+<section class="slide dark nbs" data-t="Tipos de cada coluna" data-steps="3" id="s-types">
+  <p class="kicker">Células 4 e 5 · tipos e valores distintos</p>
+  <h2>O tipo de cada coluna já <em>denuncia</em> problemas.</h2>
+  <div class="nb">
+    <div class="viz" id="v-types"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="4"></div><div class="cell sd" data-go="2" data-c="5"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li><code>info()</code>: três pistas. <code>datahora</code> é <code>object</code>, isto é, texto: o pandas não sabe que é data. <code>n_animais</code> é <code>float64</code>, mas ninguém conta 2,5 queixadas: a coluna virou decimal porque tem vazios (NaN é um número decimal). E as contagens de não nulos mostram onde faltam dados.</li><li><code>nunique()</code>: valores distintos por coluna. <code>especie</code> tem 38, mas a equipe disse 12 classes. <code>largura</code> tem 2: dois modelos de câmera. <code>arquivo</code> tem 9.692 valores distintos em 9.753 linhas: há nomes repetidos. Guardar essas três observações.</li><li>Perguntar: qual coluna é o y? (<code>especie</code>.) Quais podem ser X no momento da decisão? (A foto, a câmera, a hora. <code>n_animais</code> é outro rótulo, não entrada.)</li></ul></aside>
+</section>
+
+<!-- 10 · PARTE 2 -->
+<section class="slide copper" data-t="Parte 2">
+  <p class="kicker">Parte 2 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">O vazio também é <em style="color:var(--ink);font-style:normal">dado</em>.</p>
+    <p class="lead" style="color:var(--warm)">Onde falta, o que falta disfarçado, e por quê</p>
+  </div>
+</section>
+
+<!-- 11 · FALTANTES -->
+<section class="slide dark nbs" data-t="Quanto falta" data-steps="3" id="s-na">
+  <p class="kicker">Células 6 e 7 · contar e desenhar os vazios</p>
+  <h2>O número diz <em>quanto</em> falta. O desenho diz <em>onde</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-na"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="6"></div><div class="cell sd" data-go="2" data-c="7"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Célula 6: <code>isna()</code> marca True onde está vazio; <code>sum()</code> conta os True por coluna. Três colunas têm vazios: espécie e número de animais (779, sempre juntos) e temperatura (2.797, 29% das linhas).</li><li>Célula 7: a mesma tabela de True/False desenhada como imagem, com as linhas na ordem do arquivo (ordenado por câmera). Vazios espalhados aparecem como chuvisco; vazios em bloco aparecem como faixas.</li><li>O desenho mostra duas coisas que o número não mostra: a temperatura falta em um bloco contínuo (o último terço das câmeras); o rótulo falta espalhado e, no fim, em pedaços maiores. Faixas sugerem uma causa. Próximo passo: descobrir qual.</li><li>Existe uma biblioteca só para isso (<code>missingno</code>), mas o <code>imshow</code> mostra que não é mágica.</li></ul></aside>
+</section>
+
+<!-- 12 · DATAS -->
+<section class="slide dark nbs" data-t="Faltante disfarçado" data-steps="3" id="s-dt">
+  <p class="kicker">Células 8 e 9 · converter as datas</p>
+  <h2>Nem todo vazio aparece como <em>NaN</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-dt"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="8"></div><div class="cell sd" data-go="2" data-c="9"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>O <code>info()</code> disse que <code>datahora</code> é texto. <code>pd.to_datetime</code> converte, e aí dá para perguntar o ano, o mês, a hora.</li><li>Antes de rodar a célula 8: o estudo foi de março a junho de 2026. Que anos vocês esperam ver? Só 2026. Aparecem 387 fotos em 2000.</li><li>Célula 9: só duas câmeras. Quando a pilha acaba ou é trocada, várias câmeras voltam o relógio para a data de fábrica. A foto é boa, o animal é real, mas a data é falsa. É um dado faltante disfarçado de valor.</li><li>Outros disfarces comuns: 0 ou -999 no lugar de “não medido”, “desconhecido”, “-”, data 1900-01-01, idade 0. Procurar valores repetidos demais e valores impossíveis.</li><li>A correção vem na parte 3. A pergunta que fica para a equipe de campo: dá para recuperar a data real pela ordem dos arquivos e pela data da troca de pilha?</li></ul></aside>
+</section>
+
+<!-- 13 · POR QUE FALTA (CÓDIGO) -->
+<section class="slide dark nbs" data-t="Onde falta" data-steps="3" id="s-why">
+  <p class="kicker">Células 10 e 11 · cruzar o vazio com outras colunas</p>
+  <h2>Agrupe o vazio por outra coluna e <em>a causa aparece</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-why"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="10"></div><div class="cell sd" data-go="2" data-c="11"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Técnica: <code>coluna.isna()</code> vira 0 e 1; a média por grupo é a fração de vazios no grupo.</li><li>Célula 10: temperatura falta 0% nas câmeras C01 a C16 e 100% nas C17 a C24. São as de largura 2560: o modelo B, que não tem termômetro. A falta é explicada por outra coluna que nós vemos.</li><li>Célula 11: o rótulo falta 6,4% de dia e 12,8% de noite, o dobro. Hipótese, conferida com os voluntários: fotos noturnas são em preto e branco, borradas, com o animal longe; quem rotula pula as difíceis. (Uma parte é junho das C20 a C24, que ainda não foi rotulado.)</li><li>Isso é grave: se apagarmos as linhas sem rótulo, o dataset fica mais fácil que a floresta, e o modelo vai parecer melhor do que é justamente nas fotos noturnas.</li></ul></aside>
+</section>
+
+<!-- 14 · POR QUE FALTA (CONCEITO) -->
+<section class="slide light" data-t="Por que falta?">
+  <p class="kicker">Antes de apagar ou preencher</p>
+  <h2 style="font-size:58px">Antes de preencher o vazio, pergunte <em>por que ele existe</em>.</h2>
+  <div class="a3-mech">
+    <div class="card"><span class="lbl">Ao acaso</span><h3>O cartão corrompeu</h3><p>A falta não tem relação com nada. Apagar perde dados, mas não distorce.</p><p class="a3-mx">raro na vida real</p></div>
+    <div class="card"><span class="lbl">Por outra coluna</span><h3>Modelo B não mede</h3><p>A falta é explicada por algo que vemos. Dá para tratar separando os grupos.</p><p class="a3-mx">temperatura: <span class="xv">100%</span> vazia nas C17–C24</p></div>
+    <div class="card hot"><span class="lbl">Pelo próprio conteúdo</span><h3>A foto difícil é pulada</h3><p>A falta esconde justamente os casos difíceis. Apagar deixa o dataset fácil demais.</p><p class="a3-mx">rótulo: <span class="xv">12,8%</span> vazio à noite, <span class="xv">6,4%</span> de dia</p></div>
+  </div>
+  <div class="a3-dec">
+    <div><span>temperatura</span><p>Fora das features: metade das câmeras nunca vai ter.</p></div>
+    <div><span>especie vazia</span><p>Separar para rotular. Nunca preencher com “vazia”.</p></div>
+    <div><span>data em 2000</span><p>Virar NaT, e avisar a equipe de campo.</p></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">Classificação de D. B. Rubin (1976): MCAR, MAR e MNAR</p>
+  <aside class="note"><ul><li>Nomes técnicos: MCAR (missing completely at random, falta totalmente ao acaso), MAR (missing at random, a falta depende de colunas observadas) e MNAR (missing not at random, a falta depende do próprio valor ou de algo não observado).</li><li>O rótulo noturno está na fronteira: em parte é explicado pela hora (observada), mas o que realmente decide é a dificuldade da foto, que não está em coluna nenhuma. Na prática, tratar como o caso perigoso.</li><li>Preencher com a média ou com o valor mais comum tem o mesmo problema de apagar: inventa linhas “típicas” onde provavelmente havia linhas atípicas. Preencher <code>especie</code> com “vazia” (a classe mais comum) seria o pior erro possível aqui: transforma animais em fotos vazias.</li><li>A temperatura poderia ser usada só no modelo A, mas aí o modelo não funciona nas câmeras B. Decisão de formulação: X = só a foto.</li><li>A pergunta “por que falta?” não se responde com código: se responde conversando com quem coletou.</li></ul></aside>
+</section>
+
+<!-- 15 · PARTE 3 -->
+<section class="slide copper" data-t="Parte 3">
+  <p class="kicker">Parte 3 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Limpar é <em style="color:var(--ink);font-style:normal">decidir</em>.</p>
+    <p class="lead" style="color:var(--warm)">Rótulos, duplicatas, datas e fotos com defeito</p>
+  </div>
+</section>
+
+<!-- 16 · RÓTULOS -->
+<section class="slide dark nbs" data-t="Rótulos inconsistentes" data-steps="3" id="s-lab">
+  <p class="kicker">Células 12 e 13 · padronizar os rótulos</p>
+  <h2>Três voluntários, <em>38 jeitos</em> de escrever 12 classes.</h2>
+  <div class="nb">
+    <div class="viz" id="v-lab"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="12"></div><div class="cell sd" data-go="2" data-c="13"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · ␣ marca um espaço no fim do texto</p>
+  <aside class="note"><ul><li>Célula 12: o <code>nunique()</code> já tinha avisado (38). <code>value_counts()</code> mostra a causa: maiúscula (“Cutia” e “cutia”), espaço sobrando no fim (“cutia ” e “cutia”), sem acento e sem hífen (“onca pintada”) e uma palavra diferente (“vazio” e “vazia”). O espaço é invisível na tela: por isso o slide marca com ␣.</li><li>Para a rede, “Cutia” e “cutia” seriam duas classes diferentes, e ela teria de aprender a distinguir o que não tem diferença nenhuma.</li><li>Célula 13: <code>strip()</code> tira espaços das pontas, <code>lower()</code> deixa tudo minúsculo, e o dicionário <code>mapa</code> corrige o que sobra. O mapa é escrito olhando a lista, à mão. Não existe função que adivinhe que “vazio” é “vazia”.</li><li>Pista útil: cada voluntário tinha um estilo e um lote de câmeras. Um estilo diferente por câmera é também um atalho para a rede (aula 2): conferir sempre <code>pd.crosstab(df.camera, df.especie)</code> antes de limpar.</li></ul></aside>
+</section>
+
+<!-- 17 · DUPLICATAS -->
+<section class="slide dark nbs" data-t="Duplicatas e relógio" data-steps="3" id="s-dup">
+  <p class="kicker">Células 14 e 15 · remover cópias e marcar datas falsas</p>
+  <h2>A mesma pasta, <em>importada duas vezes</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-dup"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="14"></div><div class="cell sd" data-go="2" data-c="15"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>O <code>nunique()</code> já tinha avisado: 9.692 nomes de arquivo em 9.753 linhas. <code>duplicated()</code> marca as linhas iguais a uma anterior, coluna por coluna.</li><li>Célula 14: as 61 duplicatas são todas da C03, todas de abril, e estão no fim do arquivo. Alguém copiou a pasta de abril de novo. Se uma cópia cai no treino e a outra no teste, o modelo “acerta” fotos que já viu: é vazamento (aula 4).</li><li>Aqui as cópias são exatas. Na vida real, as piores são as quase-duplicatas: as três fotos da mesma sequência, a mesma foto redimensionada. Essas não aparecem no <code>duplicated()</code>; aparecem agrupando por sequência e comparando imagens reduzidas.</li><li>Célula 15: além de remover as cópias, marcamos as datas de 2000 como NaT (o NaN das datas). Não apagamos as fotos: elas continuam úteis para treinar. Só a data delas é que não serve.</li></ul></aside>
+</section>
+
+<!-- 18 · BRILHO -->
+<section class="slide dark nbs" data-t="Fotos com defeito" data-steps="3" id="s-br">
+  <p class="kicker">Células 16 e 17 · a distribuição do brilho das fotos</p>
+  <h2>Um histograma acha as fotos que <em>ninguém olhou</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-br"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="16"></div><div class="cell sd" data-go="2" data-c="17"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · brilho = média dos pixels, de 0 a 255</p>
+  <aside class="note"><ul><li><code>brilho</code> é a média dos pixels da foto (0 é preto, 255 é branco). Foi calculado uma vez para cada imagem e guardado na planilha. Propriedades simples das imagens (brilho, tamanho, nitidez) são a EDA das fotos sem precisar abrir uma por uma.</li><li>Antes de rodar: que formato vocês esperam? A curva tem duas corcovas: noite (infravermelho, média 67,5) e dia (cor, média 123,3). Duas populações de imagens bem diferentes no mesmo dataset.</li><li>E um pico colado no zero: 23 fotos praticamente pretas. Célula 17: todas da C05, que parou de funcionar em meados de abril. Removemos e documentamos quantas.</li><li>Regra prática: ordenar por qualquer propriedade e olhar os extremos. As 20 fotos mais escuras, as 20 mais claras, os 20 arquivos menores. Os defeitos moram nas pontas.</li></ul></aside>
+</section>
+
+<!-- 19 · PARTE 4 -->
+<section class="slide copper" data-t="Parte 4">
+  <p class="kicker">Parte 4 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Conte antes de <em style="color:var(--ink);font-style:normal">treinar</em>.</p>
+    <p class="lead" style="color:var(--warm)">Classes, horários e câmeras</p>
+  </div>
+</section>
+
+<!-- 20 · CLASSES -->
+<section class="slide dark nbs" data-t="Distribuição das classes" data-steps="3" id="s-cls">
+  <p class="kicker">Células 18 e 19 · contar por foto e por visita</p>
+  <h2>Contar fotos ou visitas? <em>A unidade muda a conta.</em></h2>
+  <div class="nb">
+    <div class="viz" id="v-cls"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="18"></div><div class="cell sd" data-go="2" data-c="19"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Célula 18: metade das fotos rotuladas é vazia. A onça-pintada tem 87 fotos.</li><li>Célula 19: <code>groupby("sequencia").first()</code> transforma cada visita (as três fotos de um disparo) em uma linha. As 87 fotos de onça são 30 visitas. Para medir o modelo, isto é o que importa: 30 eventos independentes, não 87.</li><li>Perguntar: se o teste tiver 15% das visitas, quantas onças sobram para medir? Cerca de 4 ou 5. Errar uma muda a sensibilidade em 20 pontos.</li><li>A proporção de vazias (54% das visitas rotuladas) também é informação de formulação: um primeiro modelo “tem animal ou não?” já economiza metade do trabalho do pesquisador.</li></ul></aside>
+</section>
+
+<!-- 21 · HORA -->
+<section class="slide dark nbs" data-t="Hora do dia" data-steps="3" id="s-hr">
+  <p class="kicker">Células 20 e 21 · a hora de cada visita</p>
+  <h2>A hora decide a cor da foto. <em>E a espécie também.</em></h2>
+  <div class="nb">
+    <div class="viz" id="v-hr"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="20"></div><div class="cell sd" data-go="2" data-c="21"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células · visitas com animal e data válida</p>
+  <aside class="note"><ul><li>Célula 20: as visitas com animal acontecem de dia e de noite, com pico no fim da manhã. A faixa escura marca as horas em que a foto sai em infravermelho, preto e branco.</li><li>Célula 21: cutia só de dia, paca só de noite. Isso é biologia real (cutia é diurna, paca é noturna), e é ótimo para o pesquisador. Para a rede, é um atalho: “foto colorida” quase já quer dizer “não é paca”.</li><li>Perguntar: o que acontece com uma paca fotografada de dia? Ou uma cutia sob a luz infravermelho do amanhecer? A rede pode errar porque aprendeu a cor, não o animal.</li><li>Na EDA isso vira uma tarefa para a avaliação: medir o desempenho separado em fotos de dia e de noite.</li></ul></aside>
+</section>
+
+<!-- 22 · CÂMERA × ESPÉCIE -->
+<section class="slide dark nbs" data-t="Câmera e espécie" data-steps="2" id="s-ct">
+  <p class="kicker">Célula 22 · de que câmera vem cada espécie</p>
+  <h2>Uma câmera tem <em>41% das queixadas</em>.</h2>
+  <div class="nb">
+    <div class="viz" id="v-ct"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="22"></div>
+      <div class="card" style="padding:26px 28px;margin-top:4px"><span class="lbl">O que é a C09</span><p style="font-size:23px">Um barreiro: lugar onde os bichos comem argila. O fundo da foto, a lama e as árvores, é sempre o mesmo.</p></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · cada coluna soma 100% · Beery et al., ECCV 2018</p>
+  <aside class="note"><ul><li><code>crosstab</code> com <code>normalize="columns"</code>: para cada espécie, que fração das visitas veio de cada câmera. Cada coluna soma 1.</li><li>A maioria das espécies se espalha pelas câmeras. A C09 concentra queixadas (41%), antas (18%) e catetos (15%).</li><li>O risco: a rede aprende “fundo de barreiro = queixada”. Beery, Van Horn e Perona (ECCV 2018) mostraram isso com armadilhas fotográficas reais: modelos que vão bem nas câmeras do treino caem bastante em câmeras novas, porque aprendem o fundo.</li><li>Consequência para a aula 4: dividir treino e teste por câmera, não por foto. Assim o teste mede o que importa: funciona numa câmera que o modelo nunca viu?</li></ul></aside>
+</section>
+
+<!-- 23 · DESBALANCEAMENTO -->
+<section class="slide light" data-t="Desbalanceamento">
+  <p class="kicker">1.682 visitas vazias · 30 visitas de onça-pintada</p>
+  <h2 style="font-size:58px">A classe rara é a que <em>mais custa errar</em>. O que fazer?</h2>
+  <div class="a3-imb">
+    <div class="card"><span class="lbl">Na divisão · aula 4</span><h3>Estratificar</h3><p>Treino, validação e teste com a mesma proporção de cada classe.</p></div>
+    <div class="card"><span class="lbl">Na perda · aulas 8 e 18</span><h3>Pesar os erros</h3><p>Errar uma onça custa mais no treino do que errar uma vazia.</p></div>
+    <div class="card"><span class="lbl">Nos dados · aula 23</span><h3>Reamostrar</h3><p>Mostrar a classe rara mais vezes, ou a comum menos vezes.</p></div>
+    <div class="card hot"><span class="lbl">Na métrica · aula 20</span><h3>Medir a classe rara</h3><p>Sensibilidade por classe, nunca só acurácia.</p></div>
+  </div>
+  <p class="lead" style="margin-top:50px;color:var(--on-light);font-size:40px;max-width:1640px"><strong style="color:var(--cobre)">Primeiro, decidam a formulação.</strong> “Tem animal?” é quase meio a meio. A espécie vem depois, só nas fotos com animal.</p>
+  <aside class="note"><ul><li>Hoje é só o mapa: cada técnica tem sua aula. O papel da EDA é medir o desbalanceamento e decidir cedo.</li><li>A decisão mais barata é de formulação, em dois estágios: primeiro “vazia ou animal” (54% contra 46% das visitas rotuladas, quase balanceado), depois a espécie. É o que fazem muitos sistemas de armadilha fotográfica, como o de Norouzzadeh et al. (2018).</li><li>Reamostrar tem custo: repetir 30 visitas de onça facilita decorar aquelas fotos (overfitting, aula 17).</li><li>As técnicas mudam o treino, nunca o teste. O teste precisa ter a proporção do mundo real, senão as métricas mentem.</li></ul></aside>
+</section>
+
+<!-- 24 · FUNÇÃO DE LIMPEZA -->
+<section class="slide dark nbs" data-t="A limpeza vira função" data-steps="2" id="s-fn">
+  <p class="kicker">Célula 23 · tudo o que decidimos, numa função</p>
+  <h2>Limpeza que não é <em>reprodutível</em> não foi feita.</h2>
+  <div class="nb">
+    <div class="viz" id="v-fn"></div>
+    <div class="cells"><div class="cell sd" data-go="1" data-c="23"></div></div>
+  </div>
+  <p class="src">armadilhas.csv · dataset ilustrativo gerado para a aula · saídas reais das células</p>
+  <aside class="note"><ul><li>Cada decisão das partes 2 e 3 vira uma linha da função. Quando chegarem as fotos de julho, roda a mesma função, e o resultado é o mesmo, sem depender de quem lembra o que fez no Colab.</li><li>O funil resume a limpeza: de 9.753 linhas, 61 cópias e 23 fotos pretas saíram; 772 fotos sem rótulo ficam guardadas para rotular (não foram jogadas fora); 8.897 fotos rotuladas para treinar. E 387 fotos ficaram com a data como NaT.</li><li>Atenção ao <code>.copy()</code>: sem ele, o pandas avisa (SettingWithCopyWarning) que pode estar alterando uma fatia de outra tabela. Vale mostrar o aviso se alguém tirar.</li><li>Na aula 4, esta função entra antes da divisão em treino e teste; tudo o que “aprende” com os dados (média para preencher, por exemplo) precisa ser ajustado só no treino.</li></ul></aside>
+</section>
+
+<!-- 27 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <p class="kicker">Em uma frase</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:84px;color:var(--white)">O modelo só pode aprender o que <em style="color:var(--ink);font-style:normal">está nos dados</em>, inclusive os erros deles.</p>
+    <p class="body" style="font-size:34px;max-width:1450px;color:var(--warm)">Quem não olhou os dados vai descobrir os problemas deles pelo modelo, e mais tarde.</p>
+  </div>
+  <aside class="note"><ul><li>Voltar às perguntas da abertura: quantas foram respondidas por alguma célula? Quais ficaram sem resposta (e precisam de conversa com quem coletou)?</li></ul></aside>
+</section>
+
+<!-- 28 · PRÓXIMA -->
+<section class="slide dark" data-t="Próxima aula">
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:40px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Olhe uma amostra aleatória, os tipos e os valores distintos antes de qualquer gráfico.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Antes de apagar ou preencher, descubra por que falta.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:34px">Conte por unidade e por origem. A limpeza vira função, com o funil.</p></div>
+  </div>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 4 · segunda, 07/12/2026 · 19h</span>
+    <h3 style="font-size:44px">Treino, validação e teste</h3>
+    <p>Generalização, data leakage e baseline. As três fotos da mesma visita e a câmera do barreiro mostram por que a divisão não pode ser foto a foto.</p>
+  </div>
+  <aside class="note"><ul><li>Fechar no horário. A próxima aula continua com estas câmeras: a tarefa passa a ser separar foto vazia de foto com animal, e a “mesma visita” e a “mesma câmera” de hoje são o que não pode ficar dos dois lados da divisão.</li></ul></aside>
+</section>
+
+<!-- 29 · REFERÊNCIAS -->
+<section class="slide light" data-t="Referências">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Para ir além</h2>
+  <div class="refs" style="font-size:21px;line-height:1.45">
+    <p><b>Gebru, T. et al.</b> Datasheets for Datasets. Communications of the ACM, 64(12), 2021.</p>
+    <p><b>Rubin, D. B.</b> Inference and Missing Data. Biometrika, 63(3), 1976.</p>
+    <p><b>Beery, S.; Van Horn, G.; Perona, P.</b> Recognition in Terra Incognita. ECCV, 2018.</p>
+    <p><b>Norouzzadeh, M. S. et al.</b> Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning. PNAS, 115(25), 2018.</p>
+    <p><b>Karpathy, A.</b> A Recipe for Training Neural Networks. karpathy.github.io, 2019.</p>
+    <p><b>McKinney, W.</b> Python for Data Analysis, cap. 7 (limpeza e preparação de dados). 3. ed. O'Reilly, 2022.</p>
+    <p><b>Huyen, C.</b> Designing Machine Learning Systems, cap. 4 (dados de treino). O'Reilly, 2022.</p>
+    <p><b>Géron, A.</b> Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, cap. 2. 3. ed. O'Reilly, 2022.</p>
+    <p><b>pandas.</b> User Guide: Working with missing data. pandas.pydata.org/docs</p>
+    <p><b>Google for Developers.</b> Machine Learning Crash Course: Working with data. developers.google.com/machine-learning/crash-course</p>
+  </div>
+  <p class="small" style="margin-top:16px">O dataset das armadilhas (armadilhas.csv) é ilustrativo, gerado para esta aula com problemas plantados. As saídas mostradas nas células são as reais, rodando o notebook aula03_eda.ipynb sobre ele. As fotos do slide 5 são reais, de outros projetos, e não fazem parte do dataset.</p>
+</section>
+
+<!-- 30 · CRÉDITOS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Catetos</b> · “Collared peccary (Pecari tajacu) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+    <p><b style="color:var(--paper)">Onça-pintada</b> · “Jaguar (Panthera onca) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+    <p><b style="color:var(--paper)">Tatu à noite</b> · “F08 Terrasos - Dasypus novemcinctus”, Terrasos, CC BY-SA 4.0. Reduzida e recortada.</p>
+  </div>
+  <p class="small" style="margin-top:30px">Fotos obtidas no Wikimedia Commons (commons.wikimedia.org). São de outros projetos de monitoramento e não fazem parte do armadilhas.csv, que é ilustrativo. Licença CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0</p>
+</section>
+
+<!-- 31 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até segunda</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>
+
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><span id="count"></span><button id="notesBtn" type="button">N · notas</button><button id="fsBtn" type="button">F · tela cheia</button></div>
+<div id="notes"><h4 id="notesTitle"></h4><div id="notesBody"></div></div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  let cur = 0;
+
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  const notes = document.getElementById('notes');
+  const steps = new Map();
+  const setStep = (sl, k) => {
+    steps.set(sl, k);
+    sl.querySelectorAll('.st').forEach((e, j) => e.classList.toggle('on', j === k));
+    sl.querySelectorAll('.sd').forEach((e, j) => { e.classList.toggle('cur', j === k); e.classList.toggle('past', j < k); });
+    sl.querySelectorAll('.rv').forEach((e, j) => e.classList.toggle('on', j <= k));
+    if (sl._onStep) sl._onStep(k);
+  };
+  const initSteps = () => document.querySelectorAll('[data-steps]').forEach(sl => {
+    setStep(sl, 0);
+    sl.querySelectorAll('.sd').forEach(d => d.addEventListener('click', ev => { ev.stopPropagation(); setStep(sl, +d.dataset.go); }));
+  });
+  const next = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) < n - 1) return setStep(sl, steps.get(sl) + 1);
+    if (cur < N - 1) { const t = slides[cur + 1]; if (t.dataset.steps) setStep(t, 0); go(cur + 1); }
+  };
+  const prev = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) > 0) return setStep(sl, steps.get(sl) - 1);
+    if (cur > 0) { const t = slides[cur - 1]; if (t.dataset.steps) setStep(t, +t.dataset.steps - 1); go(cur - 1); }
+  };
+  const go = i => {
+    cur = Math.max(0, Math.min(N - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    document.getElementById('bar').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + N;
+    document.getElementById('notesTitle').textContent = (cur + 1) + ' · ' + (slides[cur].dataset.t || '');
+    const n = slides[cur].querySelector('.note');
+    document.getElementById('notesBody').innerHTML = n ? n.innerHTML : '<p>Sem notas.</p>';
+    if (location.hash.split('.')[0] !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  };
+  const fromHash = () => {
+    const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash); if (!m) return 0;
+    const i = Math.max(0, Math.min(N - 1, +m[1] - 1)), sl = slides[i];
+    if (sl.dataset.steps) setStep(sl, Math.max(0, Math.min(+sl.dataset.steps - 1, (+m[2] || 1) - 1)));
+    return i;
+  };
+  addEventListener('hashchange', () => go(fromHash()));
+
+  const toggleNotes = () => notes.classList.toggle('on');
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  document.getElementById('notesBtn').onclick = toggleNotes;
+  document.getElementById('fsBtn').onclick = toggleFs;
+
+  addEventListener('keydown', e => {
+    if (e.target.isContentEditable || e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(N - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('button,input,label,.slot,canvas,a')) return;
+    const r = stage.getBoundingClientRect();
+    e.clientX > r.left + r.width / 3 ? next() : prev();
+  });
+
+  /* Rede decorativa da capa */
+  (() => {
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const layers = [3, 5, 5, 2], pts = [];
+    layers.forEach((n, li) => { for (let k = 0; k < n; k++) pts.push({ li, x: 420 + li * 140 + (rnd() - .5) * 24, y: 560 + (k - (n - 1) / 2) * 130 + (rnd() - .5) * 30 }); });
+    const L = document.getElementById('net-lines'), G = document.getElementById('net-nodes');
+    if (!L || !G) return;
+    let h = '';
+    pts.forEach(a => pts.forEach(b => { if (b.li === a.li + 1) h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-opacity="${(.15 + rnd() * .45).toFixed(2)}"/>`; }));
+    L.innerHTML = h;
+    G.innerHTML = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.li === 3 ? 16 : 11}" fill="${p.li === 3 ? '#C4622D' : '#1A1A1A'}" stroke="#C4622D" stroke-width="2"/>`).join('');
+  })();
+
+  const $ = id => document.getElementById(id);
+  const fmt = (v, d = 0) => v.toFixed(d).replace('.', ',');
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = r => { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  /* ===== Aula 3 ===== */
+  /*DADOS*/
+  const A3 = {"shape":[9753,10],"head":[["C01_00001.jpg","C01","C01-0001","2026-03-02 12:49:47","Vazia","0.0","27.0","1920","1080","117.6"],["C01_00002.jpg","C01","C01-0001","2026-03-02 12:49:48","Vazia","0.0","28.0","1920","1080","141.3"],["C01_00003.jpg","C01","C01-0001","2026-03-02 12:49:49","Vazia","0.0","27.0","1920","1080","122.5"],["C01_00004.jpg","C01","C01-0002","2026-03-03 11:08:13","Vazia","0.0","26.0","1920","1080","118.4"],["C01_00005.jpg","C01","C01-0002","2026-03-03 11:08:14","Vazia","0.0","28.0","1920","1080","139.4"]],"cols":["arquivo","camera","sequencia","datahora","especie","n_animais","temperatura","largura","altura","brilho"],"dtypes":["object","object","object","object","object","float64","float64","int64","int64","float64"],"nonnull":[9753,9753,9753,9753,8974,8974,6956,9753,9753,9753],"nunique":[9692,24,3368,9684,38,16,21,2,2,1435],"na":[0,0,0,0,779,779,2797,0,0,0],"na_mat":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.05,0.0,0.05,0.0,0.0,0.0,0.0,0.0,0.05,0.0,0.05,0.0,0.0,0.0,0.04,0.0,0.0,0.1,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.05,0.0,0.05,0.05,0.0,0.0,0.05,0.05,0.0,0.05,0.05,0.0,0.0,0.0,0.0,0.05,0.09,0.0,0.05,0.05,0.0,0.11,0.05,0.11,0.0,0.0,0.0,0.0,0.05,0.05,0.0,0.07,0.14,0.05,0.05,0.03,0.11,0.11,0.1,0.0,0.04,0.02,0.11,0.05,0.0,0.11,0.0,0.0,0.04,0.0,0.0,0.0,0.05,0.05,0.1,0.05,0.05,0.0,0.05,0.0,0.05,0.05,0.05,0.0,0.0,0.0,0.0,0.0,0.05,0.11,0.05,0.05,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.0,0.05,0.0,0.11,0.05,0.0,0.11,0.05,0.16,0.05,0.05,0.04,0.05,0.05,0.0,0.0,0.11,0.05,0.0,0.05,0.1,0.05,0.05,0.05,0.16,0.1,0.0,0.05,0.1,0.05,0.05,0.0,0.0,0.0,0.72,1.0,0.22,0.0,0.09,0.05,0.11,0.6,0.86,0.11,0.0,0.0,0.0,0.19,1.0,0.32,0.0,0.05,0.78,0.11,0.05,0.0,0.0,0.05,1.0,0.93,0.12],[0.0,0.05,0.0,0.05,0.0,0.0,0.0,0.0,0.0,0.05,0.0,0.05,0.0,0.0,0.0,0.04,0.0,0.0,0.1,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.05,0.0,0.05,0.05,0.0,0.0,0.05,0.05,0.0,0.05,0.05,0.0,0.0,0.0,0.0,0.05,0.09,0.0,0.05,0.05,0.0,0.11,0.05,0.11,0.0,0.0,0.0,0.0,0.05,0.05,0.0,0.07,0.14,0.05,0.05,0.03,0.11,0.11,0.1,0.0,0.04,0.02,0.11,0.05,0.0,0.11,0.0,0.0,0.04,0.0,0.0,0.0,0.05,0.05,0.1,0.05,0.05,0.0,0.05,0.0,0.05,0.05,0.05,0.0,0.0,0.0,0.0,0.0,0.05,0.11,0.05,0.05,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.0,0.05,0.0,0.11,0.05,0.0,0.11,0.05,0.16,0.05,0.05,0.04,0.05,0.05,0.0,0.0,0.11,0.05,0.0,0.05,0.1,0.05,0.05,0.05,0.16,0.1,0.0,0.05,0.1,0.05,0.05,0.0,0.0,0.0,0.72,1.0,0.22,0.0,0.09,0.05,0.11,0.6,0.86,0.11,0.0,0.0,0.0,0.19,1.0,0.32,0.0,0.05,0.78,0.11,0.05,0.0,0.0,0.05,1.0,0.93,0.12],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.82,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.93,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"na_mat_cam":["C01","C01","C01","C01","C01","C01","C01","C01","C02","C02","C02","C02","C02","C02","C02","C02","C02","C03","C03","C03","C03","C03","C03","C03","C04","C04","C04","C04","C04","C04","C04","C05","C05","C06","C06","C06","C06","C06","C06","C06","C07","C07","C07","C07","C07","C07","C07","C08","C08","C08","C08","C08","C08","C08","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C09","C10","C10","C10","C10","C10","C10","C11","C11","C11","C11","C11","C11","C11","C12","C12","C12","C12","C12","C12","C12","C13","C13","C13","C13","C13","C13","C13","C14","C14","C14","C14","C14","C14","C15","C15","C15","C15","C15","C15","C15","C15","C16","C16","C16","C16","C16","C16","C16","C17","C17","C17","C17","C17","C17","C17","C18","C18","C18","C18","C19","C19","C19","C19","C19","C19","C19","C20","C20","C20","C20","C20","C20","C20","C21","C21","C21","C21","C21","C21","C22","C22","C22","C22","C22","C22","C22","C23","C23","C23","C23","C24","C24","C24","C24","C24","C24","C03"],"ano":{"2026":9366,"2000":387},"ano_cam":{"C21":273,"C14":114},"sem":[95,522,536,544,622,579,626,496,605,553,568,520,517,481,524,485,493,479,121],"na_cam":{"C01":0.0,"C02":0.0,"C03":0.0,"C04":0.0,"C05":0.0,"C06":0.0,"C07":0.0,"C08":0.0,"C09":0.0,"C10":0.0,"C11":0.0,"C12":0.0,"C13":0.0,"C14":0.0,"C15":0.0,"C16":0.0,"C17":1.0,"C18":1.0,"C19":1.0,"C20":1.0,"C21":1.0,"C22":1.0,"C23":1.0,"C24":1.0},"na_noite":[0.064,0.128],"nunique_raw":38,"vc_raw":[["Vazia",1561],["vazio",1406],["vazia",1310],["vazia ",585],["cutia",568],["Cutia",391],["paca",293],["Paca",277],["queixada",273],["cateto",200],["tatu",199],["mutum",174],["cutia ",147],["Tatu",132],["Mutum",124],["Cateto",118],["Queixada",103],["Veado-mateiro",100],["veado-mateiro",93],["paca ",85],["veado mateiro",76],["anta",76],["queixada ",75],["Humano",69],["tatu ",67],["jaguatirica",67],["Anta",63],["cateto ",57],["Onça-pintada",44],["humano",43],["Jaguatirica",42],["veado-mateiro ",39],["mutum ",32],["onça-pintada",30],["anta ",29],["onca pintada",13],["humano ",10],["onça-pintada ",3]],"grupos":{"vazia":[["Vazia",1561],["vazio",1406],["vazia",1310],["vazia ",585]],"cutia":[["cutia",568],["Cutia",391],["cutia ",147]],"paca":[["paca",293],["Paca",277],["paca ",85]],"queixada":[["queixada",273],["Queixada",103],["queixada ",75]],"cateto":[["cateto",200],["Cateto",118],["cateto ",57]],"tatu":[["tatu",199],["Tatu",132],["tatu ",67]],"mutum":[["mutum",174],["Mutum",124],["mutum ",32]],"veado-mateiro":[["Veado-mateiro",100],["veado-mateiro",93],["veado mateiro",76],["veado-mateiro ",39]],"anta":[["anta",76],["Anta",63],["anta ",29]],"humano":[["Humano",69],["humano",43],["humano ",10]],"jaguatirica":[["jaguatirica",67],["Jaguatirica",42]],"onça-pintada":[["Onça-pintada",44],["onça-pintada",30],["onca pintada",13],["onça-pintada ",3]]},"nunique_limpo":12,"n0":9753,"dup":61,"dup_cam":{"C03":61},"shape_dup":[9692,10],"nat":387,"brilho_hist":[23,0,0,1,0,1,8,25,52,108,183,257,304,385,388,363,309,297,333,365,413,507,564,595,637,593,576,540,459,384,313,218,175,124,81,44,30,19,5,10,2,1,0,0,0,0,0,0,0,0,0],"brilho_dia":123.3,"brilho_noite":67.5,"pretas":23,"pretas_cam":{"C05":23},"shape_br":[9669,10],"vc":{"vazia":4843,"cutia":1097,"paca":641,"queixada":445,"tatu":396,"cateto":375,"mutum":321,"veado-mateiro":306,"anta":163,"humano":117,"jaguatirica":106,"onça-pintada":87},"vc_seq":{"vazia":1682,"cutia":377,"paca":225,"queixada":153,"tatu":138,"cateto":129,"mutum":113,"veado-mateiro":107,"anta":57,"humano":43,"jaguatirica":37,"onça-pintada":30},"n_vis":3360,"hora":{"cutia":[0,0,0,0,1,2,9,14,28,45,59,44,59,43,37,17,7,5,0,1,0,0,0,0],"paca":[24,23,32,13,15,10,5,2,1,0,1,4,0,0,1,1,3,3,6,7,10,17,18,22],"animais":[50,51,54,37,40,27,36,45,73,92,130,107,123,94,83,49,30,25,22,27,34,45,45,59]},"ct_cols":["anta","cateto","cutia","humano","jaguatirica","mutum","onça-pintada","paca","queixada","tatu","vazia","veado-mateiro"],"ct_rows":["C01","C02","C03","C04","C05","C06","C07","C08","C09","C10","C11","C12","C13","C14","C15","C16","C17","C18","C19","C20","C21","C22","C23","C24"],"ct":[[0.035,0.047,0.045,0.047,0.0,0.027,0.1,0.067,0.013,0.051,0.046,0.028],[0.035,0.039,0.072,0.14,0.081,0.08,0.1,0.08,0.059,0.072,0.056,0.065],[0.07,0.039,0.053,0.07,0.054,0.053,0.067,0.049,0.046,0.043,0.04,0.037],[0.035,0.078,0.053,0.047,0.054,0.053,0.0,0.04,0.026,0.043,0.033,0.037],[0.035,0.008,0.024,0.023,0.0,0.009,0.1,0.009,0.007,0.007,0.011,0.0],[0.053,0.023,0.032,0.093,0.081,0.035,0.0,0.044,0.02,0.043,0.045,0.075],[0.07,0.062,0.04,0.07,0.027,0.08,0.033,0.049,0.033,0.036,0.044,0.037],[0.035,0.023,0.037,0.047,0.054,0.018,0.067,0.071,0.02,0.043,0.043,0.037],[0.175,0.147,0.066,0.093,0.135,0.071,0.033,0.107,0.412,0.029,0.111,0.075],[0.088,0.047,0.034,0.0,0.027,0.062,0.0,0.044,0.007,0.029,0.036,0.037],[0.018,0.085,0.042,0.047,0.027,0.018,0.2,0.036,0.033,0.08,0.046,0.056],[0.0,0.047,0.069,0.07,0.027,0.08,0.0,0.04,0.052,0.029,0.039,0.075],[0.07,0.031,0.029,0.047,0.027,0.044,0.1,0.067,0.052,0.116,0.037,0.028],[0.035,0.031,0.045,0.0,0.027,0.018,0.033,0.022,0.02,0.029,0.037,0.065],[0.018,0.054,0.085,0.07,0.054,0.071,0.0,0.031,0.0,0.058,0.042,0.065],[0.07,0.062,0.053,0.047,0.027,0.053,0.0,0.022,0.02,0.058,0.044,0.019],[0.053,0.047,0.034,0.023,0.108,0.027,0.033,0.044,0.02,0.036,0.048,0.019],[0.018,0.008,0.027,0.0,0.027,0.044,0.0,0.027,0.013,0.043,0.031,0.037],[0.018,0.008,0.037,0.0,0.054,0.035,0.033,0.031,0.02,0.022,0.046,0.037],[0.0,0.0,0.034,0.023,0.027,0.027,0.0,0.027,0.026,0.036,0.036,0.037],[0.018,0.047,0.019,0.0,0.054,0.018,0.033,0.022,0.033,0.022,0.039,0.028],[0.0,0.039,0.019,0.0,0.027,0.027,0.0,0.04,0.02,0.036,0.033,0.065],[0.018,0.016,0.021,0.023,0.0,0.018,0.0,0.018,0.02,0.014,0.019,0.019],[0.035,0.016,0.029,0.023,0.0,0.035,0.067,0.013,0.033,0.022,0.036,0.019]],"funil":[9753,61,23,772,8897],"res":[[1920,1080,6872],[2560,1440,2797]],"cells":["# Carrega a planilha e mostra (linhas, colunas)\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"armadilhas.csv\")\ndf.shape","# As 5 primeiras linhas do arquivo\ndf.head()","# 5 linhas sorteadas (12 fixa o sorteio)\ndf.sample(5, random_state=12)","# Tipo de cada coluna e quantos valores preenchidos\ndf.info()","# Quantos valores diferentes cada coluna tem\ndf.nunique()","# Quantos vazios (NaN) há em cada coluna\ndf.isna().sum()","# Desenha os vazios: cada linha da tabela, uma faixa\nplt.imshow(df.isna(), aspect=\"auto\",\n           interpolation=\"nearest\")\nplt.xticks(range(10), df.columns, rotation=90);","# Converte texto em data e conta fotos por ano\ndf[\"datahora\"] = pd.to_datetime(df.datahora)\ndf.datahora.dt.year.value_counts()","# Quais câmeras gravaram o ano 2000?\nano2000 = df.datahora.dt.year == 2000\ndf[ano2000].camera.value_counts()","# Fração de temperatura vazia em cada câmera\n(df.temperatura.isna()\n   .groupby(df.camera).mean())","# Fração de rótulo vazio de dia (False) e à noite (True)\nnoite = ~df.datahora.dt.hour.between(6, 17)\ndf.especie.isna().groupby(noite).mean().round(3)","# Cada grafia do rótulo e quantas vezes aparece\ndf.especie.value_counts()","# Padroniza: tira espaços, minúsculas, corrige grafias\nmapa = {\"vazio\": \"vazia\",\n        \"onca pintada\": \"onça-pintada\",\n        \"veado mateiro\": \"veado-mateiro\"}\ndf[\"especie\"] = (df.especie.str.strip()\n                   .str.lower().replace(mapa))\ndf.especie.nunique()","# Linhas idênticas a uma anterior, por câmera\ndup = df.duplicated()\ndf[dup].camera.value_counts()","# Remove as cópias e marca as datas de 2000 como NaT\ndf = df.drop_duplicates()\ndf.loc[df.datahora.dt.year == 2000, \"datahora\"] = pd.NaT\ndf.shape","# Histograma do brilho médio das fotos\ndf.brilho.hist(bins=51);","# Fotos quase pretas: de que câmera? Depois, remove\npretas = df.brilho < 5\nprint(df[pretas].camera.value_counts())\ndf = df[~pretas]","# Quantas fotos de cada espécie\ndf.especie.value_counts()","# Uma linha por visita (sequência), e conta de novo\nvis = df.groupby(\"sequencia\").first()\nvis.especie.value_counts()","# Hora das visitas com animal\nh = vis.datahora.dt.hour\nanimal = vis.especie.notna() & (vis.especie != \"vazia\")\nh[animal].hist(bins=24);","# Hora das visitas de cutia e de paca, sobrepostas\nfor e in [\"cutia\", \"paca\"]:\n    h[vis.especie == e].hist(bins=24, alpha=.6)","# Fração de cada espécie que veio de cada câmera\nct = pd.crosstab(vis.camera, vis.especie,\n                 normalize=\"columns\")\nct.loc[\"C09\"].round(2).nlargest(3)","# Todas as decisões de limpeza numa função\ndef limpa(df):\n    df = df.drop_duplicates().copy()\n    df[\"especie\"] = (df.especie.str.strip()\n                       .str.lower().replace(mapa))\n    df[\"datahora\"] = pd.to_datetime(df.datahora)\n    ano2000 = df.datahora.dt.year == 2000\n    df.loc[ano2000, \"datahora\"] = pd.NaT\n    return df[df.brilho >= 5]          # sem as pretas\n\nlimpo = limpa(pd.read_csv(\"armadilhas.csv\"))\ntreino = limpo.dropna(subset=[\"especie\"])  # só rotuladas\nlen(treino)"],"outs":["(9753, 10)","         arquivo camera sequencia  ... largura altura  brilho\n0  C01_00001.jpg    C01  C01-0001  ...    1920   1080   117.6\n1  C01_00002.jpg    C01  C01-0001  ...    1920   1080   141.3\n2  C01_00003.jpg    C01  C01-0001  ...    1920   1080   122.5\n3  C01_00004.jpg    C01  C01-0002  ...    1920   1080   118.4\n4  C01_00005.jpg    C01  C01-0002  ...    1920   1080   139.4\n\n[5 rows x 10 columns]","            arquivo camera sequencia  ... largura altura  brilho\n4919  C12_00003.jpg    C12  C12-0001  ...    1920   1080   141.9\n8634  C21_00306.jpg    C21  C21-0108  ...    2560   1440    85.2\n5304  C12_00388.jpg    C12  C12-0137  ...    1920   1080    64.7\n1742  C05_00014.jpg    C05  C05-0005  ...    1920   1080   101.8\n5723  C13_00394.jpg    C13  C13-0135  ...    1920   1080    77.1\n\n[5 rows x 10 columns]","<class 'pandas.core.frame.DataFrame'>\nRangeIndex: 9753 entries, 0 to 9752\nData columns (total 10 columns):\n #   Column       Non-Null Count  Dtype  \n---  ------       --------------  -----  \n 0   arquivo      9753 non-null   object \n 1   camera       9753 non-null   object \n 2   sequencia    9753 non-null   object \n 3   datahora     9753 non-null   object \n 4   especie      8974 non-null   object \n 5   n_animais    8974 non-null   float64\n 6   temperatura  6956 non-null   float64\n 7   largura      9753 non-null   int64  \n 8   altura       9753 non-null   int64  \n 9   brilho       9753 non-null   float64\ndtypes: float64(3), int64(2), object(5)\nmemory usage: 762.1+ KB","arquivo        9692\ncamera           24\nsequencia      3368\ndatahora       9684\nespecie          38\nn_animais        16\ntemperatura      21\nlargura           2\naltura            2\nbrilho         1435\ndtype: int64","arquivo           0\ncamera            0\nsequencia         0\ndatahora          0\nespecie         779\nn_animais       779\ntemperatura    2797\nlargura           0\naltura            0\nbrilho            0\ndtype: int64","","datahora\n2026    9366\n2000     387\nName: count, dtype: int64","camera\nC21    273\nC14    114\nName: count, dtype: int64","camera\nC01    0.0\nC02    0.0\nC03    0.0\nC04    0.0\nC05    0.0\nC06    0.0\nC07    0.0\nC08    0.0\nC09    0.0\nC10    0.0\nC11    0.0\nC12    0.0\nC13    0.0\nC14    0.0\nC15    0.0\nC16    0.0\nC17    1.0\nC18    1.0\nC19    1.0\nC20    1.0\nC21    1.0\nC22    1.0\nC23    1.0\nC24    1.0\nName: temperatura, dtype: float64","datahora\nFalse    0.064\nTrue     0.128\nName: especie, dtype: float64","especie\nVazia             1561\nvazio             1406\nvazia             1310\nvazia              585\ncutia              568\nCutia              391\npaca               293\nPaca               277\nqueixada           273\ncateto             200\ntatu               199\nmutum              174\ncutia              147\nTatu               132\nMutum              124\nCateto             118\nQueixada           103\nVeado-mateiro      100\nveado-mateiro       93\npaca                85\nveado mateiro       76\nanta                76\nqueixada            75\nHumano              69\ntatu                67\njaguatirica         67\nAnta                63\ncateto              57\nOnça-pintada        44\nhumano              43\nJaguatirica         42\nveado-mateiro       39\nmutum               32\nonça-pintada        30\nanta                29\nonca pintada        13\nhumano              10\nonça-pintada         3\nName: count, dtype: int64","12","camera\nC03    61\nName: count, dtype: int64","(9692, 10)","","camera\nC05    23\nName: count, dtype: int64","especie\nvazia            4843\ncutia            1097\npaca              641\nqueixada          445\ntatu              396\ncateto            375\nmutum             321\nveado-mateiro     306\nanta              163\nhumano            117\njaguatirica       106\nonça-pintada       87\nName: count, dtype: int64","especie\nvazia            1682\ncutia             377\npaca              225\nqueixada          153\ntatu              138\ncateto            129\nmutum             113\nveado-mateiro     107\nanta               57\nhumano             43\njaguatirica        37\nonça-pintada       30\nName: count, dtype: int64","","","especie\nqueixada    0.41\nanta        0.18\ncateto      0.15\nName: C09, dtype: float64","8897"]};
+  /*FIM*/
+
+  /* ---------- Utilidades ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (p, t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+  const hx = (p, html, cls = '') => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; p.appendChild(d); return d; };
+  const nf = v => Math.round(v).toLocaleString('pt-BR');
+  const pc = (v, d = 1) => fmt(100 * v, d) + '%';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const tween = (alive, ms, f, delay = 0) => new Promise(res => {
+    const t0 = performance.now() + delay;
+    const tick = () => { if (!alive()) return res(); const t = Math.min(1, Math.max(0, (performance.now() - t0) / ms)); f(ease(t)); t < 1 ? setTimeout(tick, 16) : res(); };
+    f(0); setTimeout(tick, 16);
+  });
+  const later = (alive, ms, f) => setTimeout(() => alive() && f(), ms);
+  const showIn = (els, step = 60, d0 = 0) => [...els].forEach((e, i) => setTimeout(() => e.classList.add('in'), d0 + i * step));
+  const svgIn = (viz, w = 880, h = 640) => sv(viz, 'svg', { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'xMidYMid meet' });
+  const T = (p, x, y, s, a = {}) => sv(p, 'text', Object.assign({ x, y, fill: '#8C857B', 'font-family': 'DM Mono', 'font-size': 18 }, a), s);
+  const C = { cobre: '#C4622D', paper: '#F7F5F1', soft: '#8C857B', dim: '#2E2B28', line: '#3A3632', on: '#D8D3CB', peach: '#FFD9C1' };
+  const vis = s => String(s).replace(/ $/, '␣');
+
+  /* Realce de Python */
+  const KW = new Set(['import', 'as', 'for', 'in', 'def', 'return', 'lambda', 'True', 'False', 'None', 'and', 'or', 'not', 'print']);
+  const hl = src => src.replace(/(#.*$)|("[^"\n]*")|(\b\d+(?:\.\d+)?\b|(?<![\w.])\.\d+)|([A-Za-z_]\w*)|([&<>])/gm,
+    (m, c, s, n, id, x) => c ? `<span class="c">${esc(c)}</span>` : s ? `<span class="s">${esc(s)}</span>` : n ? `<span class="n">${n}</span>` : id ? (KW.has(id) ? `<span class="k">${id}</span>` : id) : esc(x));
+  document.querySelectorAll('pre.code.py').forEach(p => p.innerHTML = hl(p.textContent));
+
+  /* ---------- Células: código e saída vêm do notebook real ---------- */
+  const PRINTED = new Set([4, 17]), TABLE = new Set([2, 3]);
+  const trimOut = (s, n) => { const L = s.split('\n'); return n !== 4 && L.length > 12 ? [...L.slice(0, 6), '...', ...L.slice(-3)].join('\n') : s; };
+  document.querySelectorAll('.cell[data-c]').forEach(el => {
+    const n = +el.dataset.c, code = A3.cells[n - 1];
+    let out = A3.outs[n - 1] || '';
+    if (TABLE.has(n)) out = '[5 rows x 10 columns]   ← tabela à esquerda';
+    const sm = trimOut(out, n).split('\n').length > 9 ? ' sm' : '';
+    el.dataset.n = n;
+    el.innerHTML = `<span class="pr">In [ ]:</span><pre class="code">${hl(code)}</pre>` +
+      `<div class="out${out ? ' has' : ''}${sm}">${PRINTED.has(n) ? '' : `<span class="pr">Out[${n}]:</span>`}<pre>${esc(trimOut(out, n))}</pre></div>`;
+  });
+
+  /* Executar: cada passo do slide roda a próxima célula e toca a animação dela */
+  const notebook = (id, plays) => {
+    const sl = $(id); if (!sl) return;
+    const viz = sl.querySelector('.viz'), cells = [...sl.querySelectorAll('.cell')];
+    let tok = 0, timer;
+    sl._onStep = k => {
+      const my = ++tok, alive = () => my === tok && sl.classList.contains('on');
+      clearTimeout(timer);
+      cells.forEach((c, i) => { c.classList.remove('run'); c.querySelector('.pr').textContent = i < k ? `In [${c.dataset.n}]:` : 'In [ ]:'; });
+      if (!k) { viz.innerHTML = ''; INTRO[id] && INTRO[id](viz); return; }
+      const c = cells[k - 1];
+      c.classList.add('run'); c.classList.remove('past'); c.querySelector('.pr').textContent = 'In [*]:';
+      timer = setTimeout(() => {
+        if (my !== tok) return;
+        c.classList.remove('run'); c.classList.add('past'); c.querySelector('.pr').textContent = `In [${c.dataset.n}]:`;
+        viz.innerHTML = ''; plays[k - 1](viz, () => my === tok);
+      }, 480);
+    };
+  };
+
+  /* Tabela no estilo do Jupyter, encolhida para caber */
+  const dfTable = (viz, cols, rows, idx, mark = () => '') => {
+    const box = hx(viz, '', 'vz');
+    const tb = `<table class="dft" style="font-size:17px;transform-origin:0 0"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+      rows.map((r, i) => `<tr><td>${idx[i]}</td>${r.map((v, j) => `<td class="${mark(i, j, v)}">${esc(vis(v))}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+    box.innerHTML = tb;
+    const t = box.querySelector('table'), s = Math.min(1, 810 / t.scrollWidth);
+    t.style.transform = `scale(${s})`;
+    showIn(t.querySelectorAll('tr'), 110);
+    return { box, h: t.offsetHeight * s };
+  };
+
+
+  /* ---------- Antes de executar: o ponto de partida de cada tela ---------- */
+  const pre = (viz, q) => {
+    const box = hx(viz, '<span class="pre-lb">antes de executar</span>', 'vz');
+    hx(box, q, 'pre-q');
+    return box;
+  };
+  const preSvg = (box) => { const s = svgIn(box, 880, 470); s.style.cssText = 'position:absolute;left:0;top:70px;width:100%;height:470px'; return s; };
+  const mini = (items) => `<div class="pre-mini">${items.map(([k, v, hot]) => `<div><b class="${hot ? 'hot' : ''}">${v}</b><span>${k}</span></div>`).join('')}</div>`;
+  const INTRO = {
+    's-load': viz => {
+      const b = pre(viz, 'Uma linha por foto. <em>Quantas linhas e colunas</em> vocês esperam?');
+      hx(b, `<div class="pre-file">armadilhas.csv <span>714 KB · texto separado por vírgulas</span></div><pre class="pre-csv">${esc(['arquivo,camera,sequencia,datahora,especie,n_animais,temperatura,largura,altura,brilho',
+        'C01_00001.jpg,C01,C01-0001,2026-03-02 12:49:47,Vazia,0,27,1920,1080,117.6', 'C01_00002.jpg,C01,C01-0001,2026-03-02 12:49:48,Vazia,0,28,1920,1080,141.3',
+        'C01_00003.jpg,C01,C01-0001,2026-03-02 12:49:49,Vazia,0,27,1920,1080,122.5', '...'].join('\n'))}</pre>`);
+    },
+    's-types': viz => {
+      const b = pre(viz, 'Para cada coluna: <em>número, texto ou data</em>? O que o pandas vai achar?');
+      hx(b, `<div class="pre-chips">${A3.cols.map(c => `<span>${c}<i>?</i></span>`).join('')}</div>`);
+    },
+    's-na': viz => {
+      const b = pre(viz, 'O <code>info()</code> mostrou colunas incompletas. <em>Quantos vazios, e onde</em>?');
+      hx(b, mini(A3.cols.map((c, j) => [c, nf(A3.nonnull[j]), A3.nonnull[j] < A3.shape[0]]).filter((x, j) => [3, 4, 5, 6, 9].includes(j))));
+    },
+    's-dt': viz => {
+      const b = pre(viz, 'O estudo foi de março a junho de 2026. <em>Que anos vão aparecer?</em>');
+      hx(b, `<div class="pre-file">datahora <span>object · para o pandas, é só texto</span></div><pre class="pre-csv big">${['2026-03-01 09:31:05', '2026-06-24 13:42:05', '2026-03-04 16:52:33', '2026-06-26 01:28:02', '...'].join('\n')}</pre>`);
+    },
+    's-why': viz => {
+      const b = pre(viz, 'A temperatura falta em bloco. O rótulo, espalhado. <em>Por quê?</em>');
+      hx(b, mini([['especie vazia', nf(A3.na[4]), true], ['temperatura vazia', nf(A3.na[6]), true], ['câmeras', '24'], ['modelos de câmera (largura)', '2']]));
+    },
+    's-lab': viz => {
+      const b = pre(viz, 'A equipe disse 12 classes. O <code>nunique()</code> disse 38. <em>O que está acontecendo?</em>');
+      hx(b, `<div class="pre-chips">${['cateto', 'vazia ', 'Vazia', 'tatu ', 'Cutia', 'vazio', 'onca pintada', '...'].map(c => `<span>${esc(vis(c))}</span>`).join('')}</div>`);
+    },
+    's-dup': viz => {
+      const b = pre(viz, 'Há nomes de arquivo repetidos. <em>Cópias de quê, e de onde?</em>');
+      hx(b, mini([['linhas', nf(A3.shape[0])], ['nomes de arquivo diferentes', nf(A3.nunique[0]), true], ['sobram', nf(A3.shape[0] - A3.nunique[0]), true]]));
+    },
+    's-br': viz => {
+      const b = pre(viz, 'Dia em cor, noite em infravermelho. <em>Que formato tem o histograma?</em>');
+      hx(b, `<div class="pre-grad"><i></i><div><span>0 · preto</span><span>brilho = média dos pixels da foto</span><span>255 · branco</span></div></div>`);
+    },
+    's-cls': viz => {
+      const b = pre(viz, '12 classes. <em>Qual é a mais comum? E a mais rara?</em>');
+      hx(b, `<div class="pre-chips">${[...ORD].sort().map(c => `<span>${c}</span>`).join('')}</div>`);
+    },
+    's-hr': viz => {
+      const b = pre(viz, 'Em que horas aparecem os animais? <em>E a cutia? E a paca?</em>');
+      const s = svgIn(b); s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; s.setAttribute('viewBox', '0 -60 880 740'); hourAxes(s, 1);
+    },
+    's-ct': viz => {
+      const b = pre(viz, 'Cada espécie aparece em todas as câmeras <em>do mesmo jeito</em>?');
+      const s = preSvg(b), X0 = 120, CW = 56;
+      A3.ct_cols.forEach((c, j) => T(s, X0 + j * CW + 28, 70, c, { transform: `rotate(-40 ${X0 + j * CW + 28} 70)`, 'font-size': 15, fill: C.on }));
+      A3.ct_rows.forEach((r, i) => { const y = 84 + i * 15.5; T(s, X0 - 10, y + 12, r, { 'text-anchor': 'end', 'font-size': 11 }); A3.ct_cols.forEach((c, j) => sv(s, 'rect', { x: X0 + j * CW + 2, y: y + 1, width: CW - 4, height: 13.5, rx: 2, fill: C.dim })); });
+    },
+    's-fn': viz => {
+      const b = pre(viz, 'Juntando tudo: <em>quantas fotos sobram para treinar?</em>');
+      hx(b, `<ol class="pre-list"><li>rótulos padronizados <span>38 → 12</span></li><li>cópias removidas <span>61</span></li><li>datas de 2000 viram NaT <span>387</span></li><li>fotos pretas removidas <span>23</span></li><li>sem rótulo ficam de fora <span>a rotular</span></li></ol>`);
+    },
+  };
+
+  /* ---------- 08 · Carregar ---------- */
+  const SAMPLE = {
+    idx: [4919, 8634, 5304, 1742, 5723],
+    rows: [['C12_00003.jpg', 'C12', 'C12-0001', '2026-03-01 09:31:05', 'cateto', '2.0', '24.0', '1920', '1080', '141.9'],
+           ['C21_00306.jpg', 'C21', 'C21-0108', '2000-02-28 05:56:23', 'NaN', 'NaN', 'NaN', '2560', '1440', '85.2'],
+           ['C12_00388.jpg', 'C12', 'C12-0137', '2026-06-24 13:42:05', 'vazia ', '0.0', '30.0', '1920', '1080', '64.7'],
+           ['C05_00014.jpg', 'C05', 'C05-0005', '2026-03-04 16:52:33', 'Vazia', '0.0', '31.0', '1920', '1080', '101.8'],
+           ['C13_00394.jpg', 'C13', 'C13-0135', '2026-06-26 01:28:02', 'tatu ', '2.0', '18.0', '1920', '1080', '77.1']]
+  };
+  notebook('s-load', [
+    (viz, alive) => {
+      const s = svgIn(viz), X0 = 50, CW = 50, Y0 = 150;
+      A3.cols.forEach((c, j) => T(s, X0 + j * CW + 18, Y0 - 16, c, { transform: `rotate(-50 ${X0 + j * CW + 18} ${Y0 - 16})`, 'font-size': 16, fill: C.on }));
+      const R = 44, rows = [];
+      for (let i = 0; i < R; i++) {
+        const g = sv(s, 'g', { opacity: 0 });
+        for (let j = 0; j < 10; j++) sv(g, 'rect', { x: X0 + j * CW + 2, y: Y0 + i * 10.4, width: CW - 4, height: 7, rx: 2, fill: '#3A3632' });
+        rows.push(g);
+      }
+      T(s, 590, 200, 'LINHAS', { 'font-size': 18, 'letter-spacing': '3' });
+      const n = T(s, 590, 268, '0', { 'font-size': 64, fill: C.paper });
+      T(s, 590, 350, 'COLUNAS', { 'font-size': 18, 'letter-spacing': '3' });
+      const m = T(s, 590, 418, '0', { 'font-size': 64, fill: C.paper });
+      T(s, 590, 500, 'uma linha por foto', { 'font-size': 20, fill: C.cobre });
+      tween(alive, 1500, t => { rows.forEach((g, i) => g.setAttribute('opacity', t * R > i ? 1 : 0)); n.textContent = nf(t * A3.shape[0]); m.textContent = Math.round(t * 10); });
+    },
+    (viz, alive) => {
+      const { box, h } = dfTable(viz, A3.cols, A3.head, [0, 1, 2, 3, 4], (i, j) => j === 4 || j === 1 ? 'hl' : '');
+      const cap = hx(box, 'As 5 primeiras: <em>todas da C01, todas vazias</em>.<br><span class="mut">O arquivo está em ordem de câmera e de tempo. O começo não representa o todo.</span>', 'cap fade');
+      cap.style.cssText += `position:absolute;left:34px;right:34px;top:${h + 70}px`;
+      later(alive, 900, () => cap.classList.add('in'));
+    },
+    (viz, alive) => {
+      const mk = (i, j, v) => v === 'NaN' ? 'na hl' : (j === 3 && v.startsWith('2000')) || (j === 4 && /^V| $/.test(v)) || (j === 7 && v === '2560') ? 'hl' : '';
+      const { box, h } = dfTable(viz, A3.cols, SAMPLE.rows, SAMPLE.idx, mk);
+      const it = ['<em>NaN</em> no rótulo e na temperatura', 'uma foto no <em>ano 2000</em>', '<em>Vazia</em>, vazia␣, tatu␣: o mesmo rótulo escrito diferente', 'uma câmera com <em>2560</em> px de largura'];
+      const ul = hx(box, it.map(t => `<div class="fade" style="margin-bottom:12px">· ${t}</div>`).join(''), 'cap');
+      ul.style.cssText = `position:absolute;left:34px;right:34px;top:${h + 60}px;font-size:24px`;
+      later(alive, 800, () => showIn(ul.children, 450));
+    }
+  ]);
+
+  /* ---------- 09 · Tipos ---------- */
+  const typesGrid = (viz, withNu) => {
+    const box = hx(viz, '', 'vz'), N = A3.shape[0];
+    const cls = t => t === 'object' ? 'obj' : t.startsWith('float') ? 'flt' : 'int';
+    let h = '<div class="h">coluna</div><div class="h">tipo</div><div class="h">preenchidos</div><div class="h" style="text-align:right">n</div><div class="h" style="text-align:right">únicos</div>';
+    A3.cols.forEach((c, j) => {
+      const nn = A3.nonnull[j], hot = withNu ? [0, 4, 7].includes(j) : [3, 5, 6].includes(j);
+      const st = hot ? ' style="color:#FFD9C1"' : '';
+      h += `<div${st}>${c}</div><div><span class="dty ${cls(A3.dtypes[j])}">${A3.dtypes[j]}</span></div><div><div class="nbar"><i class="${nn < N ? 'part' : ''}" data-w="${100 * nn / N}"></i></div></div><div class="num">${nf(nn)}</div><div class="nu${withNu && [0, 4, 7].includes(j) ? ' hot' : ''}">${nf(A3.nunique[j])}</div>`;
+    });
+    box.innerHTML = `<div class="ty">${h}</div>`;
+    return box;
+  };
+  const typeNotes = (box, alive, items, d0) => {
+    const ul = hx(box, items.map(t => `<div class="fade" style="margin-bottom:10px">· ${t}</div>`).join(''), 'cap');
+    ul.style.cssText = 'position:absolute;left:34px;right:34px;bottom:26px;font-size:22px';
+    later(alive, d0, () => showIn(ul.children, 500));
+  };
+  notebook('s-types', [
+    (viz, alive) => {
+      const box = typesGrid(viz, false);
+      later(alive, 60, () => box.querySelectorAll('.nbar i').forEach(i => i.style.width = i.dataset.w + '%'));
+      typeNotes(box, alive, ['<em>datahora</em> é object: texto, não data', '<em>n_animais</em> é float: ninguém conta 2,5 queixadas. Inteiro com NaN vira decimal', '<em>3 colunas</em> com vazios: especie, n_animais, temperatura'], 1000);
+    },
+    (viz, alive) => {
+      const box = typesGrid(viz, true);
+      box.querySelectorAll('.nbar i').forEach(i => { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; });
+      later(alive, 50, () => showIn(box.querySelectorAll('.nu'), 90));
+      typeNotes(box, alive, ['<em>especie</em>: 38 valores distintos, mas a equipe disse 12 classes', '<em>arquivo</em>: 9.692 nomes em 9.753 linhas. Há repetidos', '<em>largura</em>: só 2 valores. Dois modelos de câmera'], 1100);
+    }
+  ]);
+
+  /* ---------- 11 · Quanto falta ---------- */
+  notebook('s-na', [
+    (viz, alive) => {
+      const s = svgIn(viz), N = A3.shape[0], X0 = 190, W = 520;
+      T(s, X0, 50, '% de linhas vazias em cada coluna', { 'font-size': 18 });
+      [0, .25, .5, .75, 1].forEach(v => { sv(s, 'line', { x1: X0 + W * v, y1: 66, x2: X0 + W * v, y2: 590, stroke: C.line, 'stroke-dasharray': '3 6' }); T(s, X0 + W * v, 616, pc(v, 0), { 'text-anchor': 'middle', 'font-size': 15 }); });
+      const bars = A3.cols.map((c, j) => {
+        const y = 82 + j * 51, v = A3.na[j];
+        T(s, X0 - 16, y + 24, c, { 'text-anchor': 'end', fill: v ? C.paper : C.soft, 'font-size': 20 });
+        const r = sv(s, 'rect', { x: X0, y: y + 4, width: 0, height: 30, rx: 4, fill: v ? C.cobre : C.dim });
+        const t = T(s, X0 + 10, y + 26, v ? '' : '0', { fill: v ? C.paper : C.soft, 'font-size': 19 });
+        return { r, t, v };
+      });
+      tween(alive, 1100, k => bars.forEach(b => { if (!b.v) return; const w = Math.max(2, W * b.v / N * k); b.r.setAttribute('width', w); b.t.setAttribute('x', X0 + w + 12); b.t.textContent = nf(b.v * k) + '  ·  ' + pc(b.v / N * k); }));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), X0 = 150, CW = 62, Y0 = 120, BH = 2.85, NB = A3.na_mat[0].length;
+      A3.cols.forEach((c, j) => T(s, X0 + j * CW + 34, Y0 - 12, c, { transform: `rotate(-45 ${X0 + j * CW + 34} ${Y0 - 12})`, 'font-size': 15, fill: [4, 5, 6].includes(j) ? C.paper : C.soft }));
+      const lerp = f => `rgb(${Math.round(46 + f * (196 - 46))},${Math.round(43 + f * (98 - 43))},${Math.round(40 + f * (45 - 40))})`;
+      A3.na_mat.forEach((col, j) => col.forEach((f, b) => sv(s, 'rect', { x: X0 + j * CW + 3, y: Y0 + b * BH, width: CW - 6, height: BH + .4, fill: lerp(f) })));
+      let last = '';
+      A3.na_mat_cam.forEach((c, b) => { if (c !== last && ['C01', 'C05', 'C09', 'C13', 'C17', 'C21'].includes(c)) T(s, X0 - 14, Y0 + b * BH + 6, c, { 'text-anchor': 'end', 'font-size': 15 }); last = c; });
+      T(s, X0 - 14, Y0 + NB * BH, 'cópia →', { 'text-anchor': 'end', 'font-size': 13 });
+      T(s, 40, Y0 - 30, '↓ linhas', { 'font-size': 14 });
+      const cover = sv(s, 'rect', { x: X0 - 2, y: Y0, width: CW * 10 + 4, height: NB * BH + 2, fill: '#1A1A1A' });
+      const y17 = Y0 + A3.na_mat_cam.indexOf('C17') * BH, yEnd = Y0 + (A3.na_mat_cam.lastIndexOf('C24') + 1) * BH;
+      const ann = sv(s, 'g', { opacity: 0 });
+      const xb = X0 + 10 * CW + 12;
+      sv(ann, 'path', { d: `M${xb} ${y17} h10 V${yEnd} h-10`, stroke: C.cobre, fill: 'none', 'stroke-width': 2 });
+      T(ann, xb + 18, (y17 + yEnd) / 2 - 4, 'C17–C24', { fill: C.cobre, 'font-size': 16 });
+      T(ann, xb + 18, (y17 + yEnd) / 2 + 18, 'em bloco', { fill: C.cobre, 'font-size': 16 });
+      T(ann, 40, 632, 'temperatura falta em bloco · rótulo falta espalhado, e em bloco no fim', { fill: C.on, 'font-size': 17 });
+      tween(alive, 1400, t => { cover.setAttribute('y', Y0 + t * NB * BH); cover.setAttribute('height', Math.max(0, (1 - t) * NB * BH + 2)); })
+        .then(() => alive() && tween(alive, 500, t => ann.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 12 · Datas ---------- */
+  notebook('s-dt', [
+    (viz, alive) => {
+      const s = svgIn(viz), B = 470, mx = Math.max(...A3.sem), H = 330, sc = v => H * v / mx;
+      sv(s, 'line', { x1: 40, y1: B, x2: 850, y2: B, stroke: C.soft, 'stroke-width': 2 });
+      sv(s, 'path', { d: `M150 ${B - 10} l12 20 M164 ${B - 10} l12 20`, stroke: C.soft, 'stroke-width': 2 });
+      const n = A3.sem.length, x0 = 200, bw = (840 - x0) / n;
+      const bars = A3.sem.map((v, i) => sv(s, 'rect', { x: x0 + i * bw + 3, y: B, width: bw - 6, height: 0, rx: 3, fill: C.soft }));
+      ['mar', 'abr', 'mai', 'jun'].forEach((m, i) => T(s, x0 + (i * 30.5 + 15) / 122 * (840 - x0), B + 32, m, { 'text-anchor': 'middle', fill: C.on, 'font-size': 18 }));
+      T(s, 520, B + 64, '2026 · fotos por semana', { 'text-anchor': 'middle', 'font-size': 16 });
+      T(s, 520, 72, nf(A3.ano['2026']) + ' fotos em 2026', { 'text-anchor': 'middle', fill: C.on, 'font-size': 22 });
+      const g = sv(s, 'g', { opacity: 0 }), v0 = A3.ano['2000'];
+      const b0 = sv(g, 'rect', { x: 60, y: B - sc(v0), width: 70, height: sc(v0), rx: 4, fill: C.cobre });
+      T(g, 95, B + 32, '2000', { 'text-anchor': 'middle', fill: C.cobre, 'font-size': 20 });
+      T(g, 95, B - sc(v0) - 16, nf(v0), { 'text-anchor': 'middle', fill: C.paper, 'font-size': 24 });
+      T(g, 40, 590, 'O estudo foi de março a junho de 2026.', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 40, 622, 'De onde saíram 387 fotos do ano 2000?', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 1000, t => bars.forEach((r, i) => { const h = sc(A3.sem[i]) * Math.min(1, Math.max(0, t * 1.6 - i / n * .6)); r.setAttribute('y', B - h); r.setAttribute('height', h); }))
+        .then(() => alive() && tween(alive, 500, t => g.setAttribute('opacity', t)));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), X0 = 170, X1 = 840, D = 122, dx = d => X0 + (X1 - X0) * d / D;
+      ['mar', 'abr', 'mai', 'jun'].forEach((m, i) => T(s, dx(i * 30.5 + 15), 70, m, { 'text-anchor': 'middle', fill: C.on }));
+      [0, 31, 61, 92, 122].forEach(d => sv(s, 'line', { x1: dx(d), y1: 86, x2: dx(d), y2: 420, stroke: C.line, 'stroke-dasharray': '3 6' }));
+      const cams = [['C21', 33, A3.ano_cam.C21, '03/abr'], ['C14', 72, A3.ano_cam.C14, '12/mai']];
+      cams.forEach(([c, d, v, lab], k) => {
+        const y = 170 + k * 170;
+        T(s, 40, y + 8, c, { fill: C.paper, 'font-size': 30 });
+        T(s, 40, y + 38, nf(v) + ' fotos', { fill: C.cobre, 'font-size': 18 });
+        const a = sv(s, 'line', { x1: X0, y1: y, x2: X0, y2: y, stroke: C.soft, 'stroke-width': 10, 'stroke-linecap': 'round' });
+        const b = sv(s, 'line', { x1: dx(d), y1: y, x2: dx(d), y2: y, stroke: C.cobre, 'stroke-width': 10, 'stroke-linecap': 'round' });
+        const g = sv(s, 'g', { opacity: 0 });
+        sv(g, 'circle', { cx: dx(d), cy: y, r: 14, fill: '#1A1A1A', stroke: C.paper, 'stroke-width': 3 });
+        sv(g, 'rect', { x: dx(d) - 5, y: y - 7, width: 10, height: 14, rx: 2, fill: C.paper });
+        T(g, dx(d), y - 30, 'troca de pilha · ' + lab, { 'text-anchor': 'middle', fill: C.paper, 'font-size': 16 });
+        T(g, (dx(d) + X1) / 2, y + 42, 'gravado como 01/01/2000 →', { 'text-anchor': 'middle', fill: C.cobre, 'font-size': 17 });
+        tween(alive, 700, t => a.setAttribute('x2', X0 + (dx(d) - X0) * t), k * 900)
+          .then(() => alive() && (g.setAttribute('opacity', 1), tween(alive, 700, t => b.setAttribute('x2', dx(d) + (X1 - dx(d)) * t))));
+      });
+      const cap = sv(s, 'g', { opacity: 0 });
+      T(cap, 40, 560, 'Sem pilha, a câmera volta para a data de fábrica.', { fill: C.on, 'font-size': 24, 'font-family': 'DM Sans' });
+      T(cap, 40, 596, 'A foto vale. A data, não: é um vazio disfarçado.', { fill: C.cobre, 'font-size': 24, 'font-family': 'DM Sans', 'font-weight': 600 });
+      later(alive, 2400, () => tween(alive, 400, t => cap.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 13 · Onde falta ---------- */
+  notebook('s-why', [
+    (viz, alive) => {
+      const s = svgIn(viz), B = 500, H = 320, x0 = 70, bw = 32;
+      [0, .5, 1].forEach(v => { sv(s, 'line', { x1: 60, y1: B - H * v, x2: 850, y2: B - H * v, stroke: C.line, 'stroke-dasharray': v ? '3 6' : '' }); T(s, 52, B - H * v + 6, pc(v, 0), { 'text-anchor': 'end', 'font-size': 15 }); });
+      const cams = Object.keys(A3.na_cam);
+      const bars = cams.map((c, i) => {
+        const x = x0 + i * bw;
+        T(s, x + bw / 2, B + 24, c.slice(1), { 'text-anchor': 'middle', 'font-size': 14, fill: A3.na_cam[c] ? C.cobre : C.soft });
+        return sv(s, 'rect', { x: x + 4, y: B - 3, width: bw - 8, height: 3, rx: 3, fill: A3.na_cam[c] ? C.cobre : C.soft });
+      });
+      T(s, 460, B + 50, 'câmera', { 'text-anchor': 'middle', 'font-size': 15 });
+      T(s, 60, 60, '% de temperatura vazia, por câmera', { 'font-size': 18 });
+      const g = sv(s, 'g', { opacity: 0 }), xa = x0 + 16 * bw, xb = x0 + 24 * bw;
+      sv(g, 'path', { d: `M${xa + 4} ${B - H - 14} v-12 H${xb - 4} v12`, stroke: C.cobre, fill: 'none', 'stroke-width': 2 });
+      T(g, (xa + xb) / 2, B - H - 40, 'modelo B · 2560 × 1440', { 'text-anchor': 'middle', fill: C.cobre, 'font-size': 18 });
+      T(g, (xa + xb) / 2, B - H - 66, 'sem termômetro', { 'text-anchor': 'middle', fill: C.paper, 'font-size': 22 });
+      T(g, 60, 600, 'C01 a C16: 0% · C17 a C24: 100%. A falta é explicada por outra coluna.', { fill: C.on, 'font-size': 21, 'font-family': 'DM Sans' });
+      tween(alive, 1000, t => bars.forEach((r, i) => { const v = A3.na_cam[cams[i]], h = Math.max(3, H * v * t); r.setAttribute('y', B - h); r.setAttribute('height', h); }))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), B = 480, H = 330, mx = .15;
+      const [d, n] = A3.na_noite, items = [[d, 'dia', 260, C.soft], [n, 'noite', 600, C.cobre]];
+      sv(s, 'line', { x1: 120, y1: B, x2: 760, y2: B, stroke: C.soft, 'stroke-width': 2 });
+      T(s, 120, 60, '% de fotos sem rótulo', { 'font-size': 18 });
+      // ícones
+      sv(s, 'circle', { cx: 260, cy: B + 56, r: 16, fill: '#E8C46A' });
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; sv(s, 'line', { x1: 260 + 22 * Math.cos(a), y1: B + 56 + 22 * Math.sin(a), x2: 260 + 30 * Math.cos(a), y2: B + 56 + 30 * Math.sin(a), stroke: '#E8C46A', 'stroke-width': 3 }); }
+      sv(s, 'circle', { cx: 600, cy: B + 56, r: 18, fill: C.on }); sv(s, 'circle', { cx: 609, cy: B + 49, r: 16, fill: '#1A1A1A' });
+      const els = items.map(([v, lab, x, col]) => {
+        T(s, x + 50, B + 64, lab, { fill: C.on, 'font-size': 22 });
+        return { r: sv(s, 'rect', { x: x - 90, y: B, width: 180, height: 0, rx: 8, fill: col }), t: T(s, x, B - 20, '', { 'text-anchor': 'middle', fill: C.paper, 'font-size': 44 }), v, x };
+      });
+      const g = sv(s, 'g', { opacity: 0 });
+      T(g, 120, 600, 'À noite falta o dobro.', { fill: C.on, 'font-size': 24, 'font-family': 'DM Sans' });
+      T(g, 120, 634, 'Quem rotula pula as fotos difíceis.', { fill: C.cobre, 'font-size': 24, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 1000, t => els.forEach(e => { const h = H * e.v / mx * t; e.r.setAttribute('y', B - h); e.r.setAttribute('height', h); e.t.setAttribute('y', B - h - 20); e.t.textContent = pc(e.v * t); }))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 16 · Rótulos ---------- */
+  const labChips = viz => {
+    const box = hx(viz, '', 'vz'), mx = A3.vc_raw[0][1];
+    const wrap = hx(box, '', ''); wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px 10px;align-content:flex-start;position:absolute;left:30px;right:30px;top:28px';
+    const chips = A3.vc_raw.map(([k, v]) => {
+      const c = document.createElement('span'); c.className = 'chip'; c.style.position = 'relative';
+      c.style.fontSize = (15 + 11 * Math.sqrt(v / mx)) + 'px';
+      c.innerHTML = `${esc(vis(k))}<small>${nf(v)}</small>`; c.dataset.k = k; c.dataset.v = v; wrap.appendChild(c); return c;
+    });
+    return { box, wrap, chips };
+  };
+  notebook('s-lab', [
+    (viz, alive) => {
+      const { box, chips } = labChips(viz);
+      chips.forEach(c => c.style.opacity = 0);
+      chips.forEach((c, i) => later(alive, i * 40, () => c.style.opacity = 1));
+      const cap = hx(box, '<em>38</em> valores distintos. Maiúscula, espaço sobrando (␣), sem acento, outra palavra.', 'cap fade');
+      cap.style.cssText += ';position:absolute;left:34px;right:34px;bottom:28px';
+      later(alive, 1800, () => cap.classList.add('in'));
+    },
+    (viz, alive) => {
+      const { box, wrap, chips } = labChips(viz);
+      const pos = chips.map(c => [c.offsetLeft + 30, c.offsetTop + 28]);
+      wrap.style.display = 'block';
+      chips.forEach((c, i) => { c.style.position = 'absolute'; c.style.transform = `translate(${pos[i][0]}px,${pos[i][1]}px)`; box.appendChild(c); });
+      const G = Object.keys(A3.grupos), cell = g => { const i = G.indexOf(g); return [40 + (i % 3) * 272, 40 + Math.floor(i / 3) * 128]; };
+      const of = {};
+      Object.entries(A3.grupos).forEach(([g, ks]) => ks.forEach(([k]) => of[k] = g));
+      const grp = G.map(g => {
+        const [x, y] = cell(g), tot = A3.grupos[g].reduce((a, b) => a + b[1], 0);
+        const e = document.createElement('span'); e.className = 'chip grp'; e.style.cssText = `opacity:0;font-size:22px;transform:translate(${x}px,${y + 26}px)`;
+        e.innerHTML = `${esc(g)}<small>${nf(tot)}</small>`; box.appendChild(e); return e;
+      });
+      later(alive, 120, () => chips.forEach(c => { const [x, y] = cell(of[c.dataset.k]); const j = A3.grupos[of[c.dataset.k]].findIndex(a => a[0] === c.dataset.k); c.style.transform = `translate(${x + j * 8}px,${y + j * 8}px)`; }));
+      later(alive, 1300, () => { chips.forEach(c => c.style.opacity = 0); grp.forEach(e => e.style.opacity = 1); });
+      const cap = hx(box, '<em>38 → 12</em>. strip() tira o espaço, lower() a maiúscula, o mapa corrige o resto.', 'cap fade');
+      cap.style.cssText += ';position:absolute;left:34px;right:34px;bottom:28px';
+      later(alive, 1700, () => cap.classList.add('in'));
+    }
+  ]);
+
+  /* ---------- 17 · Duplicatas e relógio ---------- */
+  const DUP = ['C03_00086.jpg', 'C03', 'C03-0030', '2026-04-04 04:16:15', 'Anta', '1.0', '15.0', '1920', '1080', '69.9'];
+  const strip = (s, n0, hideCopy) => {
+    const X = 70, Y0 = 70, H = 500, N = n0, y = i => Y0 + H * i / N;
+    T(s, X + 20, Y0 - 20, 'arquivo', { 'text-anchor': 'middle', 'font-size': 15 });
+    sv(s, 'rect', { x: X, y: Y0, width: 40, height: H, rx: 4, fill: C.dim });
+    sv(s, 'rect', { x: X, y: y(970), width: 40, height: y(1373) - y(970), fill: '#4A4540' });
+    T(s, X - 10, y(1170) + 5, 'C03', { 'text-anchor': 'end', 'font-size': 15, fill: C.on });
+    const orig = sv(s, 'rect', { x: X - 3, y: y(1055) - 3, width: 46, height: 9, rx: 2, fill: C.cobre });
+    const copy = sv(s, 'rect', { x: X - 3, y: Y0 + H - 9, width: 46, height: 9, rx: 2, fill: C.cobre, opacity: hideCopy ? 0 : 1 });
+    T(s, X - 10, Y0 + H, 'fim', { 'text-anchor': 'end', 'font-size': 15 });
+    const arc = sv(s, 'path', { d: `M${X + 46} ${y(1055) + 1} C ${X + 130} ${y(1055)}, ${X + 130} ${Y0 + H - 4}, ${X + 46} ${Y0 + H - 4}`, stroke: C.cobre, fill: 'none', 'stroke-width': 2, 'stroke-dasharray': '6 5', opacity: hideCopy ? 0 : 1 });
+    return { orig, copy, arc };
+  };
+  notebook('s-dup', [
+    (viz, alive) => {
+      const s = svgIn(viz), { arc } = strip(s, A3.n0, false);
+      arc.setAttribute('opacity', 0);
+      const g = sv(s, 'g', { opacity: 0 }), cols = ['arquivo', 'datahora', 'especie', 'brilho'], vals = [DUP[0], DUP[3], DUP[4], DUP[9]];
+      [['linha 1055 · C03, abril', 150], ['linha 9692 · fim do arquivo', 330]].forEach(([lab, y]) => {
+        T(g, 250, y, lab, { 'font-size': 16, fill: C.cobre });
+        cols.forEach((c, j) => { T(g, 250, y + 34 + j * 30, c, { 'font-size': 16 }); T(g, 380, y + 34 + j * 30, vals[j], { 'font-size': 19, fill: C.paper }); });
+      });
+      T(g, 250, 300, '= = = =  as 10 colunas iguais', { 'font-size': 17, fill: C.on });
+      T(g, 250, 560, '61 linhas repetidas, todas da C03, todas de abril:', { fill: C.on, 'font-size': 21, 'font-family': 'DM Sans' });
+      T(g, 250, 592, 'a pasta foi copiada duas vezes.', { fill: C.cobre, 'font-size': 21, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 700, t => arc.setAttribute('opacity', t), 300).then(() => alive() && tween(alive, 500, t => g.setAttribute('opacity', t)));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), { copy, arc } = strip(s, A3.n0, false);
+      T(s, 250, 110, 'LINHAS', { 'font-size': 16, 'letter-spacing': 3 });
+      const n = T(s, 250, 170, nf(A3.n0), { 'font-size': 56, fill: C.paper });
+      const ex = ['2000-01-03 03:00:56', '2000-02-28 05:56:23', '2000-03-27 21:52:51'];
+      T(s, 250, 270, 'DATAS DE 2000', { 'font-size': 16, 'letter-spacing': 3 });
+      const rows = ex.map((d, i) => {
+        const y = 320 + i * 50, t = T(s, 250, y, d, { 'font-size': 24, fill: C.on });
+        const l = sv(s, 'line', { x1: 250, y1: y - 8, x2: 250, y2: y - 8, stroke: C.cobre, 'stroke-width': 3 });
+        const z = T(s, 560, y, 'NaT', { 'font-size': 26, fill: C.cobre, opacity: 0 });
+        return { l, z };
+      });
+      const g = sv(s, 'g', { opacity: 0 });
+      T(g, 250, 520, nf(A3.nat) + ' datas viram NaT.', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 250, 554, 'As fotos ficam. Só a data é descartada.', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 900, t => { copy.setAttribute('opacity', 1 - t); arc.setAttribute('opacity', 1 - t); n.textContent = nf(A3.n0 - A3.dup * t); }, 200)
+        .then(() => alive() && tween(alive, 800, t => rows.forEach(r => { r.l.setAttribute('x2', 250 + 255 * t); r.z.setAttribute('opacity', t); })))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 18 · Brilho ---------- */
+  const histBr = (s, instant) => {
+    const B = 520, X0 = 60, X1 = 840, H = 360, hb = A3.brilho_hist, mx = Math.max(...hb), bw = (X1 - X0) / hb.length;
+    sv(s, 'line', { x1: X0, y1: B, x2: X1, y2: B, stroke: C.soft, 'stroke-width': 2 });
+    [0, 50, 100, 150, 200, 255].forEach(v => T(s, X0 + (X1 - X0) * v / 255, B + 30, v, { 'text-anchor': 'middle', 'font-size': 16 }));
+    T(s, X1, B + 60, 'brilho médio da foto · 0 = preto, 255 = branco', { 'text-anchor': 'end', 'font-size': 15 });
+    const bars = hb.map((v, i) => sv(s, 'rect', { x: X0 + i * bw + 1, y: B, width: bw - 2, height: 0, fill: i === 0 ? C.cobre : i * 5 < 96 ? '#7D8794' : '#A89F92' }));
+    const set = t => bars.forEach((r, i) => { const h = Math.max(hb[i] ? 4 : 0, H * hb[i] / mx * Math.min(1, Math.max(0, t * 1.5 - i / hb.length * .5))); r.setAttribute('y', B - h); r.setAttribute('height', h); });
+    if (instant) set(1);
+    return { bars, set, B, X0, bw };
+  };
+  notebook('s-br', [
+    (viz, alive) => {
+      const s = svgIn(viz), h = histBr(s, false), g = sv(s, 'g', { opacity: 0 });
+      T(g, 220, 110, 'noite · infravermelho', { 'text-anchor': 'middle', fill: '#AEB8C4', 'font-size': 19 });
+      T(g, 220, 136, 'média ' + fmt(A3.brilho_noite, 1), { 'text-anchor': 'middle', fill: '#AEB8C4', 'font-size': 17 });
+      T(g, 520, 110, 'dia · cor', { 'text-anchor': 'middle', fill: C.on, 'font-size': 19 });
+      T(g, 520, 136, 'média ' + fmt(A3.brilho_dia, 1), { 'text-anchor': 'middle', fill: C.on, 'font-size': 17 });
+      sv(g, 'circle', { cx: h.X0 + h.bw / 2, cy: h.B - 10, r: 20, fill: 'none', stroke: C.cobre, 'stroke-width': 3 });
+      sv(g, 'path', { d: `M${h.X0 + 30} ${h.B - 30} L120 300`, stroke: C.cobre, 'stroke-width': 2 });
+      T(g, 70, 290, nf(A3.pretas) + ' fotos quase pretas?', { fill: C.cobre, 'font-size': 20 });
+      tween(alive, 1200, h.set).then(() => alive() && tween(alive, 500, t => g.setAttribute('opacity', t)));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), h = histBr(s, true), b0 = h.bars[0];
+      const g = sv(s, 'g', { opacity: 0 });
+      T(g, 600, 70, 'todas da C05', { fill: C.cobre, 'font-size': 20 });
+      for (let k = 0; k < 6; k++) {
+        const x = 600 + (k % 3) * 82, y = 90 + Math.floor(k / 3) * 62;
+        sv(g, 'rect', { x, y, width: 74, height: 50, rx: 4, fill: '#050505', stroke: C.line });
+        sv(g, 'rect', { x, y: y + 40, width: 74, height: 10, fill: '#000' });
+        T(g, x + 4, y + 48, 'C05 abr', { 'font-size': 8, fill: '#8C857B' });
+      }
+      T(g, 600, 250, 'parou em meados de abril', { fill: C.on, 'font-size': 17 });
+      T(s, 70, 70, 'LINHAS', { 'font-size': 16, 'letter-spacing': 3 });
+      const n = T(s, 70, 124, nf(A3.shape_dup[0]), { 'font-size': 50, fill: C.paper });
+      tween(alive, 400, t => g.setAttribute('opacity', t), 100)
+        .then(() => alive() && tween(alive, 900, t => { b0.setAttribute('opacity', 1 - t); n.textContent = nf(A3.shape_dup[0] - A3.pretas * t); }, 300));
+    }
+  ]);
+
+  /* ---------- 20 · Classes ---------- */
+  const ORD = Object.keys(A3.vc);
+  notebook('s-cls', ((mk) => [mk(false), mk(true)])(seq => (viz, alive) => {
+    const s = svgIn(viz), X0 = 190, W = 560, mx = A3.vc.vazia, rh = 44, Y0 = 50;
+    T(s, X0, 34, seq ? 'visitas (sequências)' : 'fotos', { fill: C.on, 'font-size': 18 });
+    const rows = ORD.map((e, i) => {
+      const y = Y0 + i * rh, hot = e === 'onça-pintada';
+      T(s, X0 - 14, y + 27, e, { 'text-anchor': 'end', fill: hot ? C.cobre : e === 'vazia' ? C.soft : C.paper, 'font-size': 19 });
+      return { r: sv(s, 'rect', { x: X0, y: y + 8, width: 0, height: rh - 16, rx: 4, fill: e === 'vazia' ? '#5C564F' : hot ? C.cobre : '#A35A33' }), t: T(s, X0, y + 27, '', { fill: C.paper, 'font-size': 18 }), a: A3.vc[e], b: A3.vc_seq[e] };
+    });
+    const draw = (k, from, to) => rows.forEach(o => { const v = o[from] + (o[to] - o[from]) * k, w = Math.max(3, W * v / mx); o.r.setAttribute('width', w); o.t.setAttribute('x', X0 + w + 10); o.t.textContent = nf(v); });
+    const g = sv(s, 'g', { opacity: 0 });
+    if (seq) {
+      T(g, 40, 600, '87 fotos de onça = 30 visitas.', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 40, 632, 'Num teste com 15% das visitas, sobram umas 4 onças.', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      draw(0, 'a', 'a');
+      tween(alive, 1200, k => draw(k, 'a', 'b'), 400).then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    } else {
+      const tot = ORD.reduce((a, e) => a + A3.vc[e], 0);
+      T(g, 40, 600, 'Metade das fotos rotuladas é vazia (' + pc(A3.vc.vazia / tot, 0) + ').', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 40, 632, 'A onça-pintada tem 87 fotos.', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 1100, k => rows.forEach(o => { const w = Math.max(3, W * o.a / mx * k); o.r.setAttribute('width', w); o.t.setAttribute('x', X0 + w + 10); o.t.textContent = nf(o.a * k); }))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    }
+  }));
+
+  /* ---------- 21 · Hora ---------- */
+  const hourAxes = (s, mx) => {
+    const B = 500, X0 = 70, X1 = 850, H = 360, bw = (X1 - X0) / 24, night = h => h < 6 || h > 17;
+    sv(s, 'rect', { x: X0, y: B - H - 20, width: 6 * bw, height: H + 20, fill: '#11161D' });
+    sv(s, 'rect', { x: X0 + 18 * bw, y: B - H - 20, width: 6 * bw, height: H + 20, fill: '#11161D' });
+    T(s, X0 + 3 * bw, B - H - 30, 'infravermelho · P&B', { 'text-anchor': 'middle', 'font-size': 15, fill: '#7D8794' });
+    T(s, X0 + 21 * bw, B - H - 30, 'infravermelho · P&B', { 'text-anchor': 'middle', 'font-size': 15, fill: '#7D8794' });
+    T(s, X0 + 12 * bw, B - H - 30, 'dia · cor', { 'text-anchor': 'middle', 'font-size': 15, fill: C.on });
+    sv(s, 'line', { x1: X0, y1: B, x2: X1, y2: B, stroke: C.soft, 'stroke-width': 2 });
+    [0, 6, 12, 18, 23].forEach(h => T(s, X0 + (h + .5) * bw, B + 28, h + 'h', { 'text-anchor': 'middle', 'font-size': 16 }));
+    return { B, X0, H, bw, sc: v => H * v / mx, night };
+  };
+  notebook('s-hr', [
+    (viz, alive) => {
+      const s = svgIn(viz), d = A3.hora.animais, a = hourAxes(s, Math.max(...d));
+      const bars = d.map((v, h) => sv(s, 'rect', { x: a.X0 + h * a.bw + 4, y: a.B, width: a.bw - 8, height: 0, rx: 3, fill: a.night(h) ? '#7D8794' : '#A89F92' }));
+      const g = sv(s, 'g', { opacity: 0 }), nt = d.reduce((x, v, h) => x + (a.night(h) ? v : 0), 0), tot = d.reduce((x, y) => x + y, 0);
+      T(g, 40, 590, 'Visitas com animal: ' + pc(nt / tot, 0) + ' à noite.', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 40, 622, 'Duas populações de fotos: coloridas e em preto e branco.', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 1100, t => bars.forEach((r, h) => { const y = a.sc(d[h]) * Math.min(1, Math.max(0, t * 1.5 - h / 48)); r.setAttribute('y', a.B - y); r.setAttribute('height', y); }))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    },
+    (viz, alive) => {
+      const s = svgIn(viz), cu = A3.hora.cutia, pa = A3.hora.paca, a = hourAxes(s, Math.max(...cu, ...pa));
+      const mk = (d, off, col) => d.map((v, h) => sv(s, 'rect', { x: a.X0 + h * a.bw + 3 + off, y: a.B, width: a.bw / 2 - 4, height: 0, rx: 2, fill: col }));
+      const b1 = mk(cu, 0, C.cobre), b2 = mk(pa, a.bw / 2 - 2, C.paper);
+      const frac = (d, f) => d.reduce((x, v, h) => x + (f(h) ? v : 0), 0) / d.reduce((x, y) => x + y, 0);
+      sv(s, 'rect', { x: 70, y: 40, width: 16, height: 16, fill: C.cobre }); T(s, 94, 54, 'cutia · ' + pc(frac(cu, h => !a.night(h)), 0) + ' de dia', { fill: C.on, 'font-size': 18 });
+      sv(s, 'rect', { x: 480, y: 40, width: 16, height: 16, fill: C.paper }); T(s, 504, 54, 'paca · ' + pc(frac(pa, a.night), 0) + ' à noite', { fill: C.on, 'font-size': 18 });
+      const g = sv(s, 'g', { opacity: 0 });
+      T(g, 40, 590, 'Para a rede, “foto colorida” quase já quer dizer', { fill: C.on, 'font-size': 22, 'font-family': 'DM Sans' });
+      T(g, 40, 622, '“não é paca”. Ela pode aprender a cor, não o animal.', { fill: C.cobre, 'font-size': 22, 'font-family': 'DM Sans', 'font-weight': 600 });
+      tween(alive, 1100, t => [[b1, cu], [b2, pa]].forEach(([bs, d]) => bs.forEach((r, h) => { const y = a.sc(d[h]) * t; r.setAttribute('y', a.B - y); r.setAttribute('height', y); })))
+        .then(() => alive() && tween(alive, 400, t => g.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 22 · Câmera × espécie ---------- */
+  notebook('s-ct', [
+    (viz, alive) => {
+      const s = svgIn(viz), X0 = 84, CW = 56, Y0 = 130, RH = 19.6, cols = A3.ct_cols, rows = A3.ct_rows;
+      cols.forEach((c, j) => T(s, X0 + j * CW + 30, Y0 - 10, c, { transform: `rotate(-40 ${X0 + j * CW + 30} ${Y0 - 10})`, 'font-size': 15, fill: C.on }));
+      const gs = rows.map((r, i) => {
+        const g = sv(s, 'g', { opacity: 0 }), y = Y0 + i * RH;
+        T(g, X0 - 12, y + 15, r, { 'text-anchor': 'end', 'font-size': 14, fill: r === 'C09' ? C.cobre : C.soft });
+        A3.ct[i].forEach((v, j) => sv(g, 'rect', { x: X0 + j * CW + 2, y: y + 1, width: CW - 4, height: RH - 2, rx: 2, fill: C.cobre, 'fill-opacity': Math.min(1, .06 + v / .42) }));
+        return g;
+      });
+      const i9 = rows.indexOf('C09'), y9 = Y0 + i9 * RH, hl = sv(s, 'g', { opacity: 0 });
+      sv(hl, 'rect', { x: X0 - 2, y: y9 - 1, width: CW * cols.length + 4, height: RH + 2, fill: 'none', stroke: C.paper, 'stroke-width': 2.5, rx: 3 });
+      ['queixada', 'anta', 'cateto'].forEach(e => { const j = cols.indexOf(e); T(hl, X0 + j * CW + CW / 2, y9 + 15, Math.round(100 * A3.ct[i9][j]) + '%', { 'text-anchor': 'middle', 'font-size': 14, fill: '#fff', 'font-weight': 600 }); });
+      T(hl, 40, 640, 'Se as visitas fossem uniformes, cada câmera teria uns 4% de cada espécie.', { fill: C.on, 'font-size': 19, 'font-family': 'DM Sans' });
+      gs.forEach((g, i) => later(alive, i * 45, () => g.setAttribute('opacity', 1)));
+      later(alive, gs.length * 45 + 300, () => tween(alive, 500, t => hl.setAttribute('opacity', t)));
+    }
+  ]);
+
+  /* ---------- 24 · Função de limpeza: o funil ---------- */
+  notebook('s-fn', [
+    (viz, alive) => {
+      const s = svgIn(viz), [n0, dup, pre, sem, fim] = A3.funil, X0 = 60, W = 640, sc = v => W * v / n0;
+      const steps = [
+        ['no HD', n0, 0, 'linhas no armadilhas.csv'],
+        ['− cópias', n0 - dup, dup, 'pasta de abril da C03, duas vezes'],
+        ['− fotos pretas', n0 - dup - pre, pre, 'C05 com defeito'],
+        ['− sem rótulo', fim, sem, 'guardadas para rotular, não apagadas'],
+      ];
+      const gs = steps.map(([lab, v, cut, why], i) => {
+        const y = 60 + i * 112, g = sv(s, 'g', { opacity: 0 });
+        T(g, X0, y, lab, { fill: i ? C.cobre : C.on, 'font-size': 20 });
+        T(g, X0 + 200, y, why, { 'font-size': 16 });
+        sv(g, 'rect', { x: X0, y: y + 14, width: sc(v), height: 40, rx: 4, fill: i === 3 ? C.cobre : '#5C564F' });
+        if (cut) sv(g, 'rect', { x: X0 + sc(v), y: y + 14, width: Math.max(4, sc(cut)), height: 40, rx: 4, fill: i === 3 ? 'none' : C.cobre, stroke: C.cobre, 'stroke-width': 2, 'stroke-dasharray': i === 3 ? '6 4' : '' });
+        T(g, X0 + W + 20, y + 42, nf(v), { fill: C.paper, 'font-size': 26 });
+        if (cut) T(g, X0 + W + 20, y + 64, '−' + nf(cut), { fill: C.cobre, 'font-size': 16 });
+        return g;
+      });
+      const f = sv(s, 'g', { opacity: 0 });
+      T(f, X0, 538, nf(fim) + ' fotos rotuladas para treinar', { fill: C.paper, 'font-size': 30, 'font-family': 'DM Sans', 'font-weight': 700 });
+      T(f, X0, 578, '+ ' + nf(A3.nat) + ' datas viraram NaT (fotos mantidas)', { fill: C.on, 'font-size': 19 });
+      T(f, X0, 606, '+ temperatura fora das features (modelo B não mede)', { fill: C.on, 'font-size': 19 });
+      gs.forEach((g, i) => later(alive, i * 500, () => tween(alive, 400, t => g.setAttribute('opacity', t))));
+      later(alive, 2100, () => tween(alive, 400, t => f.setAttribute('opacity', t)));
+    }
+  ]);
+
+
+  initSteps();
+  go(fromHash());
+})();
+</script>
+</body>
+</html>

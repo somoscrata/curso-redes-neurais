@@ -1,0 +1,657 @@
+<!-- title: Aulas 04 e 05 · Treino, validação, teste e o primeiro neurônio · CRATA -->
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aulas 04 e 05 / 32 · 09/12/2026</div>
+  </div>
+  <h1 style="font-size:96px;max-width:1260px;margin-bottom:90px;line-height:1.04">Treino, validação, teste e o <em>primeiro neurônio</em></h1>
+  <aside class="note"><ul><li>Curso: Redes Neurais, Fundamentos e Aplicações Práticas · Unidade 1 · Resolver. Esta aula junta as antigas aulas 4 e 5 numa só: generalização, divisão em treino, validação e teste, vazamento de dados, baseline e, a partir do baseline, o perceptron.</li><li>A linha da aula é uma só. Primeiro aprendemos a medir um modelo sem nos enganar. Depois construímos a régua mais simples, uma regra escrita à mão. Aí descobrimos que essa regra já é um neurônio artificial com os números escolhidos por nós, e deixamos os exemplos escolherem os números. No fim, o neurônio treinado é medido com a mesma divisão e contra a mesma régua.</li><li>Exemplo: as armadilhas fotográficas da aula 3, com a tarefa mais simples que existe em visão computacional: dizer se a foto está <strong>vazia</strong> ou <strong>tem animal</strong>. Mais da metade das fotos é vazia, e alguém precisa separá-las antes de identificar as espécies.</li><li>Entrega: cada grupo sai com a divisão do dataset feita, um baseline medido e um perceptron implementado em Python, comparado com esse baseline na validação.</li></ul></aside>
+</section>
+
+<!-- 02 · RETOMADA -->
+<section class="slide light" data-t="Retomada">
+  <p class="kicker">Da aula 3 para cá</p>
+  <h2>O que a análise exploratória da aula 3 <em>mostrou</em></h2>
+  <div class="tep" style="margin-top:80px">
+    <div><b>1</b><strong>Distribuição</strong><p>Mais da metade das fotos está vazia. As espécies que importam são raras.</p></div>
+    <div><b>2</b><strong>Sujeira</strong><p>Rótulos escritos de 38 jeitos, uma pasta importada duas vezes, fotos pretas.</p></div>
+    <div><b>3</b><strong>Estrutura</strong><p>Cada visita de um animal dispara uma rajada de fotos, e cada câmera tem o seu fundo.</p></div>
+  </div>
+  <aside class="note"><ul><li>Perguntar o que cada grupo encontrou na análise exploratória da aula 3: proporção de cada classe, linhas duplicadas, colunas faltando.</li><li>O item 3 é o que mais importa hoje. Fotos da mesma rajada são quase iguais, e fotos da mesma câmera têm o mesmo fundo. Quem tem no dataset do projeto uma coluna que identifica essa unidade (visita, paciente, usuário, loja)? Sem ela, não dá para garantir que o teste é honesto.</li><li>Ligar com hoje: a análise exploratória mostrou como os dados são; agora vamos decidir como separá-los para medir o modelo sem nos enganar.</li></ul></aside>
+</section>
+
+<!-- 03 · OBJETIVOS -->
+<section class="slide dark" data-t="Objetivos">
+  <p class="kicker">Ao final desta aula você consegue</p>
+  <h2 style="font-size:64px">Avaliar um modelo corretamente e treinar um <em>perceptron</em></h2>
+  <ol class="qs mt">
+    <li><div><strong>Dividir os dados com propósito.</strong><span>Treino para ajustar, validação para escolher, teste para relatar uma vez.</span></div></li>
+    <li><div><strong>Caçar vazamento.</strong><span>Visita repetida, resposta escondida numa coluna, pré-processamento no conjunto todo, atalhos.</span></div></li>
+    <li><div><strong>Construir um baseline e ler um neurônio.</strong><span>A regra à mão, reescrita com pesos, bias e função degrau.</span></div></li>
+    <li><div><strong>Treinar um perceptron e reconhecer o limite.</strong><span>A reta de decisão, a regra de aprendizado, e por que o XOR fica de fora.</span></div></li>
+  </ol>
+  <aside class="note"><ul><li>Roteiro sugerido: retomada e abertura (10 min); partes 1 e 2, medir e vazamento (40 min); parte 3 até a prática 1, baseline (25 min, com 15 de prática); resto da parte 3 e parte 4, o neurônio e o treino (45 min); prática 2 e fechamento (30 min).</li><li>São duas aulas em uma: se o tempo apertar, os slides com a etiqueta “aprofundamento” no canto podem ser só comentados, e a prática 2 pode terminar em casa.</li></ul></aside>
+</section>
+
+<!-- 04 · ABERTURA -->
+<section class="slide copper" data-t="Abertura">
+  <p class="kicker">Uma pergunta antes de tudo</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:84px">Um modelo separa foto vazia de foto com animal e acertou <em style="color:var(--ink);font-style:normal">99%</em>. Vocês deixariam ele apagar as vazias amanhã?</p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">O que vocês precisam perguntar antes de acreditar nesse número?</p>
+  </div>
+  <aside class="note"><ul><li>Deixar a turma responder. Respostas esperadas: 99% em quais fotos? As mesmas que ele viu no treino? Fotos de qual câmera, de qual lugar? Qual a proporção de fotos vazias (aula 2: acurácia engana)? O que está em jogo: se o modelo apaga a foto de uma onça achando que é vazia, o registro raro se perde.</li><li>Anotar as perguntas no quadro. Cada uma delas é respondida por uma parte da aula: “nas fotos que viu?” é generalização; “quem escolheu esse modelo?” é validação; “a mesma visita aparece dos dois lados?” é vazamento; “99% comparado a quê?” é baseline. A segunda metade da aula responde a pergunta que sobra: de onde vêm os números de um modelo.</li><li>Pergunta-chave para fixar: um número de desempenho sem dizer em que dados foi medido não significa nada.</li></ul></aside>
+</section>
+
+<!-- 05 · PARTE 1 -->
+<section class="slide copper" data-t="Parte 1">
+  <p class="kicker">Parte 1 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Generalização e os <em style="color:var(--ink);font-style:normal">três conjuntos</em></p>
+    <p class="lead" style="color:var(--warm)">Por que o erro de treino não basta para avaliar um modelo</p>
+  </div>
+</section>
+
+<!-- 06 · LISTA x PROVA -->
+<section class="slide light" data-t="Lista e prova">
+  <p class="kicker">O que realmente queremos medir</p>
+  <h2 style="font-size:64px">O objetivo é acertar em <em>dados novos</em></h2>
+  <div class="cols c2 mt a4-fill">
+    <div class="card"><span class="lbl">Decorar</span><h3>Memoriza os exemplos</h3><p>Acerta 100% dos exercícios que já viu. Na prova, com números trocados, trava.</p><p class="fm" style="margin-top:22px">erro de treino ≈ 0 · erro em dados novos alto</p></div>
+    <div class="card hot"><span class="lbl">Aprender</span><h3>Aprende o padrão</h3><p>Erra um pouco na lista, mas resolve exercícios que nunca viu.</p><p class="fm" style="margin-top:22px">erro de treino baixo · erro em dados novos baixo</p></div>
+  </div>
+  <p class="lead" style="margin-top:50px;font-size:40px;color:var(--on-light);max-width:1640px"><strong style="color:var(--cobre)">Generalizar</strong> é acertar exemplos que o modelo nunca viu, vindos do mesmo lugar onde ele vai ser usado.</p>
+  <aside class="note"><ul><li>A rede da aula 1 tinha milhões de pesos. Com pesos suficientes, ela consegue decorar cada foto do treino, inclusive o ruído e os rótulos errados. Zhang et al. (ICLR 2017) mostraram isso de forma radical: redes conseguem zerar o erro de treino até com rótulos sorteados ao acaso, que obviamente não generalizam. O erro zero é no CIFAR-10 (no teste, cerca de 10% de acerto, o mesmo que chutar); no ImageNet com rótulos sorteados, a rede chegou a 95,2% de acurácia top-1 no treino, sem zerar.</li><li>Por isso o erro de treino, sozinho, diz pouco. Precisamos de fotos que o modelo não viu.</li><li>A segunda metade da frase importa: “vindos do mesmo lugar onde vai ser usado”. Uma prova de outra matéria não mede nada. Volta no caso da Tailândia (aula 2) e no teste em outra câmera, mais adiante nesta aula.</li><li>Os nomes técnicos, overfitting e underfitting, e o diagnóstico por curvas ficam para a aula 17.</li></ul></aside>
+</section>
+
+<!-- 07 · WIDGET COMPLEXIDADE -->
+<section class="slide dark" data-t="Complexidade e generalização" id="a4-s-fit">
+  <p class="kicker">Arraste a complexidade do modelo · pontos cheios = treino · anéis = validação</p>
+  <h2 style="font-size:58px">Erro de treino e de validação conforme a <em>complexidade</em> do modelo</h2>
+  <div class="fit">
+    <canvas id="a4-fit-cv" width="2000" height="1200"></canvas>
+    <div class="fit-side">
+      <div class="ctl"><label><span>Grau do polinômio</span><span id="a4-fit-o">3</span></label><input type="range" id="a4-fit-d" min="1" max="11" step="1" value="3"></div>
+      <div class="readout">
+        <div><b id="a4-fit-tr">–</b><span>erro no treino</span></div>
+        <div><b class="hot" id="a4-fit-va">–</b><span>erro na validação</span></div>
+      </div>
+      <svg id="a4-fit-u" viewBox="0 0 600 300" width="600" height="300"></svg>
+      <div class="lg" style="margin-top:8px"><span><i style="background:var(--paper)"></i>treino</span><span><i class="pos"></i>validação</span></div>
+    </div>
+  </div>
+  <p class="src">12 pontos de treino e 12 de validação, sorteados de uma mesma curva com ruído · dados ilustrativos</p>
+  <aside class="note"><ul><li>Começar no grau 1: uma reta não consegue seguir a curva. Erro alto nos dois conjuntos.</li><li>Subir até 3 ou 4: o modelo segue a forma da curva. Os dois erros caem juntos.</li><li>Ir até 11: com 12 pontos, o polinômio de grau 11 passa exatamente por todos os pontos de treino. Erro de treino zero. A curva entre os pontos fica absurda, e o erro de validação explode. O modelo decorou o ruído.</li><li>O gráfico à direita é a curva em U clássica: o erro de treino só cai com a complexidade; o de validação cai e depois sobe. O melhor modelo está no fundo do U da validação, não no do treino.</li><li>Ponte para as redes: o grau aqui faz o papel do tamanho da rede, do número de épocas de treino, da força da regularização. A mesma pergunta volta nas aulas 17 e 18.</li></ul></aside>
+</section>
+
+<!-- 08 · TRÊS PAPÉIS -->
+<section class="slide light" data-t="Três conjuntos" data-steps="3">
+  <p class="kicker">Cada foto vai para exatamente um lugar</p>
+  <h2 style="font-size:60px">Treino, validação e teste: o <em>papel</em> de cada conjunto</h2>
+  <div class="split3">
+    <div class="sp-bar"><div class="tr">treino · 70%</div><div class="va">validação · 15%</div><div class="te">teste · 15%</div></div>
+    <div class="sp-roles">
+      <div class="rv"><span class="lbl">Treino</span><h3>Ajusta os pesos</h3><p>O modelo vê estas fotos e os rótulos, várias vezes.</p><p class="q2">Pergunta: o modelo consegue aprender?</p></div>
+      <div class="rv"><span class="lbl">Validação</span><h3>Escolhe entre modelos</h3><p>Grau do polinômio, tamanho da rede, limiar, quando parar.</p><p class="q2">Pergunta: qual versão é a melhor?</p></div>
+      <div class="rv hot"><span class="lbl">Teste</span><h3>Relata o resultado</h3><p>Fica trancado até o fim. Usado uma vez, para o número final.</p><p class="q2">Pergunta: quanto vai acertar no uso real?</p></div>
+    </div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">As proporções são um ponto de partida comum, não uma regra · com muitos dados, validação e teste podem ser uma fração menor</p>
+  <aside class="note"><ul><li>Revelar um papel por clique.</li><li>Analogia da escola: treino é a lista de exercícios; validação são os simulados que você usa para decidir como estudar; teste é o vestibular. Se você vê a prova antes, a nota não diz mais nada sobre você.</li><li>Por que não basta treino e teste? Porque escolher também é aprender. Se escolhemos o grau do polinômio pelo teste, o teste virou parte do treino e o número final fica otimista. O próximo slide mostra isso com números.</li><li>Proporções: 70/15/15 ou 80/10/10 são comuns em datasets pequenos e médios. O que importa é o teste ser grande o suficiente para o número ser estável. Com 100 fotos de teste, uma foto vale 1 ponto percentual; com 10.000, vale 0,01.</li><li>Com poucos dados, a validação pode ser feita em rodízio (validação cruzada, k-fold): o treino é cortado em 5 partes, cada uma serve de validação uma vez, e se relata a média e o desvio. O teste continua separado, fora do rodízio. Em scikit-learn: <code>KFold</code>, <code>StratifiedKFold</code> e, por visita ou por câmera, <code>GroupKFold</code>.</li><li>Em datasets desbalanceados (aula 3), a divisão deve manter a proporção de cada classe nos três conjuntos (estratificação: <code>stratify=y</code>).</li></ul></aside>
+</section>
+
+<!-- 09 · OTIMISMO DA VALIDAÇÃO -->
+<section class="slide dark" data-t="Escolher também é aprender" id="a4-s-peek">
+  <span class="tag">aprofundamento</span>
+  <p class="kicker">Modelos igualmente bons (80%) · cada ponto: a nota de um deles na validação</p>
+  <h2 style="font-size:58px">Escolher o melhor entre muitos modelos <em>infla</em> a nota de validação</h2>
+  <div class="peek">
+    <div>
+      <svg id="a4-pk-svg" viewBox="0 0 1040 420" width="1040" height="420"></svg>
+      <div class="ctl" style="margin-top:26px"><label><span>Quantos modelos testamos na validação</span><span id="a4-pk-o">20</span></label><input type="range" id="a4-pk-k" min="1" max="200" step="1" value="20"></div>
+      <button class="btn sm" id="a4-pk-r" type="button">Sortear de novo</button>
+    </div>
+    <div class="acc-side">
+      <span class="lbl">Melhor nota na validação</span>
+      <p class="bigv" id="a4-pk-v" style="font-size:100px">–</p>
+      <span class="lbl" style="margin-top:34px">O mesmo modelo no teste</span>
+      <p class="bigv bad" id="a4-pk-t" style="font-size:100px">–</p>
+      <p style="margin-top:26px">A validação foi usada para escolher, por isso <strong style="color:var(--paper)">o número dela já não é honesto</strong>. O teste é.</p>
+    </div>
+  </div>
+  <p class="src">Simulação ilustrativa: 200 fotos de validação e 2.000 de teste; a variação vem só do acaso de quais fotos caíram em cada conjunto</p>
+  <aside class="note"><ul><li>Todos os modelos simulados são igualmente bons (80% de verdade). A diferença entre eles na validação é sorte: algumas fotos fáceis caíram para um, difíceis para outro. Com 200 fotos, o desvio padrão da nota é de cerca de 2,8 pontos.</li><li>Arrastar de 1 para 200 modelos: a melhor nota sobe para 86, 87%. Escolhemos o mais sortudo, não o melhor. No teste, ele volta para perto de 80%.</li><li>É o que acontece quando alguém testa dezenas de arquiteturas e hiperparâmetros e relata a melhor nota de validação. Também é o problema de “ficar olhando o teste”: cada espiada transforma o teste em validação.</li><li>Na prática: o teste fica trancado. Se você usou o teste para decidir algo, precisa de um teste novo. Competições do Kaggle usam um placar privado justamente por isso.</li><li>Experimentação controlada e seeds voltam na aula 28.</li></ul></aside>
+</section>
+
+<!-- 10 · PARTE 2 -->
+<section class="slide copper" data-t="Parte 2">
+  <p class="kicker">Parte 2 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Vazamento <em style="color:var(--ink);font-style:normal">de dados</em></p>
+    <p class="lead" style="color:var(--warm)">Data leakage: o que é, como acontece e como evitar</p>
+  </div>
+</section>
+
+<!-- 11 · DEFINIÇÃO -->
+<section class="slide light" data-t="O que é vazamento">
+  <p class="kicker">Definição de trabalho</p>
+  <blockquote style="margin-top:auto">Vazamento é quando o modelo usa, no treino ou na avaliação, informação que <em>não vai ter</em> no momento de prever.</blockquote>
+  <div class="cols c3 a4-def" style="margin-top:80px">
+    <div class="card"><span class="lbl">Sintoma</span><p>Resultado bom demais para ser verdade.</p></div>
+    <div class="card"><span class="lbl">Consequência</span><p>O número da avaliação não vale no uso real.</p></div>
+    <div class="card hot"><span class="lbl">Defesa</span><p>Perguntar, para cada coluna e cada etapa: isso existe na hora em que a foto sai da câmera?</p></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">S. Kaufman, S. Rosset, C. Perlich e O. Stitelman, “Leakage in Data Mining: Formulation, Detection, and Avoidance”, ACM TKDD, 2012</p>
+  <aside class="note"><ul><li>É a mesma pergunta-guia do exercício “feature ou não?” da aula 2. Lá, olhamos colunas; hoje, olhamos também a forma de dividir e de preparar os dados.</li><li>Kaufman et al. (2012) organizam o vazamento em duas famílias: features que carregam informação do alvo (como a coluna n_animais, preenchida por quem já viu a foto) e exemplos de treino que carregam informação sobre o teste (como a mesma visita dos dois lados).</li><li>Regra prática: se o resultado está muito acima do que a literatura consegue no mesmo problema, procure vazamento antes de comemorar.</li></ul></aside>
+</section>
+
+<!-- 12 · WIDGET DIVISÃO POR VISITA -->
+<section class="slide dark" data-t="Dividir por visita" id="a4-s-split">
+  <div class="lvtabs" id="a4-sp-tabs"><button data-m="0" class="on">Sorteio por foto</button><button data-m="1">Sorteio por visita</button></div>
+  <p class="kicker">60 visitas de animais · cada uma dispara uma rajada de 2 a 4 fotos</p>
+  <h2 style="font-size:58px">Sorteio por foto põe a <em>mesma visita</em> no treino e no teste</h2>
+  <div class="spl">
+    <div>
+      <div class="spl-grid" id="a4-sp-grid"></div>
+      <div class="lg"><span><i style="background:#5C5850"></i>foto no treino</span><span><i class="pos"></i>foto no teste</span><span><i class="ring"></i>teste com a mesma visita no treino</span></div>
+    </div>
+    <div class="acc-side">
+      <span class="lbl">Teste com visita já vista</span>
+      <p class="bigv" id="a4-sp-tw" style="font-size:110px">–</p>
+      <span class="lbl" style="margin-top:30px">Acurácia medida no teste</span>
+      <p class="bigv bad" id="a4-sp-acc" style="font-size:110px">–</p>
+      <p style="margin-top:20px" id="a4-sp-msg">–</p>
+      <button class="btn sm" id="a4-sp-r" type="button" style="margin-top:20px">Nova divisão</button>
+    </div>
+  </div>
+  <p class="src">Ilustrativo: um modelo que acerta 97% quando já viu outra foto da mesma rajada, e 80% numa visita nova</p>
+  <aside class="note"><ul><li>Cada bloco é uma visita (a coluna <code>sequencia</code> da aula 3); cada quadradinho, uma foto da rajada. Alternar entre as duas abas e clicar em “nova divisão” algumas vezes.</li><li>No sorteio por foto, a maioria das fotos de teste tem uma “irmã” no treino: a foto tirada um segundo antes ou depois, com o mesmo animal quase na mesma posição. A rede não precisa reconhecer o animal; basta lembrar daquela cena.</li><li>No sorteio por visita, o número cai para zero, e a acurácia medida cai junto. Não é que o modelo piorou: o número anterior estava errado.</li><li>Os 97% e 80% são ilustrativos, para mostrar o mecanismo. O tamanho real do efeito depende do dataset, mas a direção é sempre a mesma: o sorteio por foto infla o resultado.</li><li>Como fazer: em scikit-learn, <code>GroupShuffleSplit</code> ou <code>GroupKFold</code> com <code>groups=df["sequencia"]</code>. Mais exigente ainda: <code>groups=df["camera"]</code>, para o teste só ter fundos que o modelo nunca viu.</li></ul></aside>
+</section>
+
+<!-- 13 · QUATRO VAZAMENTOS -->
+<section class="slide light" data-t="Formas de vazamento" data-steps="4">
+  <p class="kicker">Aparecem em quase todo projeto</p>
+  <h2 style="font-size:60px">Quatro formas de <em>vazamento</em></h2>
+  <div class="leak">
+    <div class="rv"><span class="n">01</span><h3>Mesma visita dos dois lados</h3><p>Fotos da mesma rajada, pasta importada duas vezes.</p><p class="fx">Dividir por visita; remover duplicatas antes.</p></div>
+    <div class="rv"><span class="n">02</span><h3>Informação que só existe depois</h3><p>A coluna n_animais, as anotações de quem rotulou.</p><p class="fx">Só entra o que existe quando a foto sai da câmera.</p></div>
+    <div class="rv"><span class="n">03</span><h3>Preparar com o conjunto todo</h3><p>Média e desvio para normalizar calculados com o teste junto.</p><p class="fx">Ajustar o pré-processamento só no treino.</p></div>
+    <div class="rv"><span class="n">04</span><h3>Atalho no dado</h3><p>Câmera, fundo ou horário que acompanha o rótulo.</p><p class="fx">Testar em outro lugar; olhar onde a rede olha.</p></div>
+  </div>
+  <aside class="note"><ul><li>Uma forma por clique.</li><li>01: a aula 3 mostrou as duas coisas no nosso dataset. Cada visita gera uma rajada (coluna <code>sequencia</code>), e a pasta de abril da câmera C03 foi importada duas vezes (61 duplicatas exatas).</li><li>02: <code>n_animais</code> foi preenchida por quem rotulou, olhando a foto. Usá-la como feature para prever “tem animal” é entregar a resposta. Em tabelas, desconfiar de qualquer coluna preenchida depois do momento da decisão.</li><li>03: o mais sutil. Se a média usada para normalizar foi calculada com todas as fotos, um pedacinho do teste entrou no treino. Em geral o efeito é pequeno, mas com seleção de features ou com preenchimento de dados faltantes (aula 3) pode ser grande. Em scikit-learn, o <code>Pipeline</code> evita isso: tudo é ajustado só no treino.</li><li>04: não é vazamento de linhas entre conjuntos, mas tem o mesmo efeito: o teste parece ótimo porque treino e teste têm o mesmo atalho. A câmera C09, no barreiro, concentra as queixadas (aula 3): a rede pode aprender “fundo de barreiro = animal”. É o mesmo problema dos raios-x com a etiqueta do hospital (Zech et al., 2018, aula 1). Só aparece testando em câmeras que não entraram no treino (Beery, Van Horn e Perona, ECCV 2018).</li></ul></aside>
+</section>
+
+<!-- 14 · QUIZ VAZA OU NÃO -->
+<section class="slide dark" data-t="Vaza ou não?" id="a4-s-quiz" data-steps="9">
+  <p class="kicker">Teste rápido · a turma responde antes de cada clique</p>
+  <h2 style="font-size:60px">Exercício: há vazamento <em>ou não</em>?</h2>
+  <div class="quiz">
+    <div class="qz"><span class="n">01</span><p class="p">Normalizar as fotos com a média de todo o dataset, depois dividir.</p><p class="a"><b>Vaza</b>pouco, mas vaza: o teste entrou na média</p></div>
+    <div class="qz"><span class="n">02</span><p class="p">Primeira foto da rajada no treino, segunda no teste.</p><p class="a"><b>Vaza</b>mesma visita dos dois lados</p></div>
+    <div class="qz"><span class="n">03</span><p class="p">Feature: a coluna n_animais da planilha.</p><p class="a"><b>Vaza</b>é a resposta, preenchida depois</p></div>
+    <div class="qz"><span class="n">04</span><p class="p">Escolher o limiar da regra olhando o teste.</p><p class="a"><b>Vaza</b>o teste virou validação</p></div>
+    <div class="qz ok"><span class="n">05</span><p class="p">Remover fotos duplicadas e só depois dividir.</p><p class="a"><b>Não vaza</b>é justamente a prevenção</p></div>
+    <div class="qz"><span class="n">06</span><p class="p">Girar cada foto 4 vezes para ter mais dados, e depois dividir.</p><p class="a"><b>Vaza</b>cópias da mesma foto nos dois lados</p></div>
+    <div class="qz ok"><span class="n">07</span><p class="p">Treinar com fotos de março a maio e testar com as de junho.</p><p class="a"><b>Não vaza</b>divisão temporal: simula o futuro</p></div>
+    <div class="qz ok"><span class="n">08</span><p class="p">Treinar com 20 câmeras e testar nas outras 4.</p><p class="a"><b>Não vaza</b>e mede o que importa: lugar novo</p></div>
+  </div>
+  <aside class="note"><ul><li>Cada clique revela uma resposta. Pedir voto (mão levantada) antes de cada uma.</li><li>Item 1: o efeito costuma ser pequeno para normalização simples, mas o hábito importa: tudo o que “aprende” algo dos dados (média, desvio, vocabulário, preenchimento de faltantes, seleção de features) é ajustado só no treino.</li><li>Item 4: muito comum. Um limiar é um hiperparâmetro e deve ser escolhido na validação.</li><li>Item 6: aumento de dados (data augmentation, aula 23) se aplica só no treino, depois de dividir.</li><li>Itens 7 e 8: não vazam e são as divisões mais exigentes. Se o modelo vai ser usado nos meses seguintes ou em câmeras instaladas depois, é assim que ele deve ser testado. A forma de dividir é a pergunta que o teste responde: por foto (quase nunca serve), por visita (o mínimo), por câmera (lugar novo) ou por tempo (simula o uso).</li></ul></aside>
+</section>
+
+<!-- 15 · CASOS REAIS -->
+<section class="slide light" data-t="Casos reais">
+  <p class="kicker">Dois casos da área da saúde</p>
+  <h2 style="font-size:60px">Dois casos reais de resultados que caíram em um <em>teste independente</em></h2>
+  <div class="cases">
+    <div class="case">
+      <span class="lbl">COVID-19 em raio-x e tomografia · revisão sistemática</span>
+      <h3>2.212 estudos, nenhum modelo pronto para a clínica</h3>
+      <div class="cmp">
+        <div><b>2.212</b><small>estudos encontrados</small></div>
+        <span class="ar">→</span>
+        <div><b>62</b><small>passaram na triagem de qualidade</small></div>
+        <span class="ar">→</span>
+        <div class="hi bad"><b>0</b><small>com uso clínico potencial</small></div>
+      </div>
+      <p>Problemas frequentes: “datasets Frankenstein”, montados juntando outros datasets, com imagens repetidas; raios-x de <strong>crianças</strong> como exemplos de “sem COVID”.</p>
+      <p class="les">A rede pode aprender <em>idade e origem</em>, não a doença.</p>
+    </div>
+    <div class="case">
+      <span class="lbl">Pneumonia em raio-x · aula 1</span>
+      <h3>Desempenho menor em outro sistema de saúde</h3>
+      <p style="margin-top:8px">A rede reconhecia com facilidade <strong>de qual hospital</strong> vinha cada raio-x, e os hospitais tinham taxas de pneumonia diferentes.</p>
+      <p style="margin-top:18px">Testada em outro sistema de saúde, o desempenho caiu na maioria das comparações.</p>
+      <p class="les">Só um teste <em>em outro lugar</em> revela o atalho.</p>
+    </div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">M. Roberts et al., Nature Machine Intelligence, 2021 · J. Zech et al., PLOS Medicine, 2018</p>
+  <aside class="note"><ul><li>Roberts et al., “Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans”, Nature Machine Intelligence, 2021. Revisaram artigos e preprints de 1º de janeiro a 3 de outubro de 2020: a busca achou 2.212 estudos, 415 passaram na triagem inicial e 62 na triagem de qualidade, que são os analisados na revisão. Conclusão dos autores: nenhum dos modelos identificados tinha potencial de uso clínico, por falhas metodológicas e/ou vieses.</li><li>Entre os problemas apontados: dados públicos combinados de várias fontes, em que a mesma imagem pode aparecer mais de uma vez (e cair no treino e no teste); controles “sem COVID” tirados de um dataset de pneumonia pediátrica, de modo que o modelo podia separar crianças de adultos; falta de validação externa.</li><li>Zech et al., PLOS Medicine, 2018: já visto na aula 1. A rede identificava o hospital de origem do raio-x com altíssima acurácia; como a prevalência de pneumonia mudava de hospital para hospital, isso virou atalho.</li><li>Mensagem: os dois casos teriam sido pegos com as perguntas desta aula. Quem são os pacientes de cada lado? De onde veio cada classe? O teste é de outro lugar?</li><li>Para os projetos dos grupos: qual é a unidade que não pode aparecer dos dois lados? Visita, câmera, paciente, usuário, loja, dia? É a mesma pergunta da unidade do exemplo, da aula 2, e é o primeiro passo da prática.</li></ul></aside>
+</section>
+
+<!-- 16 · PARTE 3 -->
+<section class="slide copper" data-t="Parte 3">
+  <p class="kicker">Parte 3 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Baseline e <em style="color:var(--ink);font-style:normal">perceptron</em></p>
+    <p class="lead" style="color:var(--warm)">Do modelo de referência ao neurônio artificial</p>
+  </div>
+</section>
+
+<!-- 17 · REGRA DOS BLOCOS -->
+<section class="slide light" data-t="A regra dos blocos">
+  <p class="kicker">O primeiro baseline · sem rede, sem treino</p>
+  <h2 style="font-size:52px">5 ou mais blocos diferentes do fundo → <em>tem animal</em>.</h2>
+  <div class="rule2">
+    <figure><img src="img/armadilha-cateto.jpg" alt="Foto de armadilha fotográfica com catetos"><figcaption>a câmera não se move: o que mudou em relação ao fundo é candidato a animal</figcaption></figure>
+    <div>
+      <pre class="code"><span class="c"># foto e fundo (mesma câmera, vazia) em cinza,</span>
+<span class="c"># cortados em 10 blocos: brilho médio de cada um</span>
+dif = abs(blocos(foto) - blocos(fundo))
+n_mudou = (dif &gt; 25).sum()
+tem_animal = n_mudou &gt;= <span class="s">5</span></pre>
+      <div class="cols c2" style="margin-top:30px;gap:26px">
+        <div class="card"><span class="lbl">Enxerga</span><p>Animal grande, claro, perto da câmera.</p></div>
+        <div class="card"><span class="lbl">Não enxerga</span><p>Animal na sombra ou camuflado. Confunde nuvem e sol com animal.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">Foto real de armadilha fotográfica (R. Hatakeyama, CC BY-SA 4.0) · os limiares 25 e 5 são ilustrativos, ajustados na validação</p>
+  <aside class="note"><ul><li>A tarefa: foto vazia ou com animal? É o filtro que vem antes de identificar a espécie, e o que mais poupa trabalho de quem rotula.</li><li>A câmera fica presa numa árvore, então o fundo quase não muda. A regra compara cada foto com uma foto vazia da mesma câmera, bloco a bloco. <code>blocos</code> é uma função de três linhas: passa a imagem para cinza e tira a média do brilho numa grade de 2 × 5.</li><li>Os números 25 e 5 são parâmetros, e são ilustrativos. Mesmo uma regra manual tem parâmetros, e eles devem ser escolhidos na validação, não no teste.</li><li>Guardar essa forma da regra, “n_mudou ≥ 5”: logo depois da prática 1 a pergunta vai ser quem escolheu o 5, e a regra reaparece como x₁ ≥ 5, um neurônio com w₁ = 1 e b = −5.</li><li>Por que vale a pena: custa uma tarde, é explicável para a equipe de campo, e diz quanto da tarefa é “fácil”. Se a rede neural não superar essa regra, algo está errado na rede, nos dados ou na divisão.</li><li>Zinkevich, regra nº 1 (aula 2): não tenha medo de lançar sem ML. Uma regra assim também é um modelo.</li></ul></aside>
+</section>
+
+<!-- 18 · ESCADA DE BASELINES -->
+<section class="slide dark" data-t="Escada de baselines" data-steps="4">
+  <p class="kicker">No mesmo teste, por visita · cada degrau custa mais e precisa render mais</p>
+  <h2 style="font-size:58px">Comparação de <em>baselines</em>: cada modelo precisa superar o anterior</h2>
+  <div class="bl">
+    <div class="bl-h"><span></span><span>Acurácia</span><span>Animais encontrados</span></div>
+    <div class="bl-r rv"><div class="bl-n"><b>Classe majoritária</b><small>sempre “vazia”</small></div><div class="bl-b"><i style="width:54%"></i><em>54%</em></div><div class="bl-b s"><i style="width:0%"></i><em>0%</em></div></div>
+    <div class="bl-r rv"><div class="bl-n"><b>Regra dos blocos</b><small>2 limiares, escritos à mão</small></div><div class="bl-b"><i style="width:74%"></i><em>74%</em></div><div class="bl-b s"><i style="width:62%"></i><em>62%</em></div></div>
+    <div class="bl-r rv"><div class="bl-n"><b>Regressão logística</b><small>em 10 medidas simples da foto</small></div><div class="bl-b"><i style="width:85%"></i><em>85%</em></div><div class="bl-b s"><i style="width:80%"></i><em>80%</em></div></div>
+    <div class="bl-r rv nn"><div class="bl-n"><b>Rede neural</b><small>aulas 11 a 24</small></div><div class="bl-b"><i style="width:0"></i><em>?</em></div><div class="bl-b s"><i style="width:0"></i><em>?</em></div></div>
+  </div>
+  <p class="src">Valores ilustrativos, com 46% de fotos com animal · animais encontrados = sensibilidade, que ganha nome e fórmula na aula 20</p>
+  <aside class="note"><ul><li>Um degrau por clique.</li><li>Degrau 1, classe majoritária: o “modelo preguiçoso” da aula 2. Com 54% de fotos vazias (a proporção que a aula 3 encontrou), acerta 54% sem encontrar um único animal. Por isso olhamos as duas colunas.</li><li>Degrau 2, a regra: encontra boa parte dos animais, com alarmes falsos quando a luz muda. Já é útil.</li><li>Degrau 3, regressão logística: um modelo linear simples sobre poucas medidas extraídas da foto (blocos que mudaram, brilho médio, contraste, hora do dia…). Treina em segundos. É o baseline “de ML”. A regressão logística é, aliás, um neurônio só, com uma curva suave na saída. O perceptron que montamos daqui a pouco é o mesmo neurônio com um degrau.</li><li>Degrau 4: a rede tem que superar o degrau 3 de forma clara, no mesmo teste e com a mesma divisão. Se ganha por 0,5 ponto, talvez não valha o custo (aula 28).</li><li>Os números são ilustrativos. Cada grupo começa a preencher a sua própria escada agora, na prática 1, com os números reais do seu dataset, e acrescenta o degrau do perceptron na prática 2.</li></ul></aside>
+</section>
+
+<!-- 19 · PRÁTICA 1 -->
+<section class="slide dark" data-t="Prática 1">
+  <p class="kicker">Prática 1 de 2 · 15 minutos · no Colab, com o dataset do projeto</p>
+  <h2 style="font-size:58px">Prática 1: dividir os dados e medir os <em>baselines</em></h2>
+  <div class="prat">
+    <ol class="qs">
+      <li><div><strong>Ache a unidade.</strong><span>Qual coluna identifica a visita (paciente, usuário, loja…)?</span></div></li>
+      <li><div><strong>Separe o teste e tranque.</strong><span>Por grupo, com seed fixa. Salve os IDs.</span></div></li>
+      <li><div><strong>Divida treino e validação.</strong><span>Mesma regra, dentro do que sobrou.</span></div></li>
+      <li><div><strong>Meça dois baselines.</strong><span>Classe majoritária e regressão logística, na validação.</span></div></li>
+      <li><div><strong>Anote na ficha.</strong><span>A divisão, a seed e os dois números.</span></div></li>
+    </ol>
+<pre class="code"><span class="c"># 1. teste separado por visita, uma vez só</span>
+from sklearn.model_selection import GroupShuffleSplit
+gss = GroupShuffleSplit(n_splits=1, test_size=<span class="s">0.15</span>, random_state=<span class="s">42</span>)
+resto, teste = next(gss.split(X, y, groups=visita))
+
+<span class="c"># 2. treino e validação, também por visita</span>
+Xr, yr, gr = X[resto], y[resto], visita[resto]
+tr, va = next(GroupShuffleSplit(n_splits=1, test_size=<span class="s">0.18</span>,
+              random_state=<span class="s">42</span>).split(Xr, yr, groups=gr))
+
+<span class="c"># 3. baselines, medidos na validação</span>
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
+          make_pipeline(StandardScaler(), LogisticRegression(max_iter=<span class="s">1000</span>))]:
+    m.fit(Xr[tr], yr[tr])
+    print(m.score(Xr[va], yr[va]))</pre>
+  </div>
+  <aside class="note"><ul><li>X aqui é uma tabela de features simples (para imagens: medidas como as da regra dos blocos; para datasets tabulares, as próprias colunas). As redes entram a partir da aula 11.</li><li>Esta prática fica no meio da aula de propósito: a divisão e os dois números medidos aqui são usados de novo na prática 2, para comparar com o perceptron. Quem não terminar em 15 minutos segue com o que tem e fecha depois.</li><li>Por que 0,18 na segunda divisão: 18% dos 85% que sobraram ≈ 15% do total, para ficar perto de 70/15/15.</li><li>O <code>Pipeline</code> com <code>StandardScaler</code> garante que a média e o desvio são calculados só no treino (forma de vazamento 03).</li><li>Além da acurácia, calcular a fração de casos positivos encontrados: <code>from sklearn.metrics import recall_score</code>. O nome “recall” e o resto das métricas ficam para a aula 20.</li><li>Conferência obrigatória: <code>set(visita[teste]) &amp; set(gr[tr])</code> deve ser vazio. Pedir que cada grupo mostre essa linha rodando.</li><li>Quem não tem uma coluna de grupo: anotar isso como limitação na ficha e discutir comigo o que serve de grupo.</li></ul></aside>
+</section>
+
+<!-- 20 · QUEM ESCOLHEU O 5 -->
+<section class="slide copper" data-t="Quem escolheu o 5?">
+  <p class="kicker">Voltando à regra dos blocos</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:92px">“5 ou mais blocos diferentes → tem animal.” <em style="color:var(--ink);font-style:normal">Quem escolheu o 5?</em></p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">E se os contornos novos também contassem? Quanto vale cada medida? Como seria uma regra melhor?</p>
+  </div>
+  <aside class="note"><ul><li>O número 5 é ilustrativo: o importante é que alguém escolheu um limiar olhando os dados.</li><li>A segunda medida: além do brilho, dá para contar em quantos blocos apareceu um contorno que não existia no fundo. Uma nuvem muda o brilho de muitos blocos sem criar contorno nenhum; um animal na sombra quase não muda o brilho, mas tem contorno.</li><li>Perguntar à turma como seria uma regra melhor. Costumam aparecer coisas como “brilho + contorno ≥ 8” ou “brilho ≥ 5 ou contorno ≥ 6”. Anotar duas no quadro: a primeira é exatamente um perceptron (pesos 1 e 1, limiar 8). Voltamos a ela daqui a quatro slides, em “A regra era um perceptron”.</li><li>É a virada da aula. Até aqui, quem escolhia os números do modelo éramos nós, e a validação só conferia a escolha. A pergunta agora: e se, em vez de a gente chutar os números, eles fossem ajustados pelos exemplos? É isso que Rosenblatt fez em 1958.</li></ul></aside>
+</section>
+
+<!-- 21 · NEURÔNIO BIOLÓGICO -->
+<section class="slide dark" data-t="Neurônio biológico">
+  <span class="tag">aprofundamento</span>
+  <p class="kicker">De onde veio a ideia · um neurônio recebe, acumula e dispara</p>
+  <h2 style="font-size:60px">O neurônio biológico: entradas, soma e <em>limiar de disparo</em></h2>
+  <div class="bio">
+    <svg id="a5-bio" viewBox="0 0 1060 560" width="1060" height="560" aria-label="Desenho esquemático de um neurônio"></svg>
+    <div class="bio-side">
+      <div><span class="lbl">Dendritos</span><p>Recebem sinais de milhares de outros neurônios.</p></div>
+      <div><span class="lbl">Sinapses</span><p>Cada conexão é <b>mais forte ou mais fraca</b>, e pode excitar ou inibir.</p></div>
+      <div><span class="lbl">Corpo celular</span><p>Os sinais se <b>acumulam</b>.</p></div>
+      <div class="hot"><span class="lbl">Axônio</span><p>Se passa de um <b>limiar</b>, dispara. Tudo ou nada.</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Esquema simplificado, sem escala. O cérebro humano tem da ordem de 86 bilhões de neurônios, e cada um pode ter milhares de sinapses.</li><li>As quatro ideias que o neurônio artificial herdou: (1) várias entradas; (2) cada entrada tem uma força própria, que pode ser positiva (excitatória) ou negativa (inibitória); (3) as entradas se somam; (4) existe um limiar a partir do qual o neurônio “dispara”.</li><li>O que <strong>não</strong> herdou: o tempo (neurônios reais disparam em sequências de pulsos, com frequência), a química das sinapses, a geometria dos dendritos, o fato de o cérebro não aprender por backpropagation (até onde se sabe). Redes neurais artificiais são matemática inspirada, não um modelo do cérebro.</li><li>Frase para a turma: um avião não bate as asas. A inspiração foi o pássaro; o que funciona é aerodinâmica.</li></ul></aside>
+</section>
+
+<!-- 22 · ROSENBLATT / MARK I -->
+<section class="slide dark" data-t="Rosenblatt e o Mark I">
+  <p class="kicker">1958 · Frank Rosenblatt · Cornell Aeronautical Laboratory</p>
+  <h2 style="font-size:60px">O perceptron de Rosenblatt: um neurônio que <em>ajusta os próprios pesos</em></h2>
+  <div class="mk">
+    <figure class="ph mk-img"><img src="img/mark1-perceptron-usn.jpg" alt="Um operador ajusta a câmera do Mark I Perceptron, apontada para um cartaz com a letra C; ao fundo, os painéis da máquina"><figcaption>Mark I Perceptron<small>foto oficial da Marinha dos EUA, divulgada em 24/06/1960 · domínio público</small></figcaption></figure>
+    <div class="mk-side">
+      <div><b>400</b><p>fotocélulas formavam uma “retina” de <strong>20 × 20</strong> pixels.</p></div>
+      <div><b>pesos</b><p>eram <strong>potenciômetros</strong>, girados por motores durante o treino.</p></div>
+      <div class="hot"><b>aprender</b><p>era errar e <strong>girar os botões</strong> na direção do acerto.</p></div>
+    </div>
+  </div>
+  <p class="src">F. Rosenblatt, “The perceptron: a probabilistic model for information storage and organization in the brain”, Psychological Review, 1958 · foto: U.S. Navy (USN 710739), 1960, domínio público</p>
+  <aside class="note"><ul><li>Antes dele: em 1943, McCulloch e Pitts já tinham proposto um neurônio de limiar, com entradas 0 ou 1, que virava a porta lógica E ou OU conforme o limiar. Mas os números eram fixos, escolhidos à mão, como o nosso 5. A novidade de Rosenblatt é que a máquina ajusta os números a partir de exemplos.</li><li>O artigo é de 1958. Naquele ano o perceptron ainda era um programa: a demonstração de julho de 1958 rodou num computador IBM 704, o do Weather Bureau. A máquina Mark I veio depois, no Cornell Aeronautical Laboratory, e foi apresentada ao público em junho de 1960 (a foto do slide foi divulgada pela Marinha em 24/06/1960). A pesquisa era patrocinada pelo Office of Naval Research, com apoio do Rome Air Development Center, da Força Aérea.</li><li>Na foto: um operador ajusta a câmera, o “olho” da máquina, apontada para um cartaz com a letra C, iluminado por duas lâmpadas; ao fundo, os gabinetes do Mark I. As fotocélulas viram pixels; um painel de fios ligava pixels às unidades de associação; os pesos eram potenciômetros com motores. É, literalmente, uma rede neural feita de fios e motores. Segundo a legenda oficial da foto, treinada com letras de um tipo ela as identificava sem erro; misturando um segundo tipo de letra, acertava 85% das vezes.</li><li>A imprensa exagerou. New York Times, 8 de julho de 1958, despacho da agência UPI com a manchete “New Navy Device Learns by Doing”: a Marinha esperava que a máquina viesse a andar, falar, ver, escrever, se reproduzir e ter consciência da própria existência. A expectativa inflada é parte do que levou à decepção dos anos 70.</li><li>Ligação com o nosso problema: a “retina” de 20×20 do Mark I é um tensor de 400 números, como uma foto das nossas câmeras, reduzida a 224 × 224 em cores, é um tensor de 150.528 (aula 2). A ideia não mudou; a escala, sim.</li></ul></aside>
+</section>
+
+<!-- 23 · ANATOMIA -->
+<section class="slide light" data-t="Anatomia do perceptron" id="a5-anat" data-steps="4">
+  <p class="kicker">Cada clique acrescenta uma peça</p>
+  <h2 style="font-size:58px">As partes de um perceptron: entradas, pesos, soma, bias e ativação</h2>
+  <svg class="anat" viewBox="0 0 1640 460" width="1640" height="460" aria-label="Diagrama do perceptron">
+    <defs><marker id="a5-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6A655C"/></marker></defs>
+    <g class="rv">
+      <circle cx="120" cy="130" r="58" class="an-in"/><text x="120" y="142" class="an-t">x₁</text>
+      <circle cx="120" cy="330" r="58" class="an-in"/><text x="120" y="342" class="an-t">x₂</text>
+      <text x="120" y="38" class="an-c">blocos · brilho</text><text x="120" y="430" class="an-c">blocos · contorno</text>
+    </g>
+    <g class="rv">
+      <line x1="180" y1="140" x2="640" y2="218" class="an-l" marker-end="url(#a5-ar)"/>
+      <line x1="180" y1="320" x2="640" y2="242" class="an-l" marker-end="url(#a5-ar)"/>
+      <text x="400" y="150" class="an-w">× w₁</text><text x="400" y="330" class="an-w">× w₂</text>
+      <circle cx="420" cy="420" r="0"/>
+    </g>
+    <g class="rv">
+      <circle cx="720" cy="230" r="78" class="an-s"/><text x="720" y="250" class="an-t big">Σ</text>
+      <line x1="720" y1="400" x2="720" y2="318" class="an-l" marker-end="url(#a5-ar)"/>
+      <text x="720" y="440" class="an-w">+ b (bias)</text>
+      <text x="720" y="122" class="an-c">z = w₁x₁ + w₂x₂ + b</text>
+    </g>
+    <g class="rv">
+      <line x1="800" y1="230" x2="990" y2="230" class="an-l" marker-end="url(#a5-ar)"/>
+      <rect x="1000" y="150" width="210" height="160" rx="22" class="an-s"/>
+      <path d="M1030 270 H1105 V190 H1180" class="an-step"/>
+      <text x="1105" y="122" class="an-c">degrau</text>
+      <line x1="1212" y1="230" x2="1380" y2="230" class="an-l" marker-end="url(#a5-ar)"/>
+      <circle cx="1460" cy="230" r="72" class="an-out"/><text x="1460" y="246" class="an-t" fill="#fff">ŷ</text>
+      <text x="1460" y="350" class="an-c">1 = tem animal</text><text x="1460" y="384" class="an-c">0 = vazia</text>
+    </g>
+  </svg>
+  <p class="fm an-f">ŷ = 1 se z ≥ 0, senão 0</p>
+  <aside class="note"><ul><li>Clique 1, entradas: os números que descrevem o exemplo. Aqui, duas features contadas na foto, comparada com o fundo da câmera: x₁ = blocos em que o brilho mudou e x₂ = blocos em que apareceu um contorno novo, de 0 a 10 cada. São features <strong>ilustrativas</strong>: a rede de verdade recebe os 150.528 pixels e descobre sozinha o que contar.</li><li>Clique 2, pesos: quanto cada entrada importa, e em que direção. Peso positivo empurra para “tem animal”; negativo, para “não”.</li><li>Clique 3, soma e bias: z é a soma ponderada mais um número fixo, o bias. Sem bias, z = 0 quando todas as entradas são zero, e a reta de decisão ficaria presa à origem.</li><li>Clique 4, ativação: a função degrau transforma z em decisão. O limiar da regra virou o bias: “soma ≥ θ” é o mesmo que “soma − θ ≥ 0”, ou seja, b = −θ. No perceptron a ativação é um degrau; outras funções de ativação vêm na aula 7.</li><li>Vocabulário do curso inteiro: pesos e bias são os <strong>parâmetros</strong>, os números que o treino ajusta. O que nós escolhemos antes do treino (função de ativação, taxa de aprendizado, número de épocas) são os <strong>hiperparâmetros</strong>, e é a validação da parte 1 que serve para escolhê-los.</li><li>Notação: o chapéu em ŷ indica “previsto”; y sem chapéu é o label verdadeiro.</li></ul></aside>
+</section>
+
+<!-- 24 · WIDGET NEURÔNIO -->
+<section class="slide dark" data-t="Um neurônio por dentro" id="a5-neu-s">
+  <p class="kicker">Mexa nas entradas e nos números do neurônio</p>
+  <h2 style="font-size:56px">O cálculo de um neurônio, <em>passo a passo</em></h2>
+  <div class="neu">
+    <div>
+      <svg id="a5-neu" viewBox="0 0 1000 520" width="1000" height="520"></svg>
+      <p class="neu-f" id="a5-neu-f">–</p>
+    </div>
+    <div class="neu-side">
+      <span class="lbl">O exemplo</span>
+      <div class="ctl"><label><span>x₁ · blocos de brilho</span><span id="a5-x1o">6</span></label><input type="range" id="a5-x1" min="0" max="10" step="1" value="6"></div>
+      <div class="ctl"><label><span>x₂ · blocos de contorno</span><span id="a5-x2o">2</span></label><input type="range" id="a5-x2" min="0" max="10" step="1" value="2"></div>
+      <span class="lbl" style="margin-top:8px">O neurônio</span>
+      <div class="ctl"><label><span>w₁</span><span id="a5-w1o">1,0</span></label><input type="range" id="a5-w1" min="-2" max="2" step=".1" value="1"></div>
+      <div class="ctl"><label><span>w₂</span><span id="a5-w2o">0,0</span></label><input type="range" id="a5-w2" min="-2" max="2" step=".1" value="0"></div>
+      <div class="ctl"><label><span>b</span><span id="a5-bo">−5,0</span></label><input type="range" id="a5-b" min="-12" max="4" step=".5" value="-5"></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Começa configurado como a regra dos blocos: w₁ = 1, w₂ = 0, b = −5, ou seja, “tem animal se blocos de brilho − 5 ≥ 0”. Os contornos não contam (peso zero: a linha some).</li><li>Roteiro: (1) com x₁ = 6, x₂ = 2, diz que tem animal. (2) Baixar x₁ para 3 e subir x₂ para 9: um animal na sombra, que quase não muda o brilho mas tem contorno nítido. A regra diz “vazia”. Faz sentido? (3) Subir w₂ para 0,6: agora os contornos contam. (4) Pedir para alguém achar pesos que acertem as duas fotos.</li><li>Experimentar w₂ negativo: o neurônio passa a dizer que contorno novo é sinal de foto vazia. Os números não sabem nada de floresta; quem dá sentido a eles são os dados (parte 4).</li><li>A espessura da linha mostra o tamanho do peso; a cor, o sinal (cobre positivo, cinza negativo).</li></ul></aside>
+</section>
+
+<!-- 25 · A REGRA ERA UM PERCEPTRON -->
+<section class="slide dark" data-t="A regra era um perceptron" id="a5-eq" data-steps="3">
+  <p class="kicker">O baseline, reescrito</p>
+  <h2 style="font-size:60px">Toda regra de limiar é um perceptron com pesos <em>escolhidos à mão</em>.</h2>
+  <div class="eq">
+    <div class="eq-r rv"><span class="lbl">Regra dos blocos</span><p class="eq-f">x₁ ≥ 5</p><p class="eq-c">“5 ou mais blocos diferentes → tem animal”</p></div>
+    <div class="eq-r rv"><span class="lbl">Como perceptron</span><p class="eq-f"><b>1</b>·x₁ + <b>0</b>·x₂ <b>− 5</b> ≥ 0</p><p class="eq-c">w₁ = 1 · w₂ = 0 · b = −5</p></div>
+    <div class="eq-r hot rv"><span class="lbl">Regra com duas medidas</span><p class="eq-f"><b>1</b>·x₁ + <b>1</b>·x₂ <b>− 8</b> ≥ 0</p><p class="eq-c">“brilho + contorno ≥ 8” · w₁ = 1 · w₂ = 1 · b = −8</p></div>
+  </div>
+  <p class="eq-les">No perceptron, os pesos e o bias são <em>ajustados a partir dos exemplos</em>.</p>
+  <aside class="note"><ul><li>Se a turma propôs outra regra em “Quem escolheu o 5?”, usá-la no lugar do terceiro exemplo.</li><li>Regras com “ou” (brilho ≥ 5 <em>ou</em> contorno ≥ 6) não cabem num único perceptron: precisam de dois neurônios combinados. É uma prévia da parte 4.</li><li>Isso também justifica o baseline: comparar o perceptron treinado com a regra à mão é comparar o mesmo modelo com números escolhidos de dois jeitos. Se o treinado não ganhar, algo está errado com os dados ou com o treino.</li></ul></aside>
+</section>
+
+<!-- 26 · PARTE 4 -->
+<section class="slide copper" data-t="Parte 4">
+  <p class="kicker">Parte 4 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Treino do <em style="color:var(--ink);font-style:normal">perceptron</em></p>
+    <p class="lead" style="color:var(--warm)">A reta de decisão, a regra de aprendizado e o limite</p>
+  </div>
+</section>
+
+<!-- 27 · GEOMETRIA -->
+<section class="slide dark" data-t="A reta de decisão" id="a5-geo-s">
+  <p class="kicker">24 fotos ilustrativas · mova os números ou escolha uma regra</p>
+  <h2 style="font-size:56px">A fronteira de decisão do perceptron é a <em>reta z = 0</em></h2>
+  <div class="geo">
+    <svg id="a5-geo" viewBox="0 0 640 640" width="640" height="640"></svg>
+    <div class="geo-side">
+      <div class="ctl"><label><span>w₁ · brilho</span><span id="a5-gw1o">1,0</span></label><input type="range" id="a5-gw1" min="-1.5" max="1.5" step=".1" value="1"></div>
+      <div class="ctl"><label><span>w₂ · contorno</span><span id="a5-gw2o">0,0</span></label><input type="range" id="a5-gw2" min="-1.5" max="1.5" step=".1" value="0"></div>
+      <div class="ctl"><label><span>b</span><span id="a5-gbo">−5,0</span></label><input type="range" id="a5-gb" min="-12" max="4" step=".1" value="-5"></div>
+      <div class="pres"><button class="btn sm" id="a5-gp0" type="button">Regra à mão</button><button class="btn sm" id="a5-gp1" type="button">Duas medidas</button></div>
+      <div class="geo-n"><div><b id="a5-gerr">6</b><span>erros em 24</span></div><div><b id="a5-gfn">2</b><span>animais perdidos</span></div><div><b id="a5-gfp">4</b><span>alarmes falsos</span></div></div>
+      <div class="lg" style="margin-top:6px"><span><i class="pos"></i>tem animal</span><span><i style="background:#8C857B"></i>vazia</span></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Visto de cima, o neurônio é uma reta: é a mesma conta do slide anterior, desenhada no plano das duas features.</li><li>Cada bolinha é uma foto ilustrativa, posicionada pelas duas features. O fundo cobre é a região em que o neurônio diz “tem animal” (z ≥ 0); a reta é onde z = 0.</li><li>O que cada número faz com a reta: <strong>w₁ e w₂ giram</strong> a reta (a seta w é sempre perpendicular a ela e aponta para o lado do “tem animal”); <strong>b desloca</strong> a reta sem girar. Pedir para a turma prever antes de mexer.</li><li>A regra dos blocos é uma reta vertical em x₁ = 5: ignora o eixo vertical. Erra as fotos com muito contorno e pouca mudança de brilho (animais na sombra, perdidos) e as com muito brilho e quase nenhum contorno (nuvem ou sol, alarmes falsos).</li><li>Desafio para a turma: achar uma reta com zero erros. Existe (os dados foram feitos para serem separáveis), mas não é fácil de achar no braço. No próximo slide, o perceptron acha sozinho.</li><li>Multiplicar w₁, w₂ e b pelo mesmo número positivo não muda a reta. A decisão só depende da direção de (w₁, w₂, b), não do tamanho.</li></ul></aside>
+</section>
+
+<!-- 28 · REGRA DE APRENDIZADO -->
+<section class="slide light" data-t="A regra do perceptron" id="a5-rule" data-steps="4">
+  <p class="kicker">Regra de aprendizado de Rosenblatt</p>
+  <h2 style="font-size:58px">A regra de aprendizado: os pesos só mudam quando há <em>erro</em></h2>
+  <p class="fm rule-f">w ← w + η · (y − ŷ) · x &nbsp;&nbsp;·&nbsp;&nbsp; b ← b + η · (y − ŷ)</p>
+  <table class="upd">
+    <thead><tr><th>O que aconteceu</th><th>y − ŷ</th><th>O que muda</th><th>Efeito na reta</th></tr></thead>
+    <tbody>
+      <tr class="rv"><td><b>Acertou</b></td><td class="m">0</td><td>nada</td><td>fica onde está</td></tr>
+      <tr class="rv"><td><b>Animal perdido</b><span>tinha animal, e ŷ = 0</span></td><td class="m">+1</td><td>soma η·x aos pesos, η ao bias</td><td>anda para incluir a foto</td></tr>
+      <tr class="rv"><td><b>Alarme falso</b><span>estava vazia, e ŷ = 1</span></td><td class="m">−1</td><td>subtrai η·x dos pesos, η do bias</td><td>anda para excluir a foto</td></tr>
+    </tbody>
+  </table>
+  <p class="rule-eta rv"><b>η</b> (eta) é a <b>taxa de aprendizado</b>: o tamanho de cada giro de botão.</p>
+  <aside class="note"><ul><li>Clique a clique: acertou, animal perdido, alarme falso, e a taxa de aprendizado.</li><li>Intuição do animal perdido: z era negativo e precisava ser positivo. Somar η·x aos pesos aumenta z para esse mesmo exemplo em η·(x₁² + x₂²) + η (com o bias), que é sempre positivo. Ou seja, a correção empurra na direção certa para aquela foto. Pode estragar outro: por isso passamos várias vezes pelos dados (épocas).</li><li>Cada passada completa por todos os exemplos de treino é uma <strong>época</strong>.</li><li>Ver a regra com os números do próximo slide: com η = 0,1, um animal perdido com x = (3, 8) soma 0,3 a w₁, 0,8 a w₂ e 0,1 a b.</li><li>Essa regra é um caso particular de algo maior: na aula 9, gradient descent; aqui o “erro” é só 0 ou ±1.</li></ul></aside>
+</section>
+
+<!-- 29 · TREINO PASSO A PASSO -->
+<section class="slide dark" data-t="Treino passo a passo" id="a5-tr-s">
+  <p class="kicker">Começa na regra à mão · <span style="text-transform:none">η</span> = 0,1 · uma foto por clique</p>
+  <h2 style="font-size:56px">Treino do perceptron, <em>exemplo por exemplo</em></h2>
+  <div class="geo">
+    <svg id="a5-tr" viewBox="0 0 640 640" width="640" height="640"></svg>
+    <div class="geo-side">
+      <div class="tr-now" id="a5-tr-now"><span class="lbl">Foto</span><p>Clique em “próxima foto”.</p></div>
+      <p class="tr-w" id="a5-tr-w">w = (1,0 ; 0,0) · b = −5,0</p>
+      <div class="pres" style="margin:18px 0 22px"><button class="btn sm primary" id="a5-tr1" type="button">Próxima foto</button><button class="btn sm" id="a5-trE" type="button">Época inteira</button><button class="btn sm" id="a5-tr0" type="button">Reiniciar</button></div>
+      <div class="geo-n"><div><b id="a5-tr-ep">1</b><span>época</span></div><div><b id="a5-tr-e">0</b><span>erros nesta época</span></div><div><b id="a5-tr-u">0</b><span>atualizações</span></div></div>
+      <div class="tr-hbox"><span class="lbl">Erros por época</span><div class="tr-hist" id="a5-tr-h"></div><p class="tr-hint" id="a5-tr-hint">Uma barra aparece ao fim de cada época. Zero erros: o perceptron para de mudar.</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Mesmas 24 fotos ilustrativas do slide anterior. O anel branco marca a foto da vez. Se ela está do lado errado da reta, aparece a conta da atualização e a reta se move.</li><li>Ir foto a foto na primeira época (a turma diz antes: vai errar ou acertar?). Depois usar “Época inteira”.</li><li>Com esses dados e η = 0,1, o perceptron para de errar na 3ª época, depois de 7 atualizações, e termina em w = (0,5 ; 0,5), b = −5,1: os contornos, que a regra à mão ignorava, passaram a pesar tanto quanto o brilho. Ninguém disse isso a ele; veio dos exemplos.</li><li>O histórico de barras mostra os erros por época. Quando chega a zero, os pesos param de mudar: o perceptron só aprende quando erra. Ele não busca a “melhor” reta, só a primeira que separa os dados de treino, e por isso pode ficar colada nos pontos.</li><li>Teorema de convergência (Rosenblatt, 1962; Novikoff, 1962): se existe uma reta que separa os dados de treino, a regra chega a uma depois de um número finito de erros, e quanto mais folga entre as classes, mais rápido. Se não existe, os pesos ficam oscilando para sempre; ruído nos labels (aula 3) já basta para isso. Na prática se fixa um número de épocas. O próximo slide mostra o caso em que não existe reta.</li><li>Fechar o laço com a parte 1: zero erros no treino não diz nada sobre fotos novas. Estas 24 fotos são o treino. O número que conta é o da validação, contra o baseline, e é o que a prática 2 mede.</li></ul></aside>
+</section>
+
+<!-- 30 · XOR -->
+<section class="slide dark" data-t="XOR" id="a5-xor-s">
+  <p class="kicker">“Ou um, ou outro, mas não os dois” · tente achar uma reta</p>
+  <h2 style="font-size:58px">XOR: um problema que <em>nenhuma reta</em> separa</h2>
+  <div class="geo">
+    <svg id="a5-xor" viewBox="0 0 640 640" width="640" height="640"></svg>
+    <div class="geo-side">
+      <table class="xt"><thead><tr><th>x₁</th><th>x₂</th><th>XOR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td class="on">1</td></tr><tr><td>1</td><td>0</td><td class="on">1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+      <div class="ctl"><label><span>w₁</span><span id="a5-xw1o">1,0</span></label><input type="range" id="a5-xw1" min="-2" max="2" step=".1" value="1"></div>
+      <div class="ctl"><label><span>w₂</span><span id="a5-xw2o">1,0</span></label><input type="range" id="a5-xw2" min="-2" max="2" step=".1" value="1"></div>
+      <div class="ctl"><label><span>b</span><span id="a5-xbo">−0,5</span></label><input type="range" id="a5-xb" min="-2" max="2" step=".1" value="-.5"></div>
+      <div class="geo-n" style="grid-template-columns:1fr 1.6fr"><div><b id="a5-xok">3</b><span>acertos em 4</span></div><div><button class="btn sm" id="a5-xt" type="button">Treinar 20 épocas</button><div class="tr-hist sm" id="a5-xh"></div><span>erros por época</span></div></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Desafio para a turma: alguém consegue 4 de 4? Não consegue: os dois pontos cobre estão em cantos opostos, e os dois cinza também. Qualquer reta que deixa os dois cobre do mesmo lado leva junto pelo menos um cinza.</li><li>Prova curta, se alguém pedir: (0,1) e (1,0) exigem w₂ + b ≥ 0 e w₁ + b ≥ 0; (0,0) e (1,1) exigem b &lt; 0 e w₁ + w₂ + b &lt; 0. Somando as duas primeiras: w₁ + w₂ + 2b ≥ 0, logo w₁ + w₂ + b ≥ −b &gt; 0. Contradição.</li><li>O botão “treinar” aplica a regra do perceptron por 20 épocas: os erros por época nunca chegam a zero. É o caso não separável do teorema de convergência: sem reta que separe, a regra nunca para.</li><li>História: em 1969, o livro Perceptrons, de Minsky e Papert, provou que um perceptron de uma camada não calcula funções como o XOR. Muita gente leu como “redes neurais não funcionam”, e o interesse e o financiamento caíram por mais de uma década, o primeiro inverno das redes neurais (linha do tempo da aula 1). Já se sabia que camadas resolveriam o XOR; faltava saber treiná-las, o que veio com o backpropagation, popularizado em 1986 (aula 10).</li><li>Nas fotos das câmeras, um padrão tipo XOR apareceria se a combinação de sinais importasse mais que cada um sozinho. Em imagens, quase tudo é assim: um pixel escuro sozinho não diz nada; o que importa é a combinação com os vizinhos.</li></ul></aside>
+</section>
+
+<!-- 31 · DUAS RETAS RESOLVEM -->
+<section class="slide dark" data-t="Duas retas resolvem" id="a5-two" data-steps="3">
+  <span class="tag">aprofundamento</span>
+  <p class="kicker">A saída: empilhar neurônios</p>
+  <h2 style="font-size:58px">Uma rede de duas camadas <em>resolve o XOR</em></h2>
+  <div class="two">
+    <svg id="a5-two-svg" viewBox="0 0 620 620" width="620" height="620"></svg>
+    <div class="two-side">
+      <div class="two-r rv"><span class="lbl">Neurônio A · OU</span><p class="fm">x₁ + x₂ − 0,5 ≥ 0</p><p>Pelo menos um dos dois.</p></div>
+      <div class="two-r rv"><span class="lbl">Neurônio B · NÃO-E</span><p class="fm">−x₁ − x₂ + 1,5 ≥ 0</p><p>Não os dois ao mesmo tempo.</p></div>
+      <div class="two-r hot rv"><span class="lbl">Neurônio C · E de A e B</span><p class="fm">a + b − 1,5 ≥ 0</p><p>Entre as duas retas: é o XOR.</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Clique 1: a reta do neurônio A separa (0,0) do resto. Clique 2: a reta do B separa (1,1) do resto. Clique 3: o neurônio C só dispara na faixa entre as duas retas, que contém exatamente os dois pontos cobre.</li><li>Isso é uma rede de duas camadas: A e B formam a camada escondida, C é a saída. As saídas de uma camada viram as entradas da próxima.</li><li>Os pesos aqui foram escolhidos à mão, como McCulloch e Pitts faziam. O problema de 1969 era aprender esses pesos automaticamente: a regra do perceptron diz como corrigir o neurônio de saída, mas não diz de quem é a culpa nos neurônios escondidos.</li><li>Gancho para a aula 7: o degrau diz se errou, mas não diz por quanto. Uma foto com z = −0,1 e outra com z = −9 recebem a mesma resposta, e um ajuste pequeno nos pesos não muda a saída. Trocando o degrau por uma curva suave (sigmoide, tanh, ReLU), dá para saber em que direção melhorar cada peso, e é isso que permite treinar camadas escondidas.</li><li>Na aula 6, uma camada inteira vira uma multiplicação de matriz; na aula 11, construímos uma rede dessas do zero.</li></ul></aside>
+</section>
+
+<!-- 32 · PRÁTICA 2 -->
+<section class="slide dark" data-t="Prática 2">
+  <p class="kicker">Prática 2 de 2 · 30 minutos · Colab, sem bibliotecas de ML</p>
+  <h2 style="font-size:56px">Prática 2: implementar um perceptron e <em>compará-lo aos baselines</em></h2>
+  <div class="prat p5">
+    <ol class="qs" style="margin-top:0">
+      <li><div><strong>Escreva prever(x, w, b).</strong><span>Soma ponderada e degrau. Teste à mão: (6, 2) com w = (1, 0), b = −5.</span></div></li>
+      <li><div><strong>Escreva treinar(X, y, eta, epocas).</strong><span>Imprima os erros por época.</span></div></li>
+      <li><div><strong>Treine com E, OU e XOR.</strong><span>Explique o que acontece em cada um.</span></div></li>
+      <li><div><strong>Use 2 features do seu projeto.</strong><span>Treine no treino da prática 1. Compare com os baselines, na validação.</span></div></li>
+    </ol>
+<pre class="code"><span class="k">def</span> prever(x, w, b):
+    z = <span class="s">sum</span>(wi * xi <span class="k">for</span> wi, xi <span class="k">in</span> zip(w, x)) + b
+    <span class="k">return</span> <span class="s">1</span> <span class="k">if</span> z >= <span class="s">0</span> <span class="k">else</span> <span class="s">0</span>
+
+<span class="k">def</span> treinar(X, y, eta=<span class="s">0.1</span>, epocas=<span class="s">20</span>):
+    w, b = [<span class="s">0.0</span>] * len(X[<span class="s">0</span>]), <span class="s">0.0</span>
+    <span class="k">for</span> ep <span class="k">in</span> range(epocas):
+        erros = <span class="s">0</span>
+        <span class="k">for</span> x, alvo <span class="k">in</span> zip(X, y):
+            d = alvo - prever(x, w, b)   <span class="c"># 0, +1 ou -1</span>
+            <span class="k">if</span> d:
+                w = [wi + eta * d * xi <span class="k">for</span> wi, xi <span class="k">in</span> zip(w, x)]
+                b += eta * d
+                erros += <span class="s">1</span>
+        print(ep, erros)
+    <span class="k">return</span> w, b</pre>
+  </div>
+  <aside class="note"><ul><li>Evidência da aula: o notebook com as funções, a saída dos erros por época para E, OU e XOR, e um parágrafo comparando o perceptron com os baselines da prática 1 no projeto do grupo, com a divisão, a seed e os números anotados na ficha.</li><li>Dados para os itens 1 a 3: X = [[0,0],[0,1],[1,0],[1,1]]; y_E = [0,0,0,1]; y_OU = [0,1,1,1]; y_XOR = [0,1,1,0]. Esperado: E e OU chegam a 0 erros; XOR nunca.</li><li>Item 4: se as features do projeto estiverem em escalas muito diferentes, padronizar antes (média 0, desvio 1, calculados só no treino: é a forma de vazamento 03 da parte 2!).</li><li>O teste continua trancado: nesta prática só entram treino e validação.</li><li>Desafio extra para quem terminar: reescrever prever com NumPy (z = x @ w + b) e prever o lote inteiro de uma vez. É exatamente o assunto da aula 6.</li><li>Erros comuns: esquecer de atualizar o bias; usar &gt; 0 em vez de ≥ 0 e se confundir com o (0,0); embaralhar X sem embaralhar y junto.</li></ul></aside>
+</section>
+
+<!-- 33 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <p class="kicker">Síntese da aula</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:96px;color:var(--white)">ŷ = degrau(<em style="color:var(--ink);font-style:normal">w</em> · x + <em style="color:var(--ink);font-style:normal">b</em>)</p>
+    <p class="body" style="font-size:40px;max-width:1500px;color:var(--white)">Os exemplos de <em style="color:var(--ink);font-style:normal">treino</em> escolhem w e b. O número que vale é medido em dados <em style="color:var(--ink);font-style:normal">nunca vistos</em>, separados como no uso real, e <em style="color:var(--ink);font-style:normal">comparado</em> a um baseline.</p>
+  </div>
+  <aside class="note"><ul><li>Voltar à pergunta da abertura: “99% em quê?”. Pedir que a turma reformule a pergunta usando a segunda frase do slide.</li><li>Pedir a alguém para explicar a primeira linha com as palavras dele, apontando para uma foto da câmera: o que é x, o que é w, o que é o degrau. Os pesos dizem o que importa, o bias diz quão exigente ser.</li><li>O “w · x” é o produto escalar: o assunto que abre a aula 6. Uma reta só vai até certo ponto; para o resto, camadas.</li></ul></aside>
+</section>
+
+<!-- 34 · PRÓXIMA -->
+<section class="slide dark" data-t="Próxima aula">
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:40px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Meça no que o modelo não viu: a mesma visita nunca fica dos dois lados.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Sem baseline, nenhum resultado é bom ou ruim.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Um neurônio é uma reta que só aprende quando erra. O que ela não separa, camadas separam.</p></div>
+  </div>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 6 · sexta, 11/12/2026 · 19h</span>
+    <h3 style="font-size:44px">Álgebra para redes neurais</h3>
+    <p>Vetores, matrizes, produto matricial e tensores. Tragam o perceptron da prática funcionando: vamos reescrevê-lo como uma camada em NumPy.</p>
+  </div>
+  <aside class="note"><ul><li>Fechar no horário. Lembrar que a divisão feita hoje é a do curso inteiro: o teste não deve ser tocado até a avaliação final do projeto.</li><li> Avisar que a aula 6 é a última conduzida pela CRATA; da aula 7 em diante, o IEEE CIS UnB.</li></ul></aside>
+</section>
+
+<!-- 35 · REFERÊNCIAS 1 -->
+<section class="slide light" data-t="Referências · avaliação">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Referências · avaliação de modelos</h2>
+  <div class="refs" style="font-size:20px;line-height:1.45">
+    <p><b>Google for Developers.</b> Machine Learning Crash Course: Datasets, generalization and overfitting. developers.google.com/machine-learning/crash-course</p>
+    <p><b>Ng, A.</b> Machine Learning Yearning, cap. 5 a 7 (conjuntos de desenvolvimento e teste). deeplearning.ai, 2018.</p>
+    <p><b>Géron, A.</b> Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, cap. 1 e 2. O'Reilly, 2022.</p>
+    <p><b>Hastie, T., Tibshirani, R. e Friedman, J.</b> The Elements of Statistical Learning, cap. 7. Springer, 2009.</p>
+    <p><b>scikit-learn.</b> User Guide: Cross-validation (KFold, GroupKFold, GroupShuffleSplit) e Common pitfalls (data leakage). scikit-learn.org</p>
+    <p><b>Kaufman, S., Rosset, S., Perlich, C. e Stitelman, O.</b> Leakage in Data Mining: Formulation, Detection, and Avoidance. ACM TKDD, 2012.</p>
+    <p><b>Kapoor, S. e Narayanan, A.</b> Leakage and the reproducibility crisis in machine-learning-based science. Patterns, 2023.</p>
+    <p><b>Roberts, M. et al.</b> Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans. Nature Machine Intelligence, 2021.</p>
+    <p><b>Beery, S., Van Horn, G. e Perona, P.</b> Recognition in Terra Incognita. ECCV, 2018.</p>
+    <p><b>Zech, J. et al.</b> Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: a cross-sectional study. PLOS Medicine, 2018.</p>
+    <p><b>Zhang, C. et al.</b> Understanding deep learning requires rethinking generalization. ICLR, 2017.</p>
+    <p><b>Zinkevich, M.</b> Rules of Machine Learning: Best Practices for ML Engineering. Google.</p>
+  </div>
+  <p class="small" style="margin-top:16px">Pontos do ajuste de curva, notas da simulação, visitas da divisão e números da escada de baselines são dados ilustrativos.</p>
+</section>
+
+<!-- 36 · REFERÊNCIAS 2 -->
+<section class="slide light" data-t="Referências · perceptron">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Referências · perceptron</h2>
+  <div class="refs" style="font-size:20px;line-height:1.45">
+    <p><b>McCulloch, W. S. e Pitts, W.</b> A logical calculus of the ideas immanent in nervous activity. Bulletin of Mathematical Biophysics, 1943.</p>
+    <p><b>Rosenblatt, F.</b> The perceptron: a probabilistic model for information storage and organization in the brain. Psychological Review, 1958.</p>
+    <p><b>Rosenblatt, F.</b> Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms. Spartan Books, 1962.</p>
+    <p><b>Novikoff, A. B. J.</b> On convergence proofs on perceptrons. Symposium on the Mathematical Theory of Automata, 1962.</p>
+    <p><b>Minsky, M. e Papert, S.</b> Perceptrons: An Introduction to Computational Geometry. MIT Press, 1969.</p>
+    <p><b>Rumelhart, D., Hinton, G. e Williams, R.</b> Learning representations by back-propagating errors. Nature, 1986.</p>
+    <p><b>Goodfellow, I., Bengio, Y. e Courville, A.</b> Deep Learning, cap. 1 e 6. MIT Press, 2016.</p>
+    <p><b>Haykin, S.</b> Neural Networks and Learning Machines, cap. 1 (o perceptron de Rosenblatt). 3. ed. Pearson, 2009.</p>
+    <p><b>Géron, A.</b> Hands-On Machine Learning, cap. 10. 3. ed. O'Reilly, 2022.</p>
+    <p><b>Zhang, A. et al.</b> Dive into Deep Learning, cap. 5 (Multilayer Perceptrons). d2l.ai</p>
+    <p><b>Nielsen, M.</b> Neural Networks and Deep Learning, cap. 1. neuralnetworksanddeeplearning.com</p>
+  </div>
+  <p class="small" style="margin-top:16px">As 24 fotos, as contagens de blocos de brilho e de contorno e os limiares das regras são dados ilustrativos.</p>
+</section>
+
+<!-- 37 · CRÉDITOS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Mark I Perceptron</b> · “330-PSA-80-60 (USN 710739)”, foto oficial da Marinha dos EUA divulgada em 24/06/1960, acervo do National Museum of the U.S. Navy, domínio público (PD-USNavy). Recortada e reduzida.</p>
+    <p><b style="color:var(--paper)">Catetos em armadilha fotográfica</b> · “Collared peccary (Pecari tajacu) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+    <p><b style="color:var(--paper)">Diagramas e gráficos</b> · desenhados para esta aula</p>
+  </div>
+  <p class="small" style="margin-top:30px">Fotos obtidas no Wikimedia Commons (commons.wikimedia.org), reduzidas para a apresentação.</p>
+</section>
+
+<!-- 38 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até sexta</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>

@@ -1,0 +1,528 @@
+<!-- title: Aula 06 · Álgebra para redes neurais · CRATA -->
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aula 06 / 32 · 11/12/2026</div>
+  </div>
+  <h1 style="font-size:96px;max-width:1260px;margin-bottom:90px;line-height:1.04">Álgebra para <em>redes neurais</em></h1>
+  <aside class="note"><ul><li>Curso: Redes Neurais, Fundamentos e Aplicações Práticas · Unidade 1 · Resolver. Hoje: vetores, produto escalar, matrizes, produto matricial, shapes, broadcasting e tensores, tudo do ponto de vista de uma camada neural.</li><li>É a última aula conduzida pela CRATA. A partir da aula 7 (14/12) o IEEE CIS UnB assume. Reservar 3 minutos no fim para a passagem de bastão.</li><li>A ideia que amarra a aula: o perceptron da aula 5 é um produto escalar; uma camada inteira, para um lote inteiro de pacientes, é <strong>um</strong> produto de matrizes. Tudo o que a rede faz no forward cabe em <code>X @ W + b</code>.</li><li>Ninguém precisa sair daqui sabendo álgebra linear formal. Precisa sair sabendo ler e prever shapes, que é 80% dos bugs reais.</li></ul></aside>
+</section>
+
+<!-- 02 · RETOMADA -->
+<section class="slide light" data-t="Retomada">
+  <p class="kicker">Da aula 5 para cá</p>
+  <h2>O perceptron multiplica, <em>soma</em> e decide.</h2>
+  <div class="a6-rec a6-mid">
+    <div>
+      <p class="a6-f">ŷ = degrau( <b>w₁</b>·x₁ + <b>w₂</b>·x₂ + <b>b</b> )</p>
+      <ul>
+        <li><b>x</b>as features do paciente: área de exsudatos e nº de hemorragias</li>
+        <li><b>w</b>os pesos, ajustados a cada erro</li>
+        <li><b>b</b>o bias, que desloca a reta de decisão</li>
+      </ul>
+    </div>
+    <div>
+      <span class="a6-lbl">Um paciente · valores ilustrativos</span>
+      <div class="a6-num">
+        x = (<span class="k">1,5</span>, <span class="k">2</span>) · w = (0,8, 0,5) · b = −2<br>
+        0,8 × 1,5 + 0,5 × 2 − 2<br>
+        = 1,2 + 1,0 − 2 = <span class="r">0,2</span><br>
+        0,2 &gt; 0 → <span class="r">encaminhar</span>
+      </div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Pedir que a turma refaça a conta de cabeça antes de mostrar. Quem implementou o perceptron na aula 5 já escreveu essa soma num loop.</li><li>Pergunta-guia: “e se fossem 150.528 features, os pixels da retina da aula 2? E se fossem 128 neurônios? E 32 pacientes de uma vez?”. Escrever a soma à mão deixa de ser opção. Hoje damos nome e notação a essa conta.</li><li>As features são ilustrativas: na prática a rede recebe pixels, não “área de exsudatos” já medida. Usamos duas features porque cabem num plano e dá para desenhar.</li></ul></aside>
+</section>
+
+<!-- 03 · OBJETIVOS -->
+<section class="slide dark" data-t="Objetivos">
+  <p class="kicker">Ao final desta aula você consegue</p>
+  <h2 style="font-size:64px">Escrever uma camada neural inteira em <em>uma linha</em> de NumPy.</h2>
+  <ol class="qs mt">
+    <li><div><strong>Ler um exemplo como vetor.</strong><span>E o perceptron como um produto escalar: w · x + b.</span></div></li>
+    <li><div><strong>Montar uma camada como matriz.</strong><span>Vários neurônios são colunas de W; vários exemplos são linhas de X.</span></div></li>
+    <li><div><strong>Prever o shape de qualquer conta.</strong><span>(n, d) @ (d, k) → (n, k), e quando o broadcasting entra.</span></div></li>
+    <li><div><strong>Implementar Y = X @ W + b.</strong><span>Com NumPy, checando shapes e comparando com o loop da aula 5.</span></div></li>
+  </ol>
+  <aside class="note"><ul><li>Roteiro: retomada (10 min), quatro partes com widgets e exercícios (65 min), prática em NumPy (30 min), passagem de bastão e encerramento (15 min).</li><li>Os slides com exercício (quiz de shapes, “* não é @”) são os mais importantes para a prática; se faltar tempo, encurtar a parte 4.</li></ul></aside>
+</section>
+
+<!-- 04 · ABERTURA -->
+<section class="slide copper" data-t="Abertura">
+  <p class="kicker">Uma conta para fazer de cabeça</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:92px">Uma retina de 224 × 224 entra em uma camada de 512 neurônios. <em style="color:var(--ink);font-style:normal">Quantas multiplicações?</em></p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">E isso para uma foto. Em duplas, 2 minutos: estimem a ordem de grandeza e como vocês escreveriam o código.</p>
+  </div>
+  <aside class="note"><ul><li>Resposta: 224 × 224 × 3 = 150.528 entradas; cada um dos 512 neurônios multiplica cada entrada por um peso: 150.528 × 512 ≈ 77 milhões de multiplicações (e quase o mesmo número de somas), por foto.</li><li>Num lote de 32 fotos, ≈ 2,5 bilhões. Isso é uma camada só, num passo de treino só.</li><li>Ouvir as propostas de código. Quase sempre aparecem três loops aninhados (exemplos × neurônios × entradas). A aula termina com esses três loops virando uma linha, e com a explicação de por que essa linha é muito mais rápida.</li><li>Voltamos a esse número na parte 4, com um slider.</li></ul></aside>
+</section>
+
+<!-- 05 · SEÇÃO 1 -->
+<section class="slide copper" data-t="Parte 1">
+  <p class="kicker">Parte 1 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Um paciente é uma <em style="color:var(--ink);font-style:normal">seta</em>.</p>
+    <p class="lead" style="color:var(--warm)">Vetores e produto escalar</p>
+  </div>
+</section>
+
+<!-- 06 · VETOR: LISTA E SETA -->
+<section class="slide dark" data-t="Vetor: lista e seta">
+  <p class="kicker">Duas leituras do mesmo objeto</p>
+  <h2 style="font-size:60px">Um vetor é uma <em>lista</em> de números e também um <em>ponto</em> no espaço.</h2>
+  <div class="a6-vec a6-mid">
+    <div>
+      <span class="a6-lbl">Como lista · o que o código vê</span>
+      <div class="a6-vrow">
+        <span class="a6-m" style="font-size:44px;color:var(--paper)">x =</span>
+        <div class="a6-col"><span>1,5</span><span>2</span></div>
+        <div class="nm"><span>← área de exsudatos (mm²)</span><span>← nº de hemorragias</span></div>
+      </div>
+      <p class="a6-m" style="font-size:26px;margin-top:40px;color:var(--on-dark)">np.array([1.5, 2.0]) · shape (2,)</p>
+      <p style="font-size:26px;line-height:1.45;margin-top:30px">Cada posição tem um <strong style="color:var(--paper)">significado fixo</strong>. Trocar a ordem é trocar o paciente.</p>
+    </div>
+    <div>
+      <span class="a6-lbl">Como seta · o que a geometria vê</span>
+      <svg id="a6-vsvg" width="840" height="520" viewBox="0 0 840 520"></svg>
+    </div>
+  </div>
+  <p class="src">Valores ilustrativos · com 150.528 pixels, o vetor da retina é um ponto num espaço de 150.528 dimensões</p>
+  <aside class="note"><ul><li>Lista: é o que o NumPy guarda. Um vetor de shape (2,) tem dois números, e a posição 0 sempre significa “área de exsudatos”. Se um paciente vier com as colunas trocadas, a rede não reclama: ela erra em silêncio.</li><li>Seta: é o que a geometria vê. Cada paciente vira um ponto; pacientes parecidos ficam perto. O perceptron da aula 5 desenhava uma reta nesse plano.</li><li>Com duas features dá para desenhar. Com 150.528 não dá, mas as contas são exatamente as mesmas. É essa a vantagem da álgebra: a intuição em 2D vale em qualquer dimensão.</li><li>Unidades diferentes (mm² e contagem) fazem um eixo dominar o outro. Por isso normalizamos as features (aula 4); depois de normalizar, valores negativos são normais: significam “abaixo da média”.</li></ul></aside>
+</section>
+
+<!-- 07 · PRODUTO ESCALAR (WIDGET) -->
+<section class="slide dark" data-t="Produto escalar" id="s-a6dot">
+  <p class="kicker">Arraste as pontas das setas · arraste o bias</p>
+  <h2 style="font-size:56px">w · x mede o quanto o paciente <em>aponta na direção</em> dos pesos.</h2>
+  <div class="a6-dotw">
+    <div>
+      <svg id="a6-dsvg" width="900" height="620" viewBox="0 0 900 620"></svg>
+      <p class="a6-leg"><span><i class="sw"></i>w · x + b &gt; 0 → encaminhar</span><span><i class="ln"></i>reta de decisão: w · x + b = 0</span><span><i class="pj"></i>projeção de x em w</span></p>
+    </div>
+    <div class="a6-side">
+      <span class="a6-lbl s">w · x = w₁x₁ + w₂x₂</span>
+      <p class="big" id="a6-dv">0,0</p>
+      <p class="calc" id="a6-dc">–</p>
+      <div class="row">
+        <div><span class="a6-lbl s">‖w‖</span><b class="v" id="a6-nw">–</b></div>
+        <div><span class="a6-lbl s">‖x‖</span><b class="v" id="a6-nx">–</b></div>
+        <div><span class="a6-lbl s">ângulo θ</span><b class="v" id="a6-th">–</b></div>
+        <div><span class="a6-lbl s">w · x + b</span><b class="v hot" id="a6-z">–</b></div>
+      </div>
+      <p class="verd" id="a6-vd">–</p>
+      <div class="ctl"><label><span>bias b</span><span id="a6-bo">−2,0</span></label><input type="range" id="a6-b" min="-8" max="8" step=".5" value="-2"></div>
+      <div class="pres"><button class="btn sm" type="button" data-p="0">Alinhados</button><button class="btn sm" type="button" data-p="1">Perpendiculares</button><button class="btn sm" type="button" data-p="2">Opostos</button></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>A seta cobre é o vetor de pesos w; a clara é o paciente x. A área sombreada é onde w · x + b &gt; 0, ou seja, onde o perceptron encaminha. A linha tracejada é a reta de decisão da aula 5: ela é sempre <strong>perpendicular</strong> a w. A legenda fica embaixo do gráfico, fora da área de arrasto.</li><li>Demonstrar os três botões: alinhados → produto grande e positivo; perpendiculares → zero; opostos → negativo. A fórmula geométrica é w · x = ‖w‖ ‖x‖ cos θ.</li><li>Mexer no bias: a reta anda paralela a si mesma, sem girar. Os pesos giram a reta; o bias a desloca. Era isso que a regra de aprendizado do perceptron fazia a cada erro.</li><li>Arrastar x ao longo da reta tracejada: o valor de w · x + b fica em zero o tempo todo. Todos os pontos da reta têm a mesma “projeção” em w.</li><li>Intuição para levar: um neurônio é um detector de direção. Ele dispara quando a entrada se parece com o padrão guardado nos pesos.</li></ul></aside>
+</section>
+
+<!-- 08 · TRÊS LEITURAS -->
+<section class="slide light" data-t="Três leituras do produto escalar">
+  <p class="kicker">A mesma conta, três jeitos de ler</p>
+  <h2 style="font-size:60px">Multiplica posição a posição, <em>soma tudo</em>.</h2>
+  <div class="a6-three">
+    <div class="card"><span class="lbl">Álgebra</span><p class="a6-f">w · x = Σᵢ wᵢ xᵢ</p><p>Um número só, não importa o tamanho dos vetores. Os dois precisam ter o <strong>mesmo</strong> tamanho.</p><p class="eg">0,8 × 1,5 + 0,5 × 2 = 2,2</p></div>
+    <div class="card"><span class="lbl">Geometria</span><p class="a6-f">w · x = ‖w‖ ‖x‖ cos θ</p><p>Positivo se apontam para o mesmo lado, zero se são perpendiculares, negativo se opostos.</p><p class="eg">‖x‖ = √(1,5² + 2²) = 2,5</p></div>
+    <div class="card hot"><span class="lbl">Rede neural</span><p class="a6-f">z = w · x + b</p><p>É a <strong>pré-ativação</strong> de um neurônio. Depois vem a função de ativação (aula 7).</p><p class="eg">np.dot(w, x) + b<br>w @ x + b</p></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">I. Goodfellow, Y. Bengio e A. Courville, Deep Learning (MIT Press, 2016), cap. 2 · M. Deisenroth et al., Mathematics for Machine Learning (2020), cap. 3</p>
+  <aside class="note"><ul><li>A norma ‖x‖ é o comprimento da seta: raiz da soma dos quadrados (Pitágoras). O exemplo foi escolhido para dar 2,5 redondo: 2,25 + 4 = 6,25.</li><li>Dividindo o produto escalar pelas duas normas sobra só o cos θ: é a <strong>similaridade de cosseno</strong>, que volta forte na aula 25 (embeddings) para medir o quanto duas palavras ou imagens são parecidas.</li><li>No NumPy, <code>np.dot(w, x)</code>, <code>w @ x</code> e <code>(w * x).sum()</code> dão o mesmo resultado para vetores. Mostrar os três; a prática usa <code>@</code>.</li><li>“Pré-ativação” (z) é o nome do número antes da função de ativação. Na aula 5 a ativação era o degrau; na aula 7 o IEEE CIS UnB apresenta sigmoid, tanh, ReLU e softmax, que trocam o degrau por curvas suaves.</li></ul></aside>
+</section>
+
+<!-- 09 · SEÇÃO 2 -->
+<section class="slide copper" data-t="Parte 2">
+  <p class="kicker">Parte 2 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Muitos neurônios, muitos pacientes, <em style="color:var(--ink);font-style:normal">uma conta</em>.</p>
+    <p class="lead" style="color:var(--warm)">Matrizes e produto matricial</p>
+  </div>
+</section>
+
+<!-- 10 · NEURÔNIO → CAMADA -->
+<section class="slide dark" data-t="De neurônio a camada" id="s-a6lay" data-steps="4">
+  <p class="kicker">Cada clique acrescenta um neurônio</p>
+  <h2 style="font-size:58px">Uma camada é uma <em>matriz</em>: cada coluna, um neurônio.</h2>
+  <div class="a6-lay a6-mid">
+    <svg id="a6-lsvg" width="820" height="560" viewBox="0 0 820 560"></svg>
+    <div>
+      <span class="a6-lbl">W · shape (2, 3) · valores ilustrativos</span>
+      <table class="a6-W" id="a6-W">
+        <tr><th></th><th class="c">neurônio 1</th><th class="c">neurônio 2</th><th class="c">neurônio 3</th></tr>
+        <tr><th>x₁</th><td>0,8</td><td>−1</td><td>0,5</td></tr>
+        <tr><th>x₂</th><td>0,5</td><td>1</td><td>−0,5</td></tr>
+      </table>
+      <p class="cap" id="a6-lcap">–</p>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Clique 1: o perceptron da aula 5, sozinho. Seus pesos (0,8 e 0,5) viram a primeira coluna de W.</li><li>Cliques 2 e 3: cada novo neurônio recebe as <strong>mesmas</strong> entradas, com os <strong>seus</strong> pesos. Cada um vira uma coluna. Cada neurônio pode aprender a detectar uma coisa diferente: um pode responder a muitos exsudatos, outro a hemorragias sem exsudatos.</li><li>Último clique: as 3 pré-ativações saem juntas como um vetor z = x @ W + b, de shape (3,). Três produtos escalares viraram um produto vetor × matriz.</li><li>Convenção: aqui W tem shape (entradas, neurônios), como na conta X @ W. O PyTorch guarda os pesos de <code>nn.Linear</code> transpostos, com shape (saídas, entradas), e calcula X @ Wᵀ + b. Mesmo resultado, só muda a forma de guardar. Avisar para não se assustarem na aula 14.</li><li>Os 3 neurônios desta camada têm 2 × 3 = 6 pesos + 3 bias = 9 parâmetros.</li></ul></aside>
+</section>
+
+<!-- 11 · LOTE -->
+<section class="slide light" data-t="O lote X">
+  <p class="kicker">Ninguém treina um paciente de cada vez</p>
+  <h2 style="font-size:60px">Empilhe os pacientes: cada <em>linha</em> de X é um exemplo.</h2>
+  <div class="a6-bat a6-mid">
+    <div>
+      <span class="a6-lbl">X · shape (3, 2) · um lote de 3 pacientes · ilustrativo</span>
+      <table class="a6-X">
+        <tr><th></th><th>x₁ · exsudatos</th><th>x₂ · hemorragias</th></tr>
+        <tr><td>Paciente A</td><td>1,5</td><td>2</td></tr>
+        <tr><td>Paciente B</td><td>0,5</td><td>0</td></tr>
+        <tr><td>Paciente C</td><td>3</td><td>1</td></tr>
+      </table>
+      <p class="a6-m" style="font-size:24px;margin-top:30px;color:var(--on-light)">linhas = exemplos (n) · colunas = features (d)</p>
+    </div>
+    <div class="card hot"><span class="lbl">Por que lotes</span><h3>A GPU gosta de contas grandes</h3><p>Processar 32 pacientes numa conta só custa quase o mesmo que processar 1. E o gradiente médio de um lote oscila menos que o de um exemplo.</p><p class="a6-m" style="font-size:20px;margin-top:18px;color:var(--cobre-deep)">aula 2: (N, 3, 224, 224) · aula 13: DataLoader</p></div>
+  </div>
+  <aside class="note"><ul><li>É a mesma tabela que vocês exploraram no pandas na aula 3: uma linha por exemplo, uma coluna por feature. O NumPy chama isso de matriz de shape (n, d).</li><li>O primeiro eixo ser o lote é convenção em praticamente todos os frameworks. Na aula 2 vimos o tensor de imagens (N, 3, 224, 224): o N também está na frente.</li><li>“Custa quase o mesmo” é verdade enquanto o lote cabe na memória e a GPU não está saturada. Tamanho de lote vira hiperparâmetro na aula 15 (training loop) e na 19 (otimizadores).</li><li>Gancho: agora temos X (n, d) e W (d, k). A conta que junta os dois é o próximo slide.</li></ul></aside>
+</section>
+
+<!-- 12 · PRODUTO MATRICIAL ANIMADO -->
+<section class="slide dark" data-t="Produto matricial passo a passo" id="s-a6mm" data-steps="10">
+  <p class="kicker">Cada clique calcula uma célula · a turma diz o resultado antes</p>
+  <h2 style="font-size:58px">Cada célula de Y é um <em>produto escalar</em>: linha · coluna.</h2>
+  <div class="a6-mid"><div class="a6-mm">
+    <div><table class="a6-mt" id="a6-mX"></table><p class="mcap">X (3, 2) · pacientes</p></div>
+    <span class="op">@</span>
+    <div><table class="a6-mt" id="a6-mW"></table><p class="mcap">W (2, 3) · neurônios</p></div>
+    <span class="op">=</span>
+    <div><table class="a6-mt" id="a6-mY"></table><p class="mcap">Y (3, 3) · paciente × neurônio</p></div>
+  </div>
+  <p class="a6-mcalc" id="a6-mc">–</p></div>
+  <aside class="note"><ul><li>Avançar uma célula por clique. Antes de cada clique, apontar a linha e a coluna e pedir que a turma faça a conta.</li><li>Leitura do resultado: Y[i, j] é a pré-ativação do neurônio j para o paciente i. A linha do paciente A tem as 3 respostas da camada para ele.</li><li>Contagem: cada célula custa d = 2 multiplicações; são n × k = 9 células; total n × d × k = 18 multiplicações. Para a retina da abertura (n = 32, d = 150.528, k = 512): ≈ 2,5 bilhões.</li><li>Três loops aninhados (i, j e a soma em d) viraram um único <code>X @ W</code>. A matemática não mudou; mudou quem faz o loop (parte 4).</li><li>Matrizes aqui são os mesmos W e paciente A dos slides anteriores: a coluna 1 de Y, linha A, é o 2,2 do perceptron (antes do bias −2).</li></ul></aside>
+</section>
+
+<!-- 13 · SEÇÃO 3 -->
+<section class="slide copper" data-t="Parte 3">
+  <p class="kicker">Parte 3 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Antes de rodar, <em style="color:var(--ink);font-style:normal">preveja o shape</em>.</p>
+    <p class="lead" style="color:var(--warm)">A regra que evita a maioria dos bugs</p>
+  </div>
+</section>
+
+<!-- 14 · REGRA DAS SHAPES -->
+<section class="slide light" data-t="Regra das shapes">
+  <p class="kicker">Os de dentro somem, os de fora ficam</p>
+  <h2 style="font-size:62px">(n, <em>d</em>) @ (<em>d</em>, k) → (n, k)</h2>
+  <div class="a6-shp a6-mid">
+    <div class="a6-blk"><div style="width:180px;height:300px">X</div><span>(n, <b>d</b>)</span></div>
+    <span class="op">@</span>
+    <div class="a6-blk"><div style="width:300px;height:180px">W</div><span>(<b>d</b>, k)</span></div>
+    <span class="op">=</span>
+    <div class="a6-blk"><div class="hot" style="width:300px;height:300px">Y</div><span>(n, k)</span></div>
+    <div style="margin-left:40px;align-self:center">
+      <p class="a6-m" style="font-size:28px;line-height:1.9;color:var(--on-light)">(3, <b style="color:var(--cobre)">2</b>) @ (<b style="color:var(--cobre)">2</b>, 3) → (3, 3)<br>(32, <b style="color:var(--cobre)">150528</b>) @ (<b style="color:var(--cobre)">150528</b>, 512) → (32, 512)<br>(32, <b style="color:var(--cobre)">2</b>) @ (<b style="color:var(--cobre)">3</b>, 2) → <span style="color:#C8331F">erro</span></p>
+    </div>
+  </div>
+  <div class="a6-rules">
+    <p><b>Os dois do meio precisam ser iguais:</b> cada linha de X e cada coluna de W têm o mesmo tamanho d, para o produto escalar existir.</p>
+    <p><b>A ordem importa:</b> X @ W não é W @ X. Em geral, só uma das duas ordens tem shapes compatíveis.</p>
+  </div>
+  <aside class="note"><ul><li>Truque de leitura: escrever as duas shapes lado a lado, “cancelar” os dois números do meio e ler o que sobrou.</li><li>Lado de rede neural: n é o tamanho do lote, d é o número de entradas da camada, k é o número de neurônios. O lote atravessa a rede intacto; só a dimensão de features muda de camada em camada.</li><li>A terceira linha é o erro mais comum do curso inteiro. O NumPy (2.x) responde com <code>ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)-&gt;(n?,m?) (size 3 is different from 2)</code>. Ler a mensagem de erro em voz alta: ela diz exatamente quais dimensões brigaram.</li><li>Ao contrário da multiplicação de números, o produto de matrizes não é comutativo. Mesmo quando W @ X tem shapes compatíveis (matrizes quadradas), o resultado em geral é outro.</li></ul></aside>
+</section>
+
+<!-- 15 · QUIZ DE SHAPES -->
+<section class="slide dark" data-t="Qual é o shape?" id="s-a6qz" data-steps="9">
+  <p class="kicker">Teste rápido · a turma responde antes de cada clique</p>
+  <h2 style="font-size:60px">Qual é o shape do resultado? Ou dá <em>erro</em>?</h2>
+  <div class="a6-qz">
+    <div class="it"><span class="n">01</span><p class="p">(32, 2) @ (2, 3)</p><p class="a"><b>(32, 3)</b>32 pacientes, 3 neurônios</p></div>
+    <div class="it"><span class="n">02</span><p class="p">(3,) @ (3,)</p><p class="a"><b>()</b>um número: produto escalar</p></div>
+    <div class="it"><span class="n">03</span><p class="p">(32, 150528) @ (150528, 256)</p><p class="a"><b>(32, 256)</b>a retina numa camada densa</p></div>
+    <div class="it bad"><span class="n">04</span><p class="p">(32, 256) @ (32, 256)</p><p class="a"><b>erro</b>256 ≠ 32 · talvez quisesse .T</p></div>
+    <div class="it"><span class="n">05</span><p class="p">(32, 3) + (3,)</p><p class="a"><b>(32, 3)</b>broadcasting: o bias</p></div>
+    <div class="it bad"><span class="n">06</span><p class="p">(32, 3) + (32,)</p><p class="a"><b>erro</b>alinha pela direita: 3 ≠ 32</p></div>
+    <div class="it"><span class="n">07</span><p class="p">(8, 3, 224, 224).reshape(8, -1)</p><p class="a"><b>(8, 150528)</b>o −1 é calculado: 3 × 224 × 224</p></div>
+    <div class="it"><span class="n">08</span><p class="p">(64, 10) @ (10,)</p><p class="a"><b>(64,)</b>um número por exemplo</p></div>
+  </div>
+  <aside class="note"><ul><li>Cada clique revela uma resposta. Pedir resposta em voz alta, ou com os dedos para o número de eixos.</li><li>Item 2: com dois vetores 1-D, <code>@</code> devolve um escalar (shape vazio, ()).</li><li>Item 4: o erro. Se a intenção era comparar exemplos entre si, <code>A @ A.T</code> dá (32, 32); se era camada, faltou a matriz de pesos certa.</li><li>Item 5 e 6 antecipam o próximo slide. O 6 é traiçoeiro: (32,) tem 32 números, um por exemplo, mas o NumPy alinha os eixos pela <strong>direita</strong>, e compara 3 com 32. Para somar um número por linha, use shape (32, 1).</li><li>Item 7: <code>reshape</code> com −1 pede ao NumPy para calcular o tamanho que falta. É o flatten da parte 4.</li><li>Item 8: matriz × vetor 1-D dá um vetor, um valor por linha. É um neurônio só aplicado a 64 exemplos.</li></ul></aside>
+</section>
+
+<!-- 16 · BROADCASTING -->
+<section class="slide dark" data-t="Broadcasting">
+  <p class="kicker">Somar o bias em todas as linhas sem escrever loop</p>
+  <h2 style="font-size:58px"><em>Broadcasting</em>: o vetor b é repetido para cada exemplo.</h2>
+  <div class="a6-mid"><div class="a6-bc">
+    <div><table class="a6-mt"><tr><td>2,2</td><td>0,5</td><td>−0,25</td></tr><tr><td>0,4</td><td>−0,5</td><td>0,25</td></tr><tr><td>2,9</td><td>−2</td><td>1</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">X @ W (3, 3)</p></div>
+    <span class="a6-m" style="font-size:56px;color:var(--on-dark-soft)">+</span>
+    <div><table class="a6-mt a6-bcb"><tr class="bias"><td>−2</td><td>0</td><td>1</td></tr><tr class="ghost"><td>−2</td><td>0</td><td>1</td></tr><tr class="ghost"><td>−2</td><td>0</td><td>1</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">b (3,) · repetido, sem cópia</p></div>
+    <span class="a6-m" style="font-size:56px;color:var(--on-dark-soft)">=</span>
+    <div><table class="a6-mt"><tr><td style="border-color:var(--cobre)">0,2</td><td>0,5</td><td>0,75</td></tr><tr><td>−1,6</td><td>−0,5</td><td>1,25</td></tr><tr><td>0,9</td><td>−2</td><td>2</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">Z (3, 3)</p></div>
+  </div>
+  <div class="a6-bcr">
+    <p><b>A regra:</b> alinhe as shapes pela direita. Cada par de eixos precisa ser igual, ou um deles ser 1 (ou não existir). <code>(3, 3) + (3,)</code> ✓ · <code>(32, 3) + (32,)</code> ✕</p>
+    <p><b>O cuidado:</b> broadcasting nunca reclama quando dá certo por acaso. <code>(32, 1) + (32,)</code> vira <code>(32, 32)</code>, sem erro, e o modelo treina errado.</p>
+  </div></div>
+  <aside class="note"><ul><li>O bias tem um valor por neurônio, não por paciente: shape (k,). Ele é somado igual em todas as linhas. A célula destacada, 0,2, é o perceptron da retomada: 2,2 + (−2).</li><li>O NumPy não copia b três vezes na memória; ele só “finge” que copiou. Por isso é rápido e barato.</li><li>O cuidado do segundo bloco é um bug real e frequente: previsões com shape (32, 1) e labels com shape (32,). A subtração gera uma matriz 32 × 32, a média sai um número qualquer, e nada quebra. Sintoma típico: a loss não cai do jeito esperado. Remédio: imprimir shapes, e usar <code>assert y_pred.shape == y.shape</code>.</li><li>Referência: documentação do NumPy, “Broadcasting”, e Dive into Deep Learning, seção 2.1.</li></ul></aside>
+</section>
+
+<!-- 17 · * NÃO É @ -->
+<section class="slide dark" data-t="* não é @">
+  <p class="kicker">Duas operações que parecem iguais no código</p>
+  <h2 style="font-size:60px"><span class="a6-m">*</span> multiplica elemento a elemento. <em class="a6-m">@</em> faz produto matricial.</h2>
+  <div class="a6-vs a6-mid">
+    <div>
+      <h3>Elemento a elemento</h3>
+<pre class="code">A = np.array([[1, 2],
+              [3, 4]])
+B = np.array([[10, 20],
+              [30, 40]])
+
+A * B   <span class="c"># [[ 10,  40],</span>
+        <span class="c">#  [ 90, 160]]</span>
+        <span class="c"># shapes iguais (ou broadcasting)</span></pre>
+      <p>Usado na regra de atualização, nas máscaras e na ativação.</p>
+    </div>
+    <div>
+      <h3>Produto matricial</h3>
+<pre class="code">A @ B   <span class="c"># [[ 70, 100],</span>
+        <span class="c">#  [150, 220]]</span>
+
+X = np.ones((32, 2))
+W = np.ones((3, 2))
+X @ W
+<span class="err">ValueError: matmul: Input operand 1 has a</span>
+<span class="err">mismatch in its core dimension 0, with gufunc</span>
+<span class="err">signature (n?,k),(k,m?)-&gt;(n?,m?) (size 3 is</span>
+<span class="err">different from 2)</span></pre>
+      <p>Usado na camada. Se der erro, leia as shapes: aqui faltou <span class="a6-m" style="color:var(--cobre)">W.T</span>.</p>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Pedir que a turma calcule A @ B antes de mostrar: 1·10 + 2·30 = 70; 1·20 + 2·40 = 100; 3·10 + 4·30 = 150; 3·20 + 4·40 = 220.</li><li>Com matrizes quadradas as duas contas rodam sem erro e dão resultados diferentes. Esse é o caso perigoso: trocar <code>@</code> por <code>*</code> não quebra, só calcula outra coisa.</li><li>A mensagem de erro está completa, só quebrada em linhas; é a do NumPy 2.x (conferida no 2.2.6). A assinatura <code>(n?,k),(k,m?)-&gt;(n?,m?)</code> é a regra das shapes escrita pelo próprio NumPy: o k do meio tem que bater. O pedaço útil é o final: tamanho 3 é diferente de 2. Com <code>np.dot</code> no lugar de <code>@</code>, o texto é outro: <code>shapes (32,2) and (3,2) not aligned</code>.</li><li>Em código antigo aparece <code>np.dot</code>; em 2-D ele faz o mesmo que <code>@</code>. O operador <code>@</code> entrou no Python 3.5 (PEP 465, de 2014) justamente para deixar a álgebra legível; o NumPy passou a suportá-lo na versão 1.10.</li></ul></aside>
+</section>
+
+<!-- 18 · SEÇÃO 4 -->
+<section class="slide copper" data-t="Parte 4">
+  <p class="kicker">Parte 4 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Da retina à camada, em <em style="color:var(--ink);font-style:normal">escala</em>.</p>
+    <p class="lead" style="color:var(--warm)">Tensores, flatten e por que vetorizar</p>
+  </div>
+</section>
+
+<!-- 19 · FLATTEN + PESOS (WIDGET) -->
+<section class="slide dark" data-t="Flatten e número de pesos" id="s-a6fl">
+  <p class="kicker">Achatar a imagem em um vetor · arraste os sliders</p>
+  <h2 style="font-size:56px">Uma camada densa sobre pixels tem <em>pesos demais</em>.</h2>
+  <div class="a6-fl a6-mid">
+    <div>
+      <img src="img/retina-rd.jpg" alt="Retinografia com sinais de retinopatia diabética">
+      <canvas id="a6-strip" width="400" height="1"></canvas>
+      <p class="cap">uma miniatura 20 × 20, achatada linha por linha em 400 pixels</p>
+    </div>
+    <div class="a6-pc">
+      <div class="ctl"><label><span>Lado da imagem</span><span id="a6-so">224 px</span></label><input type="range" id="a6-s" min="0" max="5" step="1" value="3"></div>
+      <div class="ctl"><label><span>Neurônios na camada</span><span id="a6-ko">512</span></label><input type="range" id="a6-k" min="0" max="6" step="1" value="4"></div>
+      <p class="eq" id="a6-eq">–</p>
+      <span class="a6-lbl s" style="margin-top:14px">Parâmetros desta camada</span>
+      <p class="big" id="a6-pv">–</p>
+      <div class="row">
+        <div><b id="a6-mb">–</b><span>de memória só para os pesos (float32)</span></div>
+        <div><b id="a6-mul">–</b><span>multiplicações por imagem</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Retinografia real (Hao et al., CC BY 4.0) · contas exatas, arquitetura ilustrativa</p>
+  <aside class="note"><ul><li>Flatten: <code>x.reshape(N, -1)</code> transforma (N, 3, 224, 224) em (N, 150.528). A tira abaixo da foto mostra a ideia numa miniatura: a imagem vira uma fila de pixels, linha depois de linha.</li><li>Com 224 px e 512 neurônios: 150.528 × 512 + 512 = 77.070.848 parâmetros, ≈ 308 MB em float32, numa camada só. Lembrar que o dataset de Gulshan et al. tinha 128.175 imagens: são mais parâmetros que imagens, de longe. Receita para decorar (overfitting, aula 17).</li><li>Problema 2: o flatten joga fora a vizinhança. O pixel (10, 10) e o (10, 11) estão lado a lado na foto e a 1 posição no vetor; o (10, 10) e o (11, 10) também estão lado a lado na foto, mas a 224 posições no vetor. A camada densa não sabe disso: teria que aprender a geometria do zero.</li><li>Gancho: as redes convolucionais (aula 21) resolvem os dois problemas com a mesma ideia: um filtro pequeno, com poucos pesos, reaproveitado em todas as posições da imagem. Continua sendo produto escalar, só que local.</li><li>Arrastar o lado para 512 px: a contagem passa de 400 milhões de parâmetros. Para 32 px, cabe tranquilo. É a troca da aula 2 (resolução × lesões pequenas) vista pelo lado do custo.</li></ul></aside>
+</section>
+
+<!-- 20 · A REDE EM SHAPES -->
+<section class="slide light" data-t="A rede em shapes">
+  <p class="kicker">Siga o lote de 32 retinas atravessando uma rede pequena</p>
+  <h2 style="font-size:60px">O forward inteiro é uma sequência de <em>@</em> e <em>+</em>.</h2>
+  <div class="a6-mid"><div class="a6-pipe">
+    <div class="st6"><span class="op6">entrada</span><b>(32, 3, 224, 224)</b><span>lote de retinas, como na aula 2</span></div>
+    <span class="ar">→</span>
+    <div class="st6"><span class="op6">reshape</span><b>(32, 150528)</b><span>cada foto vira uma linha</span></div>
+    <span class="ar">→</span>
+    <div class="st6 hot"><span class="op6">@ W₁ + b₁</span><b>(32, 256)</b><span>W₁ (150528, 256) · b₁ (256,)</span></div>
+    <span class="ar">→</span>
+    <div class="st6"><span class="op6">ativação</span><b>(32, 256)</b><span>aula 7 · não muda a shape</span></div>
+    <span class="ar">→</span>
+    <div class="st6 hot"><span class="op6">@ W₂ + b₂</span><b>(32, 1)</b><span>W₂ (256, 1) · uma saída por retina</span></div>
+  </div>
+  <p class="lead" style="color:var(--on-light);margin-top:60px;max-width:1640px">O primeiro eixo, o lote, <strong style="color:var(--cobre)">nunca muda</strong>. Cada camada só troca o último eixo: de d entradas para k neurônios.</p></div>
+  <aside class="note"><ul><li>Pedir à turma que preencha as shapes antes de revelar o slide (pode mostrar só a primeira caixa e perguntar o resto).</li><li>Esta é uma MLP de duas camadas, exatamente o que vocês vão construir do zero com NumPy nas aulas 11 e 12, com o IEEE CIS UnB.</li><li>A ativação é aplicada elemento a elemento, por isso não muda a shape. Sem ela, duas camadas seguidas seriam uma só: X @ W₁ @ W₂ = X @ (W₁ @ W₂), e a composição de funções lineares é linear. É a motivação da aula 7.</li><li>A saída (32, 1) seria a probabilidade de “moderada ou pior”, uma por retina. Cuidado do broadcasting: comparar com labels de shape (32,) gera (32, 32).</li><li>Tensor é o nome geral para essas caixas de números com qualquer número de eixos. O <code>@</code> do NumPy e do PyTorch também funciona em tensores de mais de 2 eixos: trata os eixos da frente como lote e multiplica os dois últimos.</li></ul></aside>
+</section>
+
+<!-- 21 · POR QUE VETORIZAR -->
+<section class="slide dark" data-t="Por que vetorizar">
+  <p class="kicker">A mesma conta, dois jeitos de escrever</p>
+  <h2 style="font-size:58px">Deixe o loop para quem <em>sabe fazer loop</em>.</h2>
+  <div class="a6-loop a6-mid">
+    <div>
+<pre class="code"><span class="c"># três loops em Python: um número por vez</span>
+Y = np.zeros((n, k))
+for i in range(n):
+    for j in range(k):
+        for t in range(d):
+            Y[i, j] += X[i, t] * W[t, j]
+
+<span class="c"># uma linha: o loop roda em código compilado</span>
+Y = X @ W</pre>
+      <p class="small" style="margin-top:18px">Na prática de hoje, vocês medem a diferença com <span class="mono" style="color:var(--cobre)">%timeit</span>.</p>
+    </div>
+    <div class="cols" style="gap:24px">
+      <div class="card"><span class="lbl">Na CPU</span><p>O NumPy entrega a conta para bibliotecas de álgebra linear (BLAS) escritas em C e assembly, que usam instruções vetoriais e a cache com cuidado. O interpretador Python sai do caminho.</p></div>
+      <div class="card hot"><span class="lbl">Na GPU</span><p>Milhares de núcleos simples fazendo multiplica-e-soma em paralelo. GPUs modernas da NVIDIA têm até unidades dedicadas só a multiplicar matrizes (Tensor Cores).</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Não citar um número de speedup como lei: depende da máquina, do tamanho das matrizes e da biblioteca BLAS instalada. Para matrizes de algumas centenas de linhas, a diferença costuma ser de várias ordens de grandeza. Que cada grupo meça e anote no notebook: é a evidência da prática.</li><li>BLAS (Basic Linear Algebra Subprograms) é uma interface padrão de rotinas de álgebra linear; o NumPy costuma vir com OpenBLAS. Harris et al. (Nature, 2020) descrevem o NumPy como camada fina sobre esse tipo de código compilado.</li><li>Tensor Cores apareceram nas GPUs NVIDIA a partir da arquitetura Volta, anunciada em maio de 2017 com a Tesla V100 (640 Tensor Cores). Não precisa entrar em detalhe: a mensagem é que o hardware de deep learning é, literalmente, hardware de multiplicar matrizes.</li><li>Ligação com a aula 1: “por que agora?”. Parte da resposta era hardware; aqui fica claro o porquê: redes neurais são, quase inteiras, produtos de matrizes.</li></ul></aside>
+</section>
+
+<!-- 22 · PRÁTICA -->
+<section class="slide light" data-t="Prática">
+  <p class="kicker">Prática · 30 minutos · Colab ou Python local</p>
+  <h2 style="font-size:58px">Implementar a camada <em>Y = X @ W + b</em> com NumPy.</h2>
+  <div class="a6-pr a6-mid">
+    <ol class="qs" style="margin-top:0">
+      <li><div><strong>Produto escalar à mão.</strong><span>Escrevam dot(w, x) com um for e comparem com w @ x.</span></div></li>
+      <li><div><strong>Camada com loops.</strong><span>Três loops, como no slide anterior, para X (n, d) e W (d, k).</span></div></li>
+      <li><div><strong>Camada vetorizada.</strong><span>X @ W + b. Confiram com np.allclose que as duas dão o mesmo.</span></div></li>
+      <li><div><strong>Assert nas shapes.</strong><span>Antes e depois de cada conta. Provoquem os erros do quiz.</span></div></li>
+      <li><div><strong>Meçam.</strong><span>%timeit nas duas versões, com n=256, d=784, k=128. Anotem.</span></div></li>
+    </ol>
+<pre class="code"><span class="c"># esqueleto · complete e meça</span>
+import numpy as np
+rng = np.random.default_rng(0)
+
+n, d, k = 256, 784, 128
+X = rng.normal(size=(n, d))
+W = rng.normal(size=(d, k)) * 0.01
+b = np.zeros(k)
+
+def camada(X, W, b):
+    assert X.shape[1] == W.shape[0], (X.shape, W.shape)
+    Y = X @ W + b
+    assert Y.shape == (X.shape[0], W.shape[1])
+    return Y
+
+Y = camada(X, W, b)
+print(Y.shape)   <span class="c"># (256, 128)</span></pre>
+  </div>
+  <aside class="note"><ul><li>Evidência da aula (plano de curso): as operações de uma camada neural implementadas em NumPy. Entregar o notebook com as duas versões, o <code>np.allclose</code> dando True e os tempos medidos.</li><li>Valores sugeridos: d = 784 é o tamanho de uma imagem 28 × 28 achatada (MNIST, que aparece nas aulas do IEEE CIS UnB). Se o loop triplo demorar demais, reduzir n para 32.</li><li>Desafio para quem terminar: (a) aplicar a camada ao vetor achatado de uma imagem de verdade e reportar a shape; (b) empilhar duas camadas, (n, 784) → (n, 64) → (n, 1), e conferir as shapes a cada passo; (c) provocar o bug (32, 1) − (32,) e explicar a shape do resultado.</li><li>Os pesos multiplicados por 0,01 só evitam números enormes. Inicialização de pesos é assunto do IEEE CIS UnB nas próximas semanas.</li></ul></aside>
+</section>
+
+<!-- 23 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <p class="kicker">Uma camada neural cabe em uma linha</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:150px;color:var(--white);font-family:var(--f-mono);font-weight:500;letter-spacing:-.04em">Y = X <em style="color:var(--ink);font-style:normal">@</em> W + b</p>
+    <p class="body" style="font-size:34px;max-width:1500px;color:var(--warm)">Linhas de X são exemplos, colunas de W são neurônios, b é somado em todas as linhas, e cada célula de Y é um produto escalar. Se a shape bate, metade do bug já foi.</p>
+  </div>
+  <aside class="note"><ul><li>Pedir que alguém explique a linha em voz alta usando as palavras exemplo, neurônio, produto escalar e broadcasting.</li></ul></aside>
+</section>
+
+<!-- 24 · PARA LEVAR -->
+<section class="slide dark" data-t="Para levar">
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:60px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Um neurônio é um produto escalar: mede o quanto a entrada se parece com os pesos.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Uma camada, para um lote inteiro, é um único produto de matrizes.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Preveja a shape antes de rodar. Broadcasting errado não dá erro.</p></div>
+  </div>
+  <aside class="note"><ul><li>As três frases resumem a aula. Se a turma lembrar de uma só, que seja a terceira.</li></ul></aside>
+</section>
+
+<!-- 25 · PASSAGEM DE BASTÃO -->
+<section class="slide dark" data-t="Passagem de bastão">
+  <p class="kicker">Fim da Unidade 1 conduzida pela CRATA</p>
+  <h2 style="font-size:60px">A CRATA passa o bastão para o <em>IEEE CIS UnB</em>.</h2>
+  <div class="a6-relay a6-mid">
+    <div>
+      <span class="a6-lbl">Aulas 1 a 6 · Resolver · CRATA</span>
+      <ol>
+        <li><b>Aula 1</b>O que uma rede neural realmente aprende</li>
+        <li><b>Aula 2</b>De problema real a problema de ML</li>
+        <li><b>Aula 3</b>Conhecendo os dados</li>
+        <li><b>Aula 4</b>Treino, validação, teste e baseline</li>
+        <li><b>Aula 5</b>Do neurônio biológico ao perceptron</li>
+        <li><b>Aula 6</b>Álgebra para redes neurais</li>
+      </ol>
+    </div>
+    <div class="card hot">
+      <span class="lbl">Aulas 7 a 32 · IEEE CIS UnB</span>
+      <h3>O projeto continua o mesmo</h3>
+      <p>A ficha do problema, a análise exploratória e o baseline de vocês seguem como ponto de partida.</p>
+      <ul>
+        <li>7 e 8: ativações e perdas, fechando o Resolver</li>
+        <li>9 a 28: Construir, do gradiente aos Transformers</li>
+        <li>29 a 32: Contribuir · Demo Day em 24/02/2027</li>
+        <li>Recesso de 21/12/2026 a 03/01/2027</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Agradecer à turma e apresentar (ou anunciar) quem do IEEE CIS UnB conduz a aula 7.</li><li>Reforçar o que cada grupo deve ter pronto para a aula 7: ficha do problema (aula 2), análise exploratória (aula 3), baseline (aula 4), perceptron (aula 5) e a camada em NumPy de hoje. Tudo no repositório do grupo.</li><li>As aulas 7, 8 e 9 acontecem antes do recesso (14, 16 e 18/12). A retomada é em 04/01/2027, com backpropagation.</li><li>O Demo Day (aula 32, 24/02/2027) é a entrega integradora: projeto funcional, reprodutível e apresentado.</li></ul></aside>
+</section>
+
+<!-- 26 · PRÓXIMA AULA -->
+<section class="slide dark" data-t="Próxima aula">
+  <p class="kicker">Próximo encontro</p>
+  <h2 style="font-size:60px">Sem ativação, empilhar camadas <em>não adianta</em>.</h2>
+  <p class="lead">X @ W₁ @ W₂ é igual a X @ (W₁ @ W₂): duas camadas lineares valem por uma. A aula 7 mostra o que quebra essa linearidade.</p>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 7 · segunda, 14/12/2026 · 19h · IEEE CIS UnB</span>
+    <h3 style="font-size:44px">Funções de ativação</h3>
+    <p>Sigmoid, tanh, ReLU e softmax. Tragam o notebook de hoje: a camada vetorizada ganha uma ativação.</p>
+  </div>
+  <aside class="note"><ul><li>Deixar a pergunta no ar: se duas camadas lineares viram uma, o que precisa existir entre elas? Resposta na aula 7.</li><li>Lembrar o horário e que a aula é conduzida pelo IEEE CIS UnB, no mesmo canal de sempre.</li></ul></aside>
+</section>
+
+<!-- 27 · REFERÊNCIAS -->
+<section class="slide light" data-t="Referências">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Para ir além</h2>
+  <div class="refs" style="font-size:21px;line-height:1.45">
+    <p><b>Goodfellow, I., Bengio, Y. e Courville, A.</b> Deep Learning, cap. 2 (Linear Algebra). MIT Press, 2016. deeplearningbook.org</p>
+    <p><b>Zhang, A. et al.</b> Dive into Deep Learning, seções 2.1 (manipulação de dados e broadcasting) e 2.3 (álgebra linear). Cambridge University Press, 2023. d2l.ai</p>
+    <p><b>Deisenroth, M., Faisal, A. e Ong, C.</b> Mathematics for Machine Learning, cap. 2 e 3. Cambridge University Press, 2020.</p>
+    <p><b>Chollet, F.</b> Deep Learning with Python, 2. ed., cap. 2 (operações com tensores). Manning, 2021.</p>
+    <p><b>Strang, G.</b> Introduction to Linear Algebra. Wellesley-Cambridge Press.</p>
+    <p><b>3Blue1Brown (G. Sanderson).</b> Essence of Linear Algebra (série de vídeos). youtube.com/3blue1brown</p>
+    <p><b>Harris, C. et al.</b> Array programming with NumPy. Nature, 585, 2020.</p>
+    <p><b>NumPy.</b> Documentação: Broadcasting; numpy.matmul. numpy.org/doc</p>
+    <p><b>Smith, N. J.</b> PEP 465: A dedicated infix operator for matrix multiplication. Python, 2014.</p>
+    <p><b>Stanford CS231n.</b> Python Numpy Tutorial. cs231n.github.io</p>
+  </div>
+  <p class="small" style="margin-top:16px">Features, pesos e pacientes dos exemplos são valores ilustrativos.</p>
+</section>
+
+<!-- 28 · CRÉDITOS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Retinografia com retinopatia diabética</b> · “Fundus - diabetic retinopathy”, Shaofeng Hao et al., CC BY 4.0. Recortada, com a letra do canto removida; miniatura achatada gerada nesta aula.</p>
+  </div>
+  <p class="small" style="margin-top:30px">Foto obtida no Wikimedia Commons (commons.wikimedia.org), reduzida para a apresentação. Diagramas e widgets produzidos para esta aula.</p>
+</section>
+
+<!-- 29 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até a próxima</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>

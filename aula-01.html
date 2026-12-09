@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula 01 · O que uma rede neural realmente aprende? · CRATA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Syne:wght@700;800&display=swap">
+<style>
+:root{
+  --ink:#0D0D0D; --graphite:#1A1A1A; --carvao:#262422; --paper:#F7F5F1; --white:#fff;
+  --cobre:#C4622D; --cobre-deep:#9E4A1C; --peach:#FFD9C1; --warm:#FFF6F0;
+  --on-dark:#D8D3CB; --on-dark-soft:#8C857B; --on-light:#26241F; --on-light-soft:#6A655C;
+  --rule-light:#DDD8D1; --rule-dark:#33302C;
+  --f-display:"Syne","Arial Black",sans-serif;
+  --f-body:"DM Sans",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Palco fixo 1920x1080, escalado para caber na tela (projetor) */
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center;flex:none}
+.slide{position:absolute;inset:0;padding:110px 140px 120px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.dark{background:var(--ink);color:var(--on-dark);--soft:var(--on-dark-soft);--strong:var(--paper);--line:var(--rule-dark);--panel:var(--graphite)}
+.light{background:var(--paper);color:var(--on-light);--soft:var(--on-light-soft);--strong:var(--ink);--line:var(--rule-light);--panel:var(--white)}
+.copper{background:var(--cobre);color:var(--warm);--soft:var(--peach);--strong:var(--white);--line:rgba(255,255,255,.3);--panel:rgba(0,0,0,.12)}
+
+/* Tipografia */
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--cobre);margin:0 0 28px}
+.copper .kicker{color:var(--peach)}
+h1,h2{color:var(--strong);margin:0;font-weight:700;letter-spacing:-.025em}
+h2{font-size:72px;line-height:1.04;max-width:1500px}
+h2 em,h1 em{font-style:normal;color:var(--cobre)}
+.copper h2 em{color:var(--ink)}
+p{margin:0}
+.lead{font-size:34px;line-height:1.4;color:var(--soft);max-width:1300px;margin-top:28px}
+.body{font-size:30px;line-height:1.45}
+.small{font-size:22px;line-height:1.45;color:var(--soft)}
+.mono{font-family:var(--f-mono)}
+.src{position:absolute;left:140px;bottom:56px;font-family:var(--f-mono);font-size:17px;color:var(--soft);max-width:1400px;letter-spacing:.02em}
+.grow{flex:1;min-height:0}
+.mt{margin-top:56px}
+
+/* Cabeçalho de seção (número + nome do bloco) */
+.tag{position:absolute;top:52px;right:140px;font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+
+/* Capa */
+.cover h1{font-family:var(--f-display);font-weight:800;font-size:116px;line-height:1;letter-spacing:-.01em;max-width:1120px;position:relative}
+.cover .brand{display:flex;align-items:center;gap:18px;font-family:var(--f-display);font-weight:800;font-size:34px;color:var(--paper);letter-spacing:.04em}
+.cover .meta{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;color:var(--cobre);text-transform:uppercase}
+.cover-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}
+.cover-net{position:absolute;right:0;top:0;width:900px;height:1080px;opacity:.9;pointer-events:none}
+
+/* Grades */
+.cols{display:grid;gap:40px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:40px}
+.card h3{margin:0 0 14px;font-size:34px;color:var(--strong);letter-spacing:-.01em}
+.card p{font-size:25px;line-height:1.45}
+.card .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:18px;display:block}
+.card.hot{border-color:var(--cobre);background:linear-gradient(180deg,rgba(196,98,45,.16),rgba(196,98,45,.04))}
+.big-num{font-family:var(--f-display);font-weight:800;font-size:96px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+
+/* Pergunta central */
+.q{font-size:120px;line-height:1.02;font-weight:700;color:var(--strong);letter-spacing:-.035em;max-width:1600px}
+
+/* Fluxo (regras x exemplos) */
+.flow{display:flex;align-items:center;gap:28px}
+.flow .box{border:2px solid var(--line);border-radius:20px;padding:34px 44px;font-size:38px;font-weight:600;color:var(--strong);background:var(--panel);min-width:220px;text-align:center}
+.flow .box.out{border-color:var(--cobre);color:var(--cobre)}
+.flow .box.prog{background:var(--strong);color:var(--panel);border-color:var(--strong)}
+.flow .op{font-size:44px;color:var(--soft);font-weight:400}
+.flow-label{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:20px}
+
+/* Lista de regras que quebram */
+.rule{display:flex;gap:22px;align-items:flex-start;font-size:30px;line-height:1.35;padding:22px 0;border-top:1px solid var(--line)}
+.rule .x{flex:none;width:44px;height:44px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px;margin-top:-2px}
+.rule s{color:var(--soft);text-decoration-thickness:2px}
+
+/* Citação */
+blockquote{margin:0;font-size:64px;line-height:1.15;font-weight:600;color:var(--strong);letter-spacing:-.02em;max-width:1500px}
+blockquote em{font-style:normal;color:var(--cobre)}
+
+/* TEP */
+.tep{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--strong)}
+.tep>div{padding:36px 36px 0 0}
+.tep b{display:block;font-family:var(--f-display);font-size:150px;line-height:1;color:var(--cobre)}
+.tep strong{display:block;font-size:34px;color:var(--strong);margin:14px 0 12px}
+.tep p{font-size:30px;line-height:1.45}
+
+/* Linha do tempo */
+.tl{position:relative;height:470px;margin-top:120px}
+.tl .axis{position:absolute;left:0;right:0;top:200px;height:2px;background:var(--line)}
+.ev{position:absolute;top:0;width:200px;transform:translateX(-50%);text-align:left}
+.ev .dot{position:absolute;top:191px;left:0;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.ev.k .dot{background:var(--cobre)}
+.ev .yr{font-family:var(--f-mono);font-size:24px;color:var(--cobre);position:absolute;top:150px;left:0}
+.ev .what{position:absolute;top:240px;left:0;font-size:23px;line-height:1.3;color:var(--strong);font-weight:600;width:196px}
+.ev .who{display:block;font-weight:400;color:var(--soft);font-size:19px;margin-top:6px}
+.ev .aula{position:absolute;top:96px;left:0;font-family:var(--f-mono);font-size:16px;letter-spacing:.1em;color:var(--ink);background:var(--peach);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.ev.up .what{top:auto;bottom:250px}
+.winter{position:absolute;top:186px;height:30px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.35) 0 6px,transparent 6px 12px);border-radius:4px}
+
+/* Barra de comparação */
+.bars{display:flex;flex-direction:column;gap:34px}
+.bar{display:grid;grid-template-columns:330px 1fr 200px;align-items:center;gap:28px;font-size:28px}
+.bar .track{height:44px;background:var(--line);border-radius:8px;overflow:hidden;position:relative}
+.bar .fill{height:100%;background:var(--cobre);border-radius:8px}
+.bar .fill.grey{background:var(--soft)}
+.bar b{font-family:var(--f-mono);font-size:30px;color:var(--strong)}
+
+/* Demo */
+.demo{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:44px;align-items:start}
+.demo canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.ctl{margin-bottom:30px}
+.ctl label{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:24px;color:var(--soft);margin-bottom:12px}
+.ctl label span:last-child{color:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--cobre);height:36px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:10px 0 34px}
+.readout div{border-top:2px solid var(--line);padding-top:16px}
+.readout b{display:block;font-family:var(--f-mono);font-size:56px;color:var(--paper);font-weight:500}
+.readout b.hot{color:var(--cobre)}
+.readout span{font-size:20px;color:var(--soft)}
+.btn{border:2px solid var(--line);background:transparent;border-radius:999px;padding:16px 30px;font-size:22px;font-weight:600;margin:0 12px 12px 0}
+.btn.primary{background:var(--cobre);border-color:var(--cobre);color:var(--white)}
+.lvtabs{position:absolute;top:44px;right:140px;display:flex;gap:6px;background:var(--graphite);border:1px solid var(--line);border-radius:999px;padding:6px}
+.lvtabs button{border:0;background:transparent;color:var(--soft);font-size:21px;font-weight:600;padding:12px 24px;border-radius:999px}
+.lvtabs button.on{background:var(--paper);color:var(--ink)}
+.demo-f{font-size:26px;margin-bottom:26px;color:var(--soft);min-height:72px}
+.ctlbox{height:210px}
+.wlab{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:20px;color:var(--soft);margin:0 0 12px}
+.wlab span:first-child{color:var(--paper)}
+.wbars{display:flex;gap:3px;height:160px;background:var(--graphite);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:ns-resize;touch-action:none;position:relative}
+.wbars::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:1px solid var(--line)}
+.wbars i{flex:1;position:relative}
+.wbars i b{position:absolute;left:0;right:0;background:var(--cobre);border-radius:3px}
+.wbars i b.neg{background:var(--soft)}
+
+/* Ciclo */
+.loop-wrap{display:grid;grid-template-columns:820px 1fr;gap:80px;align-items:center;margin-top:30px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:70px 1fr;gap:20px;padding:24px 0;border-top:1px solid var(--line);font-size:28px;line-height:1.4}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-mono);color:var(--cobre);font-size:26px;padding-top:3px}
+.steps li strong{color:var(--strong)}
+.steps .aula{font-family:var(--f-mono);font-size:18px;color:var(--soft);display:block;margin-top:4px}
+
+/* Aplicações */
+.app{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:10px;padding:24px 0;border-top:1px solid var(--line);font-size:28px}
+.app .in{color:var(--soft)}
+.app .arr{color:var(--cobre);font-size:34px;text-align:center}
+.app .out{color:var(--strong);font-weight:600}
+.app .ex{grid-column:1/-1;font-size:20px;color:var(--soft);font-family:var(--f-mono);margin-top:6px}
+
+/* Limites */
+.lim{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:34px}
+.lim .card{padding:26px 32px}
+.lim .card h3{font-size:30px}
+.lim .card p{font-size:22px}
+.lim .ref{display:block;margin-top:10px;font-family:var(--f-mono);font-size:16px;color:var(--on-light-soft)}
+.panda{display:flex;align-items:center;gap:18px;margin:6px 0 18px;font-family:var(--f-mono);font-size:22px}
+.panda span{background:var(--paper);border:1px solid var(--rule-light);border-radius:10px;padding:10px 16px}
+.panda span.bad{border-color:var(--cobre);color:var(--cobre-deep)}
+
+/* Desafio editável */
+.slot{min-height:110px;border:2px dashed var(--line);border-radius:18px;padding:26px 30px;font-size:30px;line-height:1.4;color:var(--paper);outline:none}
+.slot:empty::before{content:attr(data-ph);color:var(--soft)}
+.slot:focus{border-color:var(--cobre);border-style:solid}
+
+/* Prática */
+.qs{list-style:none;margin:0;padding:0;counter-reset:q}
+.qs li{counter-increment:q;display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.35}
+.qs li::before{content:counter(q);width:46px;height:46px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px}
+.qs li strong{color:var(--strong)}
+.qs li span{display:block;font-size:22px;color:var(--soft);margin-top:4px}
+
+/* Referências */
+.refs{columns:2;column-gap:80px;font-size:24px;line-height:1.5;margin-top:44px}
+.refs p{break-inside:avoid;margin:0 0 18px;padding-left:22px;text-indent:-22px}
+.refs b{color:var(--strong);font-weight:600}
+
+
+/* Apresentação: campos a preencher */
+.who{display:grid;grid-template-columns:420px 1fr;gap:100px;margin-top:60px;align-items:start}
+.avatar{width:420px;height:420px;border-radius:50%;background:var(--graphite);border:3px solid var(--cobre);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:112px;color:var(--cobre);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.facts{display:flex;flex-direction:column}
+.facts div{display:grid;grid-template-columns:240px 1fr;gap:30px;padding:26px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.4;color:var(--strong)}
+.facts span{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding-top:8px}
+.motto{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:110px}
+.motto>div{padding:40px 44px 40px 0;border-top:3px solid var(--strong)}
+.motto>div+div{padding-left:44px;border-left:1px solid var(--line)}
+.motto b{display:block;font-family:var(--f-display);font-weight:800;font-size:50px;color:var(--cobre);line-height:1;margin-bottom:26px}
+.motto p{font-size:30px;line-height:1.45}
+.motto .aulas{display:block;margin-top:18px;font-family:var(--f-mono);font-size:19px;color:var(--soft);letter-spacing:.08em}
+.handoff{display:flex;gap:0;margin-top:auto;border-radius:18px;overflow:hidden;font-family:var(--f-mono);font-size:22px;letter-spacing:.06em}
+.handoff div{padding:24px 30px}
+
+
+/* Preditivo x generativo */
+.pg{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;margin-top:46px}
+.pg-col>.flow-label{margin-bottom:18px}
+.pg-sub{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.pg .card{padding:34px 36px}
+.pg .card h3{font-size:32px;margin-bottom:10px}
+.pg .card p{font-size:23px}
+.io{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 18px;font-family:var(--f-mono);font-size:20px}
+.io span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.io span.o{border-color:var(--cobre);color:var(--cobre-deep);background:var(--warm);font-weight:500}
+.io i{font-style:normal;color:var(--cobre)}
+.nnw{display:grid;grid-template-columns:1000px 1fr;gap:56px;margin-top:30px;align-items:start}
+.nnw-fig svg{display:block}
+.nnw-side{display:flex;flex-direction:column;gap:16px}
+.nnw-it{border-top:1px solid var(--line);padding-top:14px}
+.nnw-it .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:6px}
+.nnw-it.hot .lbl{color:var(--cobre)}
+.nnw-it p{font-size:23px;line-height:1.4;margin:0;color:var(--paper)}
+.nnw-it b{color:var(--cobre)}
+.nnw-f{font-family:var(--f-mono);font-size:19px !important}
+.nnw-file{margin:4px 0 0;background:#000;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:var(--f-mono);font-size:17px;line-height:1.6;color:var(--paper);white-space:pre}
+.nnw-file .c{color:var(--soft)}
+.btn.sm{padding:10px 20px;font-size:19px;margin:0 8px 0 0}
+.nn-pre{display:flex;flex-wrap:wrap;gap:0;margin-top:12px}
+.nn-row{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:14px;font-size:21px;color:var(--paper);height:40px}
+.nn-row span:last-child{font-family:var(--f-mono);font-size:18px;color:var(--soft);text-align:right}
+.nn-status{font-family:var(--f-mono);font-size:18px !important;color:var(--soft) !important;margin-top:12px !important;min-height:26px}
+#nn-svg circle.nd{cursor:pointer}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:30px}
+.pg2 .card{padding:32px 36px;background:var(--white)}
+.pg2 .card h3{font-size:34px;margin-bottom:18px}
+em.c{font-style:normal;color:var(--cobre)}
+.exl{display:flex;flex-direction:column;gap:12px}
+.ex{display:grid;grid-template-columns:auto 22px auto 1fr;align-items:center;gap:12px;font-family:var(--f-mono);font-size:20px}
+.ex span.ex-i{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.ex i{font-style:normal;color:var(--cobre)}
+.ex span.ex-o{border:1px solid var(--cobre);border-radius:10px;padding:8px 12px;background:var(--warm);color:var(--cobre-deep);font-weight:500;justify-self:start}
+.ex span.ex-w{font-family:var(--f-body);font-size:19px;color:var(--on-light-soft);text-align:right}
+.gen4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px}
+.gen4 .card{min-height:440px}
+.gen4 .card{padding:28px 28px;background:var(--white);display:flex;flex-direction:column}
+.gq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:25px;line-height:1.4;color:var(--on-light);min-height:190px}
+.gq.mono{font-family:var(--f-mono);font-size:22px}
+.gimg{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:190px}
+.gimg img{width:100%;height:190px;object-fit:cover;border-radius:10px}
+.gen4 .card p.ga{font-size:24px;line-height:1.4;color:var(--cobre-deep);margin:14px 0 0;font-weight:500}
+.gen4 .card p.gt{margin-top:auto;padding-top:22px;font-family:var(--f-mono);font-size:18px;letter-spacing:.04em;color:var(--on-light-soft)}
+.pg-def{font-size:24px;line-height:1.45;color:var(--on-light-soft);margin-bottom:26px}
+.pg-def strong{color:var(--ink)}
+
+
+/* Cronograma */
+.sched{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:40px}
+.u-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);padding-bottom:12px;border-bottom:2px solid var(--cobre);margin-bottom:6px;white-space:nowrap}
+.u ol{list-style:none;margin:0;padding:0}
+.u li{display:grid;grid-template-columns:40px 70px 1fr;align-items:baseline;gap:6px;padding:9px 0 9px 12px;border-bottom:1px solid var(--rule-dark);font-size:20px;line-height:1.25;color:var(--on-dark);border-left:3px solid #4A4540}
+.u li.crata{border-left-color:var(--cobre)}
+.u li .n{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.u li .d{font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft)}
+.u li.now{background:rgba(196,98,45,.18)}
+.u li.now .t,.u li.now .n{color:var(--paper);font-weight:600}
+.u li b{font-family:var(--f-mono);font-size:13px;font-weight:500;background:var(--cobre);color:var(--white);padding:2px 8px;border-radius:5px;margin-left:6px;letter-spacing:.08em;text-transform:uppercase;vertical-align:2px}
+.u li.mile .t{color:var(--cobre);font-weight:600}
+.u li.gap{display:block;border-left-color:transparent;padding:7px 12px;font-family:var(--f-mono);font-size:15px;color:var(--on-dark-soft);background:repeating-linear-gradient(90deg,rgba(140,133,123,.18) 0 6px,transparent 6px 12px)}
+.legend{display:flex;gap:40px;margin-top:28px;font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.legend span{display:flex;align-items:center;gap:10px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px}
+.sw.c{background:var(--cobre)}.sw.i{background:#4A4540}.sw.m{border:2px solid var(--cobre)}
+
+
+/* Imagens */
+.ph{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#ddd}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:20px;line-height:1.25;font-weight:600}
+.ph figcaption small{display:block;font-weight:400;font-size:16px;color:#FFD9C1}
+.ph .badge{position:absolute;top:12px;left:12px;font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;background:var(--cobre);color:#fff}
+.ph .badge.ok{background:#2F6B4F}
+.photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:600px}
+.lim .card.img{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:start}
+.lim .card.img .ph{height:170px}
+.adv{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.adv figure{margin:0;text-align:center;font-family:var(--f-mono);font-size:15px;color:var(--on-light)}
+.adv figure img,.adv figure svg{display:block;width:108px;height:84px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.adv figure.bad{color:var(--cobre-deep);font-weight:500}
+.adv b{font-size:26px;color:var(--soft);font-weight:400}
+.credit{font-family:var(--f-mono);font-size:14px;color:var(--soft);margin-top:8px}
+
+
+/* História em etapas */
+.story{position:relative;flex:1;min-height:0;margin-top:34px}
+.st{position:absolute;inset:0;display:grid;grid-template-columns:820px 1fr;gap:70px;opacity:0;transform:translateX(30px);transition:opacity .45s,transform .45s;pointer-events:none}
+.st.on{opacity:1;transform:none;pointer-events:auto}
+.st-img{margin:0;border-radius:20px;overflow:hidden;position:relative;height:520px}
+.st-img img{width:100%;height:100%;display:block}
+.st-img figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;font-family:var(--f-mono);font-size:14px;color:#fff;background:rgba(0,0,0,.55)}
+.st-txt{padding-top:6px}
+.st-y{font-family:var(--f-display);font-weight:800;font-size:110px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+.st-t{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);margin-top:14px}
+.st-txt h3{font-size:46px;line-height:1.1;color:var(--paper);margin:18px 0 22px;letter-spacing:-.02em}
+.st-p{font-size:27px;line-height:1.5;color:var(--on-dark)}
+.st-aula{display:inline-block;margin-top:26px;font-family:var(--f-mono);font-size:17px;letter-spacing:.1em;background:var(--peach);color:var(--ink);padding:7px 14px;border-radius:7px}
+.sdots{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin-top:26px;height:96px}
+.sline{position:absolute;left:0;right:0;top:11px;height:2px;background:var(--rule-dark)}
+.swinter{position:absolute;left:calc(100%/7*1 + 12px);width:calc(100%/7*1);top:6px;height:12px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.45) 0 6px,transparent 6px 12px)}
+.sd{position:relative;background:none;border:0;padding:0;text-align:left;color:var(--on-dark-soft)}
+.sd i{display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid #4A4540;transition:all .3s}
+.sd span{display:block;font-family:var(--f-mono);font-size:19px;margin-top:12px}
+.sd b{display:block;font-weight:500;font-size:17px;margin-top:2px}
+.sd.past i{background:var(--cobre);border-color:var(--cobre)}
+.sd.past span{color:var(--on-dark)}
+.sd.cur i{background:var(--cobre);border-color:var(--paper);box-shadow:0 0 0 6px rgba(196,98,45,.35)}
+.sd.cur span,.sd.cur b{color:var(--paper)}
+
+
+/* Camadas (representações) */
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:46px;margin-top:46px}
+.ly{position:relative}
+.ly+.ly::before{content:"→";position:absolute;left:-37px;top:178px;font-size:34px;color:var(--cobre)}
+.ly-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.ly-img{position:relative;margin:0;width:100%;aspect-ratio:1;border-radius:16px;overflow:visible}
+.ly-img>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.ly-zoom{position:absolute;right:-8px;bottom:-14px;width:58%;border:4px solid #fff;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ly-out{background:var(--ink);border-radius:16px;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:28px}
+.ly-out div{display:grid;grid-template-columns:1fr 60px;grid-template-rows:auto 12px;gap:6px 10px;font-size:22px;color:var(--paper)}
+.ly-out span{grid-column:1}
+.ly-out b{grid-column:2;grid-row:1;text-align:right;font-family:var(--f-mono);font-weight:500;color:var(--paper)}
+.ly-out i{grid-column:1/-1;grid-row:2;height:12px;border-radius:6px;background:var(--cobre);display:block;min-width:6px}
+.ly-out div:not(:first-child) i{background:#5C5850}
+.ly-c{font-size:21px;line-height:1.4;margin-top:32px;color:var(--on-light)}
+.ly-c strong{color:var(--ink)}
+
+
+/* Por que agora: detalhes */
+.inet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inet{position:relative;margin:0;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.inet img{width:100%;height:100%;object-fit:cover;display:block}
+.inet figcaption{position:absolute;left:8px;bottom:8px;font-family:var(--f-mono);font-size:15px;background:var(--paper);color:var(--ink);padding:3px 8px;border-radius:5px}
+.synth{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.synth figure{margin:0;aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.synth img{width:100%;height:100%;object-fit:cover;display:block}
+.synth-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;background:var(--cobre);color:#fff;padding:10px 18px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.video{position:relative;display:block;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer}
+.video img,.video iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.video .play{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:var(--cobre);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.video .play::after{content:"";position:absolute;left:42px;top:31px;border-left:38px solid #fff;border-top:24px solid transparent;border-bottom:24px solid transparent}
+.video-l{position:absolute;left:16px;bottom:14px;font-family:var(--f-mono);font-size:17px;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:6px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:50px}
+.tool{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:18px;padding:26px 26px 28px}
+.tool.hot{border-color:var(--cobre)}
+.tool-logo{height:110px;background:#fff;border-radius:12px;display:grid;place-items:center;padding:16px;margin-bottom:18px}
+.tool-logo img{height:78px;width:auto;max-width:100%;object-fit:contain}
+.tool b{display:block;font-size:28px;color:var(--paper);margin-bottom:6px}
+.tool span{font-size:20px;line-height:1.4;color:var(--on-dark)}
+
+.scale-bars{gap:20px}
+.scale-bars .bar{grid-template-columns:400px 1fr 170px;font-size:25px}
+.scale-bars .track{height:34px}
+.scale-bars b{font-size:26px}
+
+
+.srow{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.srow.show{opacity:1;transform:none}
+.srow .track{position:relative}
+.srow .fill{width:0;transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.srow .fill:not(.grey){min-width:0}
+.srow .tiny{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft);white-space:nowrap}
+.srow.cur span,.srow.cur b{color:var(--paper);font-weight:700}
+.scale-cap{font-family:var(--f-mono);font-size:20px;letter-spacing:.08em;color:var(--on-dark-soft);margin-top:34px;min-height:28px}
+.scale-cap b{color:var(--cobre);font-weight:500}
+
+
+/* Paradigma */
+.para{margin-top:46px}
+.para-h{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-light-soft);margin-bottom:14px}
+.para-row{display:grid;grid-template-columns:1fr 56px 1fr 56px 300px 56px 1fr;align-items:stretch}
+.pop{display:grid;place-items:center;font-size:40px;color:var(--on-light-soft)}
+.pb{border-radius:20px;padding:22px 26px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.pb-l{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.pb b{font-size:38px;letter-spacing:-.01em;line-height:1.1}
+.pb-ex{font-size:21px;line-height:1.35;opacity:.9}
+.pb code{font-family:var(--f-mono);font-size:19px}
+.k-reg{background:var(--cobre);color:#fff}
+.k-res{background:var(--peach);color:var(--ink)}
+.k-dad{background:#fff;border-color:var(--rule-light);color:var(--ink)}
+.k-eng{background:var(--ink);color:var(--paper);justify-content:center}
+.k-eng .pb-l{display:none}
+#s-para .para-ml{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
+#s-para.k1 .para-ml{opacity:1;transform:none}
+.para-swap{margin-top:40px;font-size:30px;line-height:1.4;color:var(--on-light)}
+.para-swap strong{color:var(--ink)}
+.sw-r,.sw-a{padding:2px 12px;border-radius:8px;font-weight:600}
+.sw-r{background:var(--cobre);color:#fff}
+.sw-a{background:var(--peach);color:var(--ink)}
+
+/* Chrome do deck */
+#bar{position:fixed;left:0;bottom:0;height:5px;background:var(--cobre);transition:width .3s;z-index:5}
+#hud{position:fixed;right:20px;bottom:18px;display:flex;gap:10px;align-items:center;z-index:5;font-family:var(--f-mono);font-size:13px;color:#8C857B;opacity:.25;transition:opacity .2s}
+#hud:hover{opacity:1}
+#hud button{background:rgba(26,26,26,.85);border:1px solid #33302C;border-radius:999px;padding:8px 14px;color:#D8D3CB}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(13,13,13,.96);color:#D8D3CB;border-top:2px solid var(--cobre);padding:20px 28px 28px;font-size:17px;line-height:1.55;z-index:6;display:none}
+#notes.on{display:block}
+#notes h4{margin:0 0 8px;font-family:var(--f-mono);font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+#notes ul{margin:0;padding-left:20px}
+.note{display:none}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aula 01 / 32 · 30/11/2026</div>
+  </div>
+  <p class="kicker">Redes Neurais: Fundamentos e Aplicações Práticas · Unidade 1 · Resolver</p>
+  <h1>O que uma rede neural <em>realmente</em> aprende?</h1>
+  <p class="lead" style="margin-bottom:40px">IA, aprendizado de máquina e deep learning: o que são, onde funcionam e onde falham.</p>
+  <aside class="note">
+    <ul><li>Os três próximos slides apresentam você, a CRATA e o IEEE CIS UnB.</li>
+    <li>Antecipar: hoje a aula tem pouca matemática. A pergunta do título volta várias vezes.</li></ul>
+  </aside>
+</section>
+
+<!-- 02 · QUEM SOU -->
+<section class="slide dark" data-t="Quem sou">
+  <span class="tag">Apresentação</span>
+  <p class="kicker">Quem conduz as aulas 1 a 6</p>
+  <h2>Prazer, <em>Danilo Tertuliano</em>.</h2>
+  <p class="lead" style="margin-top:16px">Engenheiro de software. Trabalho com IA aplicada: visão computacional, agentes e modelos generativos.</p>
+  <div class="who" style="margin-top:50px">
+    <div class="avatar" id="avatar"><img src="img/danilo.jpg" alt="Foto de Danilo Tertuliano" style="object-position:50% 30%"></div>
+    <div class="facts">
+      <div><span>Formação</span><p>Engenharia de Software, Universidade de Brasília (UnB).</p></div>
+      <div><span>Hoje</span><p><strong style="color:var(--cobre)">Empreendedor em série</strong>, construindo produtos de IA aplicada a problemas reais.</p></div>
+      <div><span>Pesquisa</span><p>LARA/UnB: interface cérebro-computador com EEG controlando um braço robótico.</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Uma história curta funciona melhor que o currículo: por exemplo, como a monitoria de ML ou o braço robótico com EEG te levaram a redes neurais.</li><li>Ponte com o curso: em todos esses projetos, o difícil foi entender o problema e os dados, não escolher a rede. É exatamente a Unidade 1.</li></ul></aside>
+</section>
+
+<!-- 03 · CRATA -->
+<section class="slide light" data-t="CRATA">
+  <span class="tag">Apresentação</span>
+  <p class="kicker">CRATA · crata.com.br · @somoscrata</p>
+  <h2>“Não importa quanto tempo alguém passou estudando. Importa o que é <em>capaz de fazer</em>.”</h2>
+  <p class="lead" style="color:var(--on-light-soft);max-width:1500px">Edtech de Brasília criada por quatro engenheiros que vieram da indústria e voltaram para a escola para ensinar a construir.</p>
+  <div class="motto" style="margin-top:70px">
+    <div><b>Resolva.</b><p>Receber um problema real e entender o problema e os dados antes de escolher o modelo.</p><span class="aulas">NO CURSO · AULAS 1 A 8</span></div>
+    <div><b>Construa.</b><p>Investigar, errar, refazer e entregar código que outra pessoa consegue rodar.</p><span class="aulas">NO CURSO · AULAS 9 A 28</span></div>
+    <div><b>Contribua.</b><p>Documentar, explicar os limites e devolver o resultado para quem precisa dele.</p><span class="aulas">NO CURSO · AULAS 29 A 32</span></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">Uma das 16 edtechs selecionadas para o Edtechs All Aboard, residência do SESI e do SENAI (2026)</p>
+  <aside class="note"><ul><li>Na CRATA, cada nível conquistado é evidência de competência, nunca de presença. Por isso toda aula deste curso termina com uma evidência prática.</li><li>O mentor não dá a resposta: provoca e destrava. É o papel que vamos ter nas práticas.</li><li>O curso inteiro segue o ciclo: as três unidades do plano têm esses nomes, e o Demo Day CRATA fecha o curso em 24/02/2027.</li></ul></aside>
+</section>
+
+<!-- 04 · IEEE CIS UnB -->
+<section class="slide dark" data-t="IEEE CIS UnB">
+  <span class="tag">Apresentação</span>
+  <p class="kicker">IEEE Computational Intelligence Society · capítulo estudantil UnB</p>
+  <h2>Quem assume a turma <em>a partir da aula 7</em>.</h2>
+  <div class="cols c2 mt" style="gap:60px">
+    <div class="card"><span class="lbl">IEEE CIS</span><h3>A sociedade do IEEE dedicada à inteligência computacional</h3><p>Redes neurais, sistemas fuzzy e computação evolutiva. Publica periódicos como o IEEE Transactions on Neural Networks and Learning Systems.</p></div>
+    <div class="card hot"><span class="lbl">Capítulo estudantil UnB</span><h3>Estudantes da UnB estudando e aplicando IA</h3><p>Mais de 25 membros em 2025. Capacitações contínuas em ciência de dados e IA, e projetos aplicados, como o reconhecimento de sinais de Libras.</p></div>
+  </div>
+  <div class="handoff">
+    <div style="background:var(--cobre);color:var(--white);flex:1;white-space:nowrap">AULAS 1–6 · CRATA</div>
+    <div style="background:var(--graphite);color:var(--paper);flex:3;border:1px solid var(--rule-dark)">AULAS 7–32 · IEEE CIS UnB · da primeira rede ao Demo Day</div>
+  </div>
+  <aside class="note"><ul><li>Contar que você foi membro (2023), diretor de marketing (2024–25) e presidente do capítulo (2025).</li><li>Se possível, alguém da gestão atual se apresenta aqui em 1 ou 2 minutos (ao vivo ou em vídeo).</li><li>Reforçar que é um curso só: o projeto do grupo atravessa a troca de condução.</li></ul></aside>
+</section>
+
+<!-- 04c · CRONOGRAMA -->
+<section class="slide dark" data-t="Cronograma">
+  <span class="tag">O curso</span>
+  <p class="kicker">As 32 aulas · seg, qua e sex · 19h às 21h</p>
+  <h2 style="font-size:60px">Do problema ao <em>Demo Day</em>, aula por aula.</h2>
+  <div class="sched">
+    <div class="u"><p class="u-h">Resolver · aulas 1–8</p><ol><li class="now crata"><span class="n">01</span><span class="d">30/11</span><span class="t">O que uma rede neural aprende <b>hoje</b></span></li><li class="crata"><span class="n">02</span><span class="d">02/12</span><span class="t">De problema real a problema de ML</span></li><li class="crata"><span class="n">03</span><span class="d">04/12</span><span class="t">Conhecendo os dados</span></li><li class="crata"><span class="n">04</span><span class="d">07/12</span><span class="t">Treino, validação e teste</span></li><li class="crata"><span class="n">05</span><span class="d">09/12</span><span class="t">Neurônio artificial e perceptron</span></li><li class="crata"><span class="n">06</span><span class="d">11/12</span><span class="t">Álgebra para redes neurais</span></li><li><span class="n">07</span><span class="d">14/12</span><span class="t">Funções de ativação</span></li><li><span class="n">08</span><span class="d">16/12</span><span class="t">Funções de perda</span></li></ol></div>
+    <div class="u"><p class="u-h">Construir · aulas 9–28</p><ol><li><span class="n">09</span><span class="d">18/12</span><span class="t">Gradiente descendente</span></li><li class="gap"><span>recesso · 21/12 a 03/01</span></li><li><span class="n">10</span><span class="d">04/01</span><span class="t">Backpropagation</span></li><li><span class="n">11</span><span class="d">06/01</span><span class="t">Rede neural do zero em NumPy</span></li><li><span class="n">12</span><span class="d">08/01</span><span class="t">Treinando a rede do zero</span></li><li><span class="n">13</span><span class="d">11/01</span><span class="t">Introdução ao PyTorch</span></li><li><span class="n">14</span><span class="d">13/01</span><span class="t">Autograd e nn.Module</span></li><li><span class="n">15</span><span class="d">15/01</span><span class="t">Training loop profissional</span></li><li class="mile"><span class="n">16</span><span class="d">18/01</span><span class="t">Primeiro desafio integrado</span></li><li><span class="n">17</span><span class="d">20/01</span><span class="t">Underfitting e overfitting</span></li><li><span class="n">18</span><span class="d">22/01</span><span class="t">Regularização</span></li></ol></div>
+    <div class="u"><p class="u-h">&nbsp;</p><ol><li><span class="n">19</span><span class="d">25/01</span><span class="t">Otimizadores</span></li><li><span class="n">20</span><span class="d">27/01</span><span class="t">Métricas de avaliação</span></li><li><span class="n">21</span><span class="d">29/01</span><span class="t">Redes convolucionais</span></li><li><span class="n">22</span><span class="d">01/02</span><span class="t">CNN na prática</span></li><li><span class="n">23</span><span class="d">03/02</span><span class="t">Data augmentation</span></li><li><span class="n">24</span><span class="d">05/02</span><span class="t">Transfer learning</span></li><li><span class="n">25</span><span class="d">08/02</span><span class="t">Representações e embeddings</span></li><li><span class="n">26</span><span class="d">10/02</span><span class="t">RNN, LSTM e GRU</span></li><li><span class="n">27</span><span class="d">12/02</span><span class="t">Attention e Transformers</span></li><li><span class="n">28</span><span class="d">15/02</span><span class="t">Experimentação científica</span></li></ol></div>
+    <div class="u"><p class="u-h">Contribuir · aulas 29–32</p><ol><li><span class="n">29</span><span class="d">17/02</span><span class="t">Interpretabilidade e erros</span></li><li><span class="n">30</span><span class="d">19/02</span><span class="t">Redes neurais em produção</span></li><li><span class="n">31</span><span class="d">22/02</span><span class="t">Documentação e ética</span></li><li class="mile"><span class="n">32</span><span class="d">24/02</span><span class="t">Demo Day CRATA</span></li></ol></div>
+  </div>
+  <div class="legend"><span><i class="sw c"></i>CRATA</span><span><i class="sw i"></i>IEEE CIS UnB</span><span><i class="sw m"></i>marcos do projeto</span></div>
+  <aside class="note"><ul><li>Não ler a lista. Mostrar o desenho: 8 aulas entendendo problema e dados, 20 construindo, 4 entregando.</li><li>Marcos: aula 16, primeiro desafio integrado (MLP resolvendo um problema completo); aula 32, Demo Day em 24/02/2027.</li><li>Sem aulas de 21/12/2026 a 03/01/2027.</li></ul></aside>
+</section>
+
+<!-- 05 · PERGUNTA -->
+<section class="slide copper" data-t="Abertura">
+  <span class="tag">Abertura</span>
+  <p class="kicker">Antes de qualquer definição</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Escreva um programa que diga se uma foto tem um <em style="color:var(--ink);font-style:normal">gato</em>.</p>
+    <p class="lead" style="color:var(--warm)">Vocês têm 3 minutos. Só vale escrever regras: <span class="mono" style="color:var(--ink)">if … then …</span></p>
+  </div>
+  <aside class="note">
+    <ul><li>Deixar a turma tentar de verdade, em duplas, no papel ou no chat. Recolher 4 ou 5 regras.</li>
+    <li>Ideia (MIT 6.S191, fast.ai): mostrar que as características "feitas à mão" são frágeis antes de apresentar a alternativa.</li></ul>
+  </aside>
+</section>
+
+<!-- 03 · REGRAS QUEBRAM -->
+<section class="slide light" data-t="As regras quebram">
+  <span class="tag">Abertura</span>
+  <p class="kicker">O que costuma aparecer</p>
+  <h2>Toda regra que vocês escreveram tem um <em>contraexemplo</em>.</h2>
+  <div style="display:grid;grid-template-columns:1fr 860px;gap:70px;margin-top:44px">
+    <div>
+      <div class="rule"><span class="x">×</span><div><s>Tem orelhas pontudas</s><br><span class="small">Raposas também têm. Gatos de orelha dobrada não.</span></div></div>
+      <div class="rule"><span class="x">×</span><div><s>Tem bigodes e quatro patas</s><br><span class="small">Cachorros também. E o gato deitado esconde as patas.</span></div></div>
+      <div class="rule"><span class="x">×</span><div><s>Pelo laranja ou cinza</s><br><span class="small">Gato preto, no escuro, meio escondido.</span></div></div>
+      <p class="body" style="font-size:32px;color:var(--cobre-deep);font-weight:600;margin-top:36px">Não sabemos escrever as regras. Mas sabemos dar exemplos.</p>
+    </div>
+    <div class="photos">
+      <figure class="ph"><img src="img/raposa.jpg" alt="Raposa vermelha olhando para a câmera"><span class="badge">NÃO É GATO</span><figcaption>Orelhas pontudas, bigodes, quatro patas</figcaption></figure>
+      <figure class="ph"><img src="img/gato-orelha-dobrada.jpg" alt="Gato scottish fold deitado de lado"><span class="badge ok">É GATO</span><figcaption>Orelhas dobradas</figcaption></figure>
+      <figure class="ph"><img src="img/gato-preto-carro.jpg" alt="Gato preto escondido embaixo de um carro, só os olhos visíveis" style="object-position:center 70%"><span class="badge ok">É GATO</span><figcaption>Preto, no escuro, quase invisível</figcaption></figure>
+      <figure class="ph"><img src="img/gato-deitado.jpg" alt="Gato deitado de costas no chão"><span class="badge ok">É GATO</span><figcaption>De barriga para cima, de longe</figcaption></figure>
+    </div>
+  </div>
+  <p class="src" style="bottom:40px">Fotos: Wikimedia Commons (créditos no último slide)</p>
+  <aside class="note"><ul><li>Para cada regra recolhida, pedir à turma um contraexemplo. É rápido e convence.</li><li>Variações de ponto de vista, iluminação, deformação e oclusão são os desafios clássicos listados na aula 1 do CS231n (Stanford).</li></ul></aside>
+</section>
+
+<!-- 04 · XKCD -->
+<section class="slide dark" data-t="O que mudou">
+  <span class="tag">Abertura</span>
+  <p class="kicker">Em 2014 isso era piada</p>
+  <div class="grow" style="display:grid;grid-template-columns:400px 1fr;gap:90px;align-items:center">
+    <figure style="margin:0;background:#fff;border-radius:18px;padding:22px"><img src="img/xkcd-1425-tarefas-pt.png" alt="Tirinha xkcd 1425: verificar se a foto é de um pássaro exige uma equipe de pesquisa e cinco anos" style="width:100%;display:block;image-rendering:auto"></figure>
+    <div>
+      <blockquote style="font-size:58px">“Verificar se a foto é de um pássaro? Vou precisar de uma equipe de pesquisa e <em>cinco anos</em>.”</blockquote>
+      <div class="cols c2 mt">
+        <div class="card"><span class="lbl">2014</span><p>Tarefa considerada praticamente impossível para um programa comum.</p></div>
+        <div class="card hot"><span class="lbl">Hoje</span><p>Um notebook no Colab treina um classificador de pássaros em poucos minutos, com dezenas de fotos.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">xkcd 1425, “Tasks” (Randall Munroe, 2014), CC BY-NC 2.5, tradução livre · fast.ai, Practical Deep Learning, lição 1 “Is it a bird?”</p>
+  <aside class="note"><ul><li>Jeremy Howard abre o curso da fast.ai exatamente com essa tira: o que era piada virou exercício da primeira aula.</li><li>Pergunta para a turma: o que mudou entre 2014 e hoje? Guardar as respostas para os slides de dados, hardware e software.</li></ul></aside>
+</section>
+
+<!-- 05 · PARADIGMA -->
+<section class="slide light" data-t="Regras ou exemplos" id="s-para" data-steps="2">
+  <span class="tag">IA, ML e DL</span>
+  <p class="kicker">A mudança de paradigma</p>
+  <h2>Em vez de escrever as regras, mostramos <em>exemplos com resposta</em>.</h2>
+  <div class="para">
+    <p class="para-h">Programação clássica</p>
+    <div class="para-row"><div class="pb k-reg"><span class="pb-l">entrada</span><b>Regras</b><span class="pb-ex"><code>se tem “GRÁTIS!!!”<br>→ spam</code></span></div><span class="pop">+</span><div class="pb k-dad"><span class="pb-l">entrada</span><b>Dados</b><span class="pb-ex">um e-mail novo</span></div><span class="pop">→</span><div class="pb k-eng"><span class="pb-l"></span><b>Programa</b><span class="pb-ex">escrito por uma pessoa</span></div><span class="pop">→</span><div class="pb k-res"><span class="pb-l">saída</span><b>Respostas</b><span class="pb-ex">“é spam”</span></div></div>
+    <div class="para-ml">
+    <p class="para-h" style="margin-top:46px">Aprendizado de máquina</p>
+    <div class="para-row"><div class="pb k-dad"><span class="pb-l">entrada</span><b>Dados</b><span class="pb-ex">10 mil e-mails</span></div><span class="pop">+</span><div class="pb k-res"><span class="pb-l">entrada</span><b>Respostas</b><span class="pb-ex">cada e-mail marcado:<br>spam ou não</span></div><span class="pop">→</span><div class="pb k-eng"><span class="pb-l"></span><b>Treino</b><span class="pb-ex">ajusta pesos para errar menos</span></div><span class="pop">→</span><div class="pb k-reg"><span class="pb-l">saída</span><b>Regras</b><span class="pb-ex">o modelo: regras aprendidas<br>na forma de pesos</span></div></div>
+    <p class="para-swap"><span class="sw-r">Regras</span> e <span class="sw-a">respostas</span> trocam de lugar: o que uma pessoa escrevia à mão agora é <strong>o resultado do treino</strong>.</p>
+    </div>
+  </div>
+  <p class="src">Baseado em F. Chollet, Deep Learning with Python, 2. ed., cap. 1 (Manning, 2021)</p>
+  <aside class="note"><ul><li>Exemplo do filtro de spam: ninguém lista todas as regras de spam, mas qualquer pessoa marca mil e-mails como spam ou não.</li><li>Karpathy chamou isso de “Software 2.0”: o código é escrito pelo otimizador, a partir dos dados.</li></ul></aside>
+</section>
+
+<!-- 06 · MITCHELL -->
+<section class="slide dark" data-t="Definição">
+  <span class="tag">IA, ML e DL</span>
+  <p class="kicker">O que conta como “aprender”</p>
+  <h2>Um programa aprende quando, diante de um <em>problema</em>, melhora nas <em>métricas</em> conforme vê mais <em>dados</em>.</h2>
+  <div class="tep" style="margin-top:110px">
+    <div><b>P</b><strong>Problema</strong><p>O que o programa deve resolver.<br><span style="color:var(--soft)">Classificar e-mails como spam ou não.</span></p></div>
+    <div><b>D</b><strong>Dados</strong><p>Os exemplos de onde ele aprende.<br><span style="color:var(--soft)">Milhares de e-mails já marcados.</span></p></div>
+    <div><b>M</b><strong>Métricas</strong><p>Como medimos se melhorou.<br><span style="color:var(--soft)">% de e-mails classificados certo.</span></p></div>
+  </div>
+  <p class="src">Adaptado da definição de T. Mitchell (tarefa, experiência, desempenho), Machine Learning (McGraw-Hill, 1997)</p>
+  <aside class="note"><ul><li>Guardar problema, dados e métricas: na aula 2 o projeto de cada grupo é escrito exatamente nesse formato.</li><li>É a definição clássica de Mitchell (tarefa, experiência, desempenho) com outros nomes. Sem métrica não dá para dizer que algo aprendeu. Por isso métricas aparecem desde o início do curso.</li></ul></aside>
+</section>
+
+<!-- 07 · IA > ML > DL -->
+<section class="slide light" data-t="IA ⊃ ML ⊃ DL">
+  <span class="tag">IA, ML e DL</span>
+  <p class="kicker">Três palavras que não são sinônimos</p>
+  <h2>Deep learning é um tipo de ML,<br>que é um tipo de IA.</h2>
+  <div style="display:grid;grid-template-columns:780px 1fr;gap:80px;margin-top:50px;align-items:center">
+    <svg viewBox="0 0 780 560" width="780" height="560" aria-label="Três círculos aninhados: IA contém aprendizado de máquina, que contém deep learning">
+      <ellipse cx="390" cy="280" rx="380" ry="270" fill="#fff" stroke="#C9C2B8" stroke-width="2"/>
+      <ellipse cx="390" cy="315" rx="300" ry="205" fill="#FFF6F0" stroke="#E0A27D" stroke-width="2"/>
+      <ellipse cx="390" cy="355" rx="210" ry="130" fill="#C4622D"/>
+      <text x="390" y="72" text-anchor="middle" font-family="DM Mono" font-size="22" letter-spacing="3" fill="#6A655C">INTELIGÊNCIA ARTIFICIAL</text>
+      <text x="390" y="170" text-anchor="middle" font-family="DM Mono" font-size="22" letter-spacing="3" fill="#9E4A1C">APRENDIZADO DE MÁQUINA</text>
+      <text x="390" y="350" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="40" fill="#fff">Deep learning</text>
+      <text x="390" y="388" text-anchor="middle" font-family="DM Sans" font-size="20" fill="#FFE2CE">redes neurais com muitas camadas</text>
+    </svg>
+    <div>
+      <div class="rule" style="border-top-color:var(--rule-light)"><div><strong>IA</strong> · máquinas fazendo tarefas que associamos à inteligência.<br><span class="small">Deep Blue venceu Kasparov em 1997 com busca e regras escritas por pessoas.</span></div></div>
+      <div class="rule"><div><strong>ML</strong> · o comportamento vem dos dados, não de regras escritas.<br><span class="small">Filtro de spam, árvore de decisão, regressão linear.</span></div></div>
+      <div class="rule"><div><strong style="color:var(--cobre-deep)">Deep learning</strong> · ML com redes de muitas camadas, que aprendem a própria representação dos dados.<br><span class="small">Reconhecer rostos, transcrever fala, traduzir texto.</span></div></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Mesmo diagrama usado na aula 1 do CS231n (Stanford, 2026) e do MIT 6.S191.</li><li>Destacar: “aprende a própria representação” é a diferença que importa. Em ML clássico, alguém escolhia as features; em DL, a rede descobre.</li></ul></aside>
+</section>
+
+<!-- 08 · LINHA DO TEMPO (história em etapas) -->
+<section class="slide dark" data-t="Linha do tempo" data-steps="7" id="s-hist">
+  <span class="tag">IA, ML e DL · avance com →</span>
+  <p class="kicker">Uma ideia antiga que demorou a funcionar</p>
+  <h2 style="font-size:54px">70 anos de redes neurais em <em>sete capítulos</em></h2>
+  <div class="story">
+    <div class="st" data-i="0">
+      <figure class="st-img" style="background:#1A1A1A;border:1px solid #33302C"><svg viewBox="0 0 720 520" width="100%" height="100%" role="img" aria-label="Arquitetura de um perceptron: entradas x1, x2 e x3 multiplicadas pelos pesos w1, w2 e w3, somadas com o viés b, passam por uma função degrau e geram a saída">
+<style>.ph{font:500 17px "DM Mono",monospace;letter-spacing:.12em;fill:#8C857B;text-anchor:middle;text-transform:uppercase}.pv{font:600 30px "DM Sans",sans-serif;fill:#F7F5F1;text-anchor:middle}.pw{font:500 26px "DM Mono",monospace;fill:#E07A45;text-anchor:middle}.pf{font:500 21px "DM Mono",monospace;fill:#F7F5F1;text-anchor:middle}</style>
+<text x="70" y="52" class="ph">entradas</text><text x="205" y="52" class="ph">pesos</text><text x="370" y="52" class="ph">soma</text><text x="520" y="52" class="ph">ativação</text><text x="660" y="52" class="ph">saída</text>
+<line x1="104" y1="130" x2="326" y2="270" stroke="#8C857B" stroke-width="3"/><line x1="104" y1="270" x2="326" y2="270" stroke="#8C857B" stroke-width="3"/><line x1="104" y1="410" x2="326" y2="270" stroke="#8C857B" stroke-width="3"/><circle cx="70" cy="130" r="34" fill="#262422" stroke="#F7F5F1" stroke-width="3"/><text x="70" y="141" class="pv">x<tspan font-size="20" dy="6">1</tspan></text><circle cx="70" cy="270" r="34" fill="#262422" stroke="#F7F5F1" stroke-width="3"/><text x="70" y="281" class="pv">x<tspan font-size="20" dy="6">2</tspan></text><circle cx="70" cy="410" r="34" fill="#262422" stroke="#F7F5F1" stroke-width="3"/><text x="70" y="421" class="pv">x<tspan font-size="20" dy="6">3</tspan></text><text x="205" y="178" class="pw">w<tspan font-size="18" dy="6">1</tspan></text><text x="205" y="258" class="pw">w<tspan font-size="18" dy="6">2</tspan></text><text x="205" y="378" class="pw">w<tspan font-size="18" dy="6">3</tspan></text>
+<circle cx="370" cy="118" r="22" fill="#262422" stroke="#8C857B" stroke-width="2"/><text x="370" y="127" class="pf" style="font-size:24px">1</text>
+<line x1="370" y1="140" x2="370" y2="222" stroke="#8C857B" stroke-width="3"/><text x="392" y="190" class="pw" style="text-anchor:start">b</text>
+<circle cx="370" cy="270" r="48" fill="#C4622D"/><text x="370" y="286" class="pv" style="font-size:46px;fill:#fff">Σ</text>
+<line x1="418" y1="270" x2="462" y2="270" stroke="#8C857B" stroke-width="3"/>
+<rect x="462" y="222" width="116" height="96" rx="14" fill="#262422" stroke="#F7F5F1" stroke-width="3"/>
+<path d="M480 296 H520 V244 H560" fill="none" stroke="#E07A45" stroke-width="5" stroke-linejoin="round"/>
+<line x1="578" y1="270" x2="620" y2="270" stroke="#8C857B" stroke-width="3"/><path d="M620 260 L636 270 L620 280 Z" fill="#8C857B"/>
+<text x="666" y="282" class="pv" style="font-size:34px">ŷ</text><text x="660" y="318" class="ph" style="font-size:15px">0 ou 1</text>
+<text x="360" y="476" class="pf">ŷ = degrau(w₁x₁ + w₂x₂ + w₃x₃ + b)</text>
+</svg></figure>
+      <div class="st-txt"><p class="st-y">1958</p><p class="st-t">Perceptron</p><h3>A primeira rede neural era uma máquina</h3><p class="st-p">Frank Rosenblatt construiu o Mark I Perceptron: 400 fotocélulas formavam uma “retina” de 20×20, e os pesos eram potenciômetros girados por motores durante o treino. Ele aprendia a separar formas simples.</p><span class="st-aula">AULA 5 · VOCÊS VÃO CONSTRUIR UM</span></div>
+    </div>
+    <div class="st" data-i="1">
+      <figure class="st-img" style="background:#222"><img src="img/minsky.jpg" alt="Marvin Minsky" style="object-fit:cover"><figcaption>Marvin Minsky · Sethwoodworth, CC BY 3.0</figcaption></figure>
+      <div class="st-txt"><p class="st-y">1969</p><p class="st-t">Perceptrons</p><h3>O livro que esfriou a área</h3><p class="st-p">Marvin Minsky e Seymour Papert mostraram que um perceptron de uma camada não resolve problemas simples, como o XOR. Interesse e financiamento caíram por mais de uma década: o “inverno” das redes neurais.</p></div>
+    </div>
+    <div class="st" data-i="2">
+      <figure class="st-img" style="background:#000"><img src="img/hinton.jpg" alt="Geoffrey Hinton" style="object-fit:cover"><figcaption>Geoffrey Hinton · Arthur Petron, CC BY-SA 4.0</figcaption></figure>
+      <div class="st-txt"><p class="st-y">1986</p><p class="st-t">Backpropagation</p><h3>Como treinar redes com várias camadas</h3><p class="st-p">Rumelhart, Hinton e Williams publicaram na Nature como calcular, de trás para frente, quanto cada peso contribui para o erro. Redes com camadas ocultas passaram a ser treináveis. Hinton recebeu o Nobel de Física em 2024.</p><span class="st-aula">AULA 10</span></div>
+    </div>
+    <div class="st" data-i="3">
+      <figure class="st-img" style="background:#fff"><img src="img/mnist.png" alt="Amostras do MNIST" style="object-fit:contain"><figcaption>Amostras do MNIST · Josef Steppan, CC BY-SA 4.0</figcaption></figure>
+      <div class="st-txt"><p class="st-y">1998</p><p class="st-t">LeNet-5</p><h3>Uma rede convolucional no mundo real</h3><p class="st-p">Yann LeCun e colegas treinaram uma rede convolucional para ler dígitos escritos à mão, usada por bancos para ler cheques nos EUA. A base de dígitos, o MNIST, virou o “olá, mundo” do deep learning.</p><span class="st-aula">AULA 21</span></div>
+    </div>
+    <div class="st" data-i="4">
+      <figure class="st-img" style="background:#222"><img src="img/feifei-li.jpg" alt="Fei-Fei Li" style="object-fit:cover;object-position:center 20%"><figcaption>Fei-Fei Li · ITU Pictures, CC BY 2.0</figcaption></figure>
+      <div class="st-txt"><p class="st-y">2012</p><p class="st-t">AlexNet e ImageNet</p><h3>O ano em que tudo mudou</h3><p class="st-p">Fei-Fei Li liderou a criação do ImageNet, com milhões de imagens rotuladas. Em 2012 a AlexNet, de Krizhevsky, Sutskever e Hinton, venceu a competição com 15,3% de erro, contra 26,2% do segundo lugar, treinando em GPUs.</p><span class="st-aula">AULA 22</span></div>
+    </div>
+    <div class="st" data-i="5">
+      <figure class="st-img" style="background:#000"><img src="img/transformer.png" alt="Arquitetura do Transformer" style="object-fit:contain"><figcaption>Arquitetura do Transformer · dvgodoy, CC BY 4.0</figcaption></figure>
+      <div class="st-txt"><p class="st-y">2017</p><p class="st-t">Transformer</p><h3>“Attention is all you need”</h3><p class="st-p">Pesquisadores do Google propuseram uma arquitetura feita só de atenção, sem recorrência, que processa a sequência inteira em paralelo. Ela virou a base do GPT, do BERT, do Gemini e do Claude.</p><span class="st-aula">AULA 27</span></div>
+    </div>
+    <div class="st" data-i="6">
+      <figure class="st-img" style="background:#fff"><img src="img/alphafold.png" alt="Estrutura da G3BP1 prevista pelo AlphaFold" style="object-fit:contain"><figcaption>Estrutura da G3BP1 prevista pelo AlphaFold · domínio público</figcaption></figure>
+      <div class="st-txt"><p class="st-y">2020–22</p><p class="st-t">AlphaFold 2 e ChatGPT</p><h3>O deep learning sai do laboratório</h3><p class="st-p">O AlphaFold 2 passou a prever a estrutura 3D de proteínas com precisão próxima à experimental, o que rendeu o Nobel de Química de 2024. E em 30/11/2022, há exatos quatro anos, foi lançado o ChatGPT.</p></div>
+    </div>
+  </div>
+  <div class="sdots"><div class="sline"></div><div class="swinter"></div><button class="sd" data-go="0" type="button"><i></i><span>1958</span><b>Perceptron</b></button><button class="sd" data-go="1" type="button"><i></i><span>1969</span><b>Perceptrons</b></button><button class="sd" data-go="2" type="button"><i></i><span>1986</span><b>Backpropagation</b></button><button class="sd" data-go="3" type="button"><i></i><span>1998</span><b>LeNet-5</b></button><button class="sd" data-go="4" type="button"><i></i><span>2012</span><b>AlexNet e ImageNet</b></button><button class="sd" data-go="5" type="button"><i></i><span>2017</span><b>Transformer</b></button><button class="sd" data-go="6" type="button"><i></i><span>2020–22</span><b>AlphaFold 2 e ChatGPT</b></button></div>
+  <aside class="note"><ul><li>Cada → avança um capítulo; depois do último, vai para o próximo slide. Dá para clicar nos anos embaixo.</li><li>1969: a faixa tracejada na linha é o “inverno”, de 1969 até o backprop em 1986.</li><li>2012 conecta com o slide seguinte (dados, GPUs e software).</li><li>Fechar em 2022: o ChatGPT foi lançado exatamente 4 anos antes desta aula (30/11).</li></ul></aside>
+</section>
+
+<!-- 09a · DADOS -->
+<section class="slide dark" data-t="01 · Dados">
+  <span class="tag">Por que agora · 1 de 3</span>
+  <p class="kicker">Por que funcionou só depois de 2012? · 01 · Dados</p>
+  <h2 style="font-size:60px">Primeiro, rotulados à mão. Agora, também <em>gerados por IA</em>.</h2>
+  <div class="cols c2" style="gap:70px;margin-top:44px">
+    <div>
+      <div class="inet-grid"><figure class="inet"><img src="img/gato-frente.jpg" alt=""><figcaption>gato malhado</figcaption></figure><figure class="inet"><img src="img/raposa.jpg" alt=""><figcaption>raposa vermelha</figcaption></figure><figure class="inet"><img src="img/panda.jpg" alt=""><figcaption>panda gigante</figcaption></figure><figure class="inet"><img src="img/vaca-praia.jpg" alt=""><figcaption>boi</figcaption></figure><figure class="inet"><img src="img/gato-preto-carro.jpg" alt=""><figcaption>gato</figcaption></figure><figure class="inet"><img src="img/gato-orelha-dobrada.jpg" alt=""><figcaption>gato malhado</figcaption></figure></div>
+      <p class="ly-c" style="color:var(--on-dark)"><strong style="color:var(--paper)">ImageNet (2009).</strong> Cerca de 14 milhões de fotos, cada uma rotulada por uma pessoa, em mais de 20 mil categorias. O trabalho foi distribuído entre milhares de pessoas pela internet.</p>
+    </div>
+    <div>
+      <div class="synth">
+        <figure><img src="img/sintetico-1.jpg" alt="Rosto de mulher gerado por IA"></figure>
+        <figure><img src="img/sintetico-2.jpg" alt="Rosto de homem gerado por IA"></figure>
+        <figure><img src="img/sintetico-3.jpg" alt="Rosto de menino gerado por IA"></figure>
+        <span class="synth-badge">NENHUMA DESTAS PESSOAS EXISTE</span>
+      </div>
+      <p class="ly-c" style="color:var(--on-dark)"><strong style="color:var(--paper)">Dados sintéticos.</strong> Rostos criados por uma rede generativa (StyleGAN). Dados gerados assim ajudam quando faltam exemplos reais ou quando usar dados de pessoas reais seria um problema de privacidade.</p>
+    </div>
+  </div>
+  <p class="src">Mosaico ilustrativo no estilo do ImageNet, com fotos do Wikimedia Commons · Rostos: geração por StyleGAN, domínio público</p>
+  <aside class="note"><ul><li>ImageNet foi liderado por Fei-Fei Li; os rótulos foram feitos via Amazon Mechanical Turk. A competição (ILSVRC) usava um recorte de 1.000 classes e cerca de 1,2 milhão de imagens de treino.</li><li>Dados sintéticos: carros autônomos treinam em simuladores, modelos médicos usam exames gerados, e modelos de linguagem já são treinados em parte com texto gerado por outros modelos.</li><li>Cuidado a comentar: dado sintético herda os vieses do modelo que o gerou.</li></ul></aside>
+</section>
+
+<!-- 09b · HARDWARE -->
+<section class="slide light" data-t="02 · Hardware">
+  <span class="tag">Por que agora · 2 de 3</span>
+  <p class="kicker">02 · Hardware</p>
+  <h2 style="font-size:58px">A CPU pinta ponto a ponto.<br>A GPU pinta <em>tudo de uma vez</em>.</h2>
+  <div style="display:grid;grid-template-columns:720px 1fr;gap:60px;margin-top:40px;align-items:start">
+    <div>
+      <a class="video" id="mb-video" href="https://www.youtube.com/watch?v=WmW6SD-EHVY" target="_blank" rel="noopener" data-embed="https://www.youtube-nocookie.com/embed/WmW6SD-EHVY?autoplay=1&rel=0">
+        <img src="img/mythbusters-thumb.jpg" alt="Miniatura do vídeo dos MythBusters pintando a Mona Lisa com paintball">
+        <span class="play" aria-hidden="true"></span>
+        <span class="video-l">▶ Assistir · cerca de 1:30</span>
+      </a>
+      <p class="ly-c"><strong>MythBusters para a NVIDIA (2008).</strong> O robô “CPU” desenha um rosto bolinha por bolinha. O canhão “GPU”, com 1.100 canos de paintball, pinta a Mona Lisa num único disparo.</p>
+    </div>
+    <div>
+      <p class="flow-label" style="margin-bottom:6px">GPUs NVIDIA para IA · TFLOPS (escala log)</p>
+      <svg viewBox="0 0 860 500" width="860" height="500" role="img" aria-label="Poder de cálculo das GPUs da NVIDIA para IA, de 1,58 TFLOPS na GTX 580 (2010) a 2.250 TFLOPS na B200 (2024), em escala logarítmica"><line x1="90" x2="830" y1="430.0" y2="430.0" stroke="#DDD8D1" stroke-width="1"/><text x="76" y="437.0" text-anchor="end" font-family="DM Mono" font-size="18" fill="#6A655C">1</text><line x1="90" x2="830" y1="330.0" y2="330.0" stroke="#DDD8D1" stroke-width="1"/><text x="76" y="337.0" text-anchor="end" font-family="DM Mono" font-size="18" fill="#6A655C">10</text><line x1="90" x2="830" y1="230.0" y2="230.0" stroke="#DDD8D1" stroke-width="1"/><text x="76" y="237.0" text-anchor="end" font-family="DM Mono" font-size="18" fill="#6A655C">100</text><line x1="90" x2="830" y1="130.0" y2="130.0" stroke="#DDD8D1" stroke-width="1"/><text x="76" y="137.0" text-anchor="end" font-family="DM Mono" font-size="18" fill="#6A655C">1.000</text><line x1="90" x2="830" y1="30.0" y2="30.0" stroke="#DDD8D1" stroke-width="1"/><text x="76" y="37.0" text-anchor="end" font-family="DM Mono" font-size="18" fill="#6A655C">10.000</text><text x="136.2" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2010</text><text x="228.8" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2012</text><text x="321.2" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2014</text><text x="413.8" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2016</text><text x="506.2" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2018</text><text x="598.8" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2020</text><text x="691.2" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2022</text><text x="783.8" y="464" text-anchor="middle" font-family="DM Mono" font-size="18" fill="#6A655C">2024</text><line x1="90" x2="830" y1="430" y2="430" stroke="#26241F" stroke-width="1.5"/><polyline points="136.2,410.1 413.8,297.4 460.0,220.3 598.8,180.6 691.2,130.5 783.8,94.8" fill="none" stroke="#C4622D" stroke-width="3" stroke-linejoin="round"/><g><title>GTX 580 (2010): 1,58 TFLOPS FP32 · treinou a AlexNet</title><circle cx="136.2" cy="410.1" r="16" fill="transparent"/><circle cx="136.2" cy="410.1" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="130.2" y="388.1" text-anchor="start" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">GTX 580</text><text x="130.2" y="410.1" dy="0" text-anchor="start" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">1,58</text></g><g><title>P100 (2016): 21 TFLOPS FP16</title><circle cx="413.8" cy="297.4" r="16" fill="transparent"/><circle cx="413.8" cy="297.4" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="413.8" y="275.4" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">P100</text><text x="413.8" y="297.4" dy="0" text-anchor="middle" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">21</text></g><g><title>V100 (2017): 125 TFLOPS FP16 tensor</title><circle cx="460.0" cy="220.3" r="16" fill="transparent"/><circle cx="460.0" cy="220.3" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="460.0" y="198.3" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">V100</text><text x="460.0" y="220.3" dy="0" text-anchor="middle" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">125</text></g><g><title>A100 (2020): 312 TFLOPS FP16 tensor</title><circle cx="598.8" cy="180.6" r="16" fill="transparent"/><circle cx="598.8" cy="180.6" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="598.8" y="158.6" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">A100</text><text x="598.8" y="180.6" dy="0" text-anchor="middle" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">312</text></g><g><title>H100 (2022): 989 TFLOPS FP16 tensor</title><circle cx="691.2" cy="130.5" r="16" fill="transparent"/><circle cx="691.2" cy="130.5" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="691.2" y="108.5" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">H100</text><text x="691.2" y="130.5" dy="0" text-anchor="middle" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">989</text></g><g><title>B200 (2024): 2.250 TFLOPS FP16 tensor</title><circle cx="783.8" cy="94.8" r="16" fill="transparent"/><circle cx="783.8" cy="94.8" r="8" fill="#C4622D" stroke="#F7F5F1" stroke-width="2"/><text x="795.8" y="72.8" text-anchor="end" font-family="DM Sans" font-weight="700" font-size="20" fill="#0D0D0D">B200</text><text x="795.8" y="94.8" dy="0" text-anchor="end" font-family="DM Mono" font-size="16" fill="#6A655C" style="display:none">2.250</text></g></svg>
+      <p class="ly-c" style="margin-top:6px"><strong>~1.400× em 14 anos.</strong> Uma rede neural é quase só multiplicação de matrizes, exatamente o que a GPU faz em paralelo.</p>
+    </div>
+  </div>
+  <p class="src">TFLOPS de pico das fichas técnicas da NVIDIA: GTX 580 em FP32; demais em FP16 com tensor cores, sem esparsidade. Vídeo: NVISION 08, Adam Savage e Jamie Hyneman.</p>
+  <aside class="note"><ul><li>Rodar o vídeo inteiro (cerca de 1min30). Ponto-chave: a CPU faz poucas coisas muito rápido, uma de cada vez; a GPU faz milhares de coisas simples ao mesmo tempo.</li><li>Abrindo o arquivo direto do disco, o vídeo abre no YouTube em outra aba. Servindo a pasta por um servidor local (python3 -m http.server), ele toca dentro do slide.</li><li>Gráfico em escala log: cada linha é 10× a anterior. A AlexNet (2012) usou duas GTX 580.</li></ul></aside>
+</section>
+
+<!-- 09c · SOFTWARE -->
+<section class="slide dark" data-t="03 · Software">
+  <span class="tag">Por que agora · 3 de 3</span>
+  <p class="kicker">03 · Software</p>
+  <h2 style="font-size:60px">Ferramentas abertas e gratuitas. <em>As mesmas deste curso.</em></h2>
+  <div class="tools">
+    <div class="tool"><div class="tool-logo"><img src="img/logos/python.svg" alt="Logo do Python"></div><b>Python</b><span>A linguagem de quase todo o ecossistema de IA.</span></div>
+    <div class="tool"><div class="tool-logo"><img src="img/logos/jupyter.svg" alt="Logo do Jupyter"></div><b>Jupyter</b><span>Notebooks: código, gráfico e texto no mesmo lugar.</span></div>
+    <div class="tool"><div class="tool-logo"><img src="img/logos/colab.svg" alt="Logo do Google Colab"></div><b>Google Colab</b><span>Jupyter no navegador, com GPU grátis. É onde vamos trabalhar.</span></div>
+    <div class="tool"><div class="tool-logo"><img src="img/logos/numpy.svg" alt="Logo do NumPy"></div><b>NumPy</b><span>Vetores e matrizes. A rede do zero (aula 11) é feita com ele.</span></div>
+    <div class="tool"><div class="tool-logo"><img src="img/logos/sklearn.svg" alt="Logo do scikit-learn"></div><b>scikit-learn</b><span>ML clássico, divisão de dados e métricas.</span></div>
+    <div class="tool hot"><div class="tool-logo"><img src="img/logos/pytorch.svg" alt="Logo do PyTorch" style="height:56px"></div><b>PyTorch</b><span>O framework de deep learning do curso, a partir da aula 13.</span></div>
+    <div class="tool"><div class="tool-logo"><img src="img/logos/tensorflow.svg" alt="Logo do TensorFlow"></div><b>TensorFlow</b><span>A alternativa do Google, muito usada em produção.</span></div>
+  </div>
+  <p class="src">Logos: Wikimedia Commons (licenças BSD, Apache 2.0 ou domínio público). Marcas dos respectivos projetos.</p>
+  <aside class="note"><ul><li>Em 2012 a AlexNet foi escrita em CUDA à mão. Hoje, a mesma rede cabe em poucas linhas de PyTorch.</li><li>Tudo aqui é gratuito e open source (exceto o Colab, que é gratuito com limites).</li></ul></aside>
+</section>
+
+<!-- 10 · SEÇÃO -->
+<section class="slide copper" data-t="Seção: o que aprende">
+
+  <p class="kicker">De volta à pergunta do título</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Se ninguém escreve as regras, o que exatamente fica <em style="color:var(--ink);font-style:normal">guardado</em> depois do treino?</p>
+  </div>
+  <aside class="note"><ul><li>Pedir palpites antes de avançar: “as fotos?”, “as regras?”, “um banco de dados?”. Anotar no quadro.</li></ul></aside>
+</section>
+
+<!-- 11 · DEMO -->
+<section class="slide dark" data-t="Demo: ajustar números" id="s-demo">
+  <div class="lvtabs" id="lvtabs" role="tablist" aria-label="Problema"><button type="button" data-l="0" class="on">Reta · 2 números</button><button type="button" data-l="1">3D · 3</button><button type="button" data-l="2">Curva · 4</button><button type="button" data-l="3">Rede · 49</button></div>
+  <p class="kicker" id="demo-k">Teste ao vivo · modelo com 2 números</p>
+  <h2 style="font-size:60px">Aprender é <em>ajustar números</em> até errar menos.</h2>
+  <div class="demo">
+    <canvas id="fit" width="2000" height="1200" role="img" aria-label="Pontos de dados com a curva do modelo, ajustável"></canvas>
+    <div>
+      <p class="body demo-f" id="demo-f">Modelo: <span class="mono" style="color:var(--paper)">nota = w · horas + b</span>. Primeiro a turma ajusta. Depois a máquina.</p>
+      <div class="ctlbox">
+        <div id="sliders">
+          <div class="ctl"><label for="w"><span>w · inclinação</span><span id="wo"></span></label><input type="range" id="w" min="-1" max="2" step="0.01" value="0"></div>
+          <div class="ctl"><label for="b"><span>b · intercepto</span><span id="bo"></span></label><input type="range" id="b" min="0" max="10" step="0.01" value="5"></div>
+        </div>
+        <div id="wbox" hidden><p class="wlab"><span id="wcount">4 números</span><span>arraste uma barra para mexer</span></p><div class="wbars" id="wbars"></div></div>
+      </div>
+      <div class="readout"><div><b class="hot" id="err">0</b><span>erro médio ao quadrado</span></div><div><b id="steps">0</b><span>ajustes da máquina</span></div></div>
+      <button class="btn primary" id="train" type="button">Deixar a máquina ajustar</button><button class="btn" id="reset" type="button">Recomeçar</button><button class="btn" id="newpts" type="button">Novos pontos</button>
+    </div>
+  </div>
+  <p class="src">Dados ilustrativos, gerados na hora. A rede tem 16 neurônios: 16 × 3 + 1 = 49 números.</p>
+  <aside class="note"><ul><li>Comece na <b>Reta</b>: um voluntário mexe nos dois controles enquanto a turma orienta. Depois “Deixar a máquina ajustar”: ela mede o erro e mexe os números um pouquinho na direção que o reduz (gradiente, aula 9). O modelo aprendido são só os dois números finais.</li><li>Troque para <b>3D</b> (estudo + sono → nota): com duas entradas, a reta vira um plano e o modelo ganha um número. Arraste o gráfico para girar e mostrar as distâncias de cada ponto ao plano. Dados de verdade têm dezenas a milhares de entradas: não dá mais para desenhar, mas a ideia é a mesma.</li><li>Troque para <b>Curva</b> (sono × disposição): a reta não serve mais. São 4 números; peça para alguém tentar arrastar as barras. Já fica difícil.</li><li>Troque para <b>Rede</b> (consumo de energia ao longo do dia, com dois picos): 49 números. Ninguém ajusta isso à mão. Deixe a máquina rodar e mostre o contador de ajustes: a reta para em algumas centenas, a rede precisa de milhares.</li><li>Ponte para o slide de escala: modelos de verdade têm milhões a trilhões de números. Por isso precisamos de dados, GPUs e paciência.</li></ul></aside>
+</section>
+
+<!-- 12 · O CICLO -->
+<section class="slide light" data-t="O ciclo do treino">
+
+  <p class="kicker">O que a máquina fez, em quatro passos</p>
+  <h2>Todo treino de rede neural é este ciclo, <em>repetido milhões de vezes</em>.</h2>
+  <div class="loop-wrap">
+    <svg viewBox="0 0 820 560" width="820" height="560" aria-label="Ciclo: prever, medir o erro, calcular a direção, ajustar os pesos">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4622D"/></marker></defs>
+      <g fill="none" stroke="#C4622D" stroke-width="3" marker-end="url(#ah)">
+        <path d="M520 95 Q700 120 715 230"/><path d="M700 340 Q690 450 540 470"/><path d="M290 470 Q130 450 115 340"/><path d="M120 230 Q140 115 300 95"/>
+      </g>
+      <g font-family="DM Sans" text-anchor="middle">
+        <rect x="300" y="50" width="220" height="90" rx="45" fill="#0D0D0D"/><text x="410" y="105" font-size="30" font-weight="700" fill="#fff">Prever</text>
+        <rect x="610" y="240" width="200" height="90" rx="45" fill="#fff" stroke="#C9C2B8" stroke-width="2"/><text x="710" y="295" font-size="30" font-weight="700" fill="#26241F">Errar</text>
+        <rect x="300" y="430" width="240" height="90" rx="45" fill="#fff" stroke="#C9C2B8" stroke-width="2"/><text x="420" y="485" font-size="30" font-weight="700" fill="#26241F">Direção</text>
+        <rect x="10" y="240" width="220" height="90" rx="45" fill="#C4622D"/><text x="120" y="295" font-size="30" font-weight="700" fill="#fff">Ajustar</text>
+        <text x="410" y="270" font-size="26" fill="#6A655C">pesos</text><text x="410" y="312" font-size="40" font-weight="700" fill="#C4622D">w, b, …</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><div><strong>Prever</strong> com os números atuais.<span class="aula">forward · aulas 5 a 7</span></div></li>
+      <li><div><strong>Medir o erro</strong> comparando com a resposta certa.<span class="aula">função de perda · aula 8</span></div></li>
+      <li><div><strong>Descobrir a direção</strong> que reduz o erro em cada número.<span class="aula">gradiente e backprop · aulas 9 e 10</span></div></li>
+      <li><div><strong>Ajustar</strong> um pouco os números e repetir.<span class="aula">otimizadores · aula 19</span></div></li>
+    </ol>
+  </div>
+  <aside class="note"><ul><li>Este slide é o mapa da Unidade 1 e do começo da Unidade 2. Voltar a ele sempre que uma aula nova chegar.</li></ul></aside>
+</section>
+
+<!-- 13 · ESCALA -->
+<section class="slide dark" data-t="Escala" data-steps="8" id="s-escala">
+
+  <p class="kicker">A resposta da pergunta do título, parte 1</p>
+  <h2>A rede aprende <em>números</em>. A diferença é quantos.</h2>
+  <p class="scale-cap" id="scale-cap"></p>
+  <div class="bars scale-bars" style="margin-top:14px">
+    <div class="bar srow" data-v="2" data-l="2"><span>Nossa reta</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>2</b></div>
+    <div class="bar srow" data-v="60000" data-l="~60 mil"><span>LeNet-5 (1998)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>~60 mil</b></div>
+    <div class="bar srow" data-v="6e+07" data-l="~60 mi"><span>AlexNet (2012)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>~60 mi</b></div>
+    <div class="bar srow" data-v="1.75e+11" data-l="175 bi"><span>GPT-3 (2020)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>175 bi</b></div>
+    <div class="bar srow" data-v="4.05e+11" data-l="405 bi"><span>Llama 3.1 (2024)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>405 bi</b></div>
+    <div class="bar srow" data-v="6.71e+11" data-l="671 bi"><span>DeepSeek-V3 (2024)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>671 bi</b></div>
+    <div class="bar srow" data-v="1e+12" data-l="1 tri"><span>Kimi K2 (2025)</span><div class="track"><div class="fill"></div><em class="tiny"></em></div><b>1 tri</b></div>
+    <div class="bar srow" data-v="1e+14" data-l="~100 tri"><span>Cérebro humano · sinapses</span><div class="track"><div class="fill grey"></div><em class="tiny"></em></div><b>~100 tri</b></div>
+  </div>
+  <p class="lead" style="margin-top:40px">Cada número é um <strong style="color:var(--paper)">peso</strong>: quanto uma entrada influencia a próxima conta. De 2020 a 2025, os maiores modelos com tamanho publicado foram de 175 bilhões a <strong style="color:var(--paper)">1 trilhão</strong> de pesos.</p>
+  <p class="src">Escala linear: a barra cheia é sempre o maior modelo mostrado até agora. DeepSeek-V3 e Kimi K2 são “mistura de especialistas”: cada palavra usa só uma parte dos pesos (37 bi e 32 bi). Sinapses: estimativa usual para o cérebro adulto.</p>
+  <aside class="note"><ul><li>Cada → revela um modelo: ele ocupa a barra inteira e todos os anteriores encolhem na mesma escala. Quase todos viram menos de 1 pixel.</li><li>Insistir: o modelo não guarda as fotos nem as regras. Guarda pesos.</li><li>Nossa reta tem 2 pesos; o Kimi K2 tem 1 trilhão. A técnica para ajustar os dois é a mesma que vocês vão implementar nas aulas 9 a 12.</li><li>Só listamos modelos com tamanho publicado. Empresas como OpenAI, Google e Anthropic não divulgam o tamanho dos seus modelos mais recentes.</li><li>Comparação com o cérebro é só de ordem de grandeza: uma sinapse não é um peso de rede neural.</li></ul></aside>
+</section>
+
+<!-- 14 · REPRESENTAÇÕES -->
+<section class="slide light" data-t="Representações">
+
+  <p class="kicker">A resposta da pergunta do título, parte 2</p>
+  <h2>Camada após camada, os pesos viram <em>detectores de padrões</em>.</h2>
+  <div class="layers">
+    <div class="ly"><p class="ly-h">Entrada</p><figure class="ly-img"><img src="img/camada-0-foto.jpg" alt="Foto de um gato laranja de frente"><img class="ly-zoom" src="img/camada-0-numeros.png" alt="Zoom de 6 por 6 pixels do olho com seus valores numéricos"></figure><p class="ly-c"><strong>Só números.</strong> Cada pixel vai de 0 (preto) a 255 (branco).</p></div>
+    <div class="ly"><p class="ly-h">Camada 1</p><figure class="ly-img"><img src="img/camada-1-bordas.png" alt="Bordas do gato em branco sobre fundo preto"></figure><p class="ly-c"><strong>Bordas.</strong> Onde os números mudam de repente.</p></div>
+    <div class="ly"><p class="ly-h">Camadas 2 e 3</p><figure class="ly-img"><img src="img/camada-2-padroes.png" alt="Bordas coloridas conforme a direção"></figure><p class="ly-c"><strong>Padrões.</strong> Bordas combinadas em listras, curvas e pelos. Cada cor é uma direção.</p></div>
+    <div class="ly"><p class="ly-h">Camadas finais</p><figure class="ly-img"><img src="img/camada-3-partes.jpg" alt="Gato com orelhas, olhos e focinho destacados"></figure><p class="ly-c"><strong>Partes.</strong> Orelha, olho, focinho.</p></div>
+    <div class="ly"><p class="ly-h">Saída</p><div class="ly-img ly-out">
+      <div><span>gato</span><i style="width:94%"></i><b>94%</b></div>
+      <div><span>raposa</span><i style="width:4%"></i><b>4%</b></div>
+      <div><span>cachorro</span><i style="width:2%"></i><b>2%</b></div>
+    </div><p class="ly-c"><strong>Decisão.</strong> Uma probabilidade para cada classe.</p></div>
+  </div>
+  <p class="lead" style="margin-top:34px;max-width:1640px;color:var(--on-light-soft)">Ninguém programou um “detector de orelha”. Ele aparece sozinho, porque ajuda a errar menos.</p>
+  <p class="src">Ilustração: bordas e direções calculadas com filtros clássicos (Sobel), parecidos com o que a 1ª camada de uma CNN aprende; partes marcadas à mão; probabilidades ilustrativas. Inspirado em Zeiler e Fergus (ECCV 2014).</p>
+  <aside class="note"><ul><li>Ler da esquerda para a direita: a mesma foto, vista por camadas cada vez mais profundas.</li><li>Entrada: o quadradinho branco no olho é o trecho ampliado; para a rede, o olho é “números baixos cercados de números altos”.</li><li>Camada 1: filtros simples que respondem a mudanças bruscas de brilho. Na aula 21 vocês vão aplicar esses filtros à mão.</li><li>Ninguém disse à rede o que é orelha: o detector surge porque ajuda a acertar “gato”. Embeddings voltam na aula 25.</li></ul></aside>
+</section>
+
+<!-- 14b · O QUE A REDE GUARDA -->
+<section class="slide dark" data-t="O que a rede guarda" id="s-nn">
+  <p class="kicker">A resposta da pergunta do título, parte 3</p>
+  <h2>A rede é uma estrutura fixa. O que ela <em>aprende</em> são os pesos.</h2>
+  <div class="nnw">
+    <div class="nnw-fig"><svg id="nn-svg" viewBox="0 0 1140 620" width="1000" height="544" role="img" aria-label="Rede neural interativa: 4 entradas, camadas de 6 e 5 neurônios, 3 saídas. Clique em um neurônio para ver os pesos que chegam nele."></svg></div>
+    <div class="nnw-side">
+      <div class="nnw-it"><span class="lbl">Entrada · mexa aqui</span>
+        <div id="nn-in"></div>
+        <div class="nn-pre"><button class="btn sm" type="button" data-pre="0">gato</button><button class="btn sm" type="button" data-pre="1">raposa</button><button class="btn sm" type="button" data-pre="2">cachorro</button></div>
+      </div>
+      <div class="nnw-it hot"><span class="lbl">Pesos · 69 pesos + 14 vieses</span>
+        <div class="nn-pre"><button class="btn sm" type="button" id="nn-shuffle">Embaralhar pesos</button><button class="btn sm primary" type="button" id="nn-train">Treinar</button></div>
+        <p class="nn-status" id="nn-status"></p>
+      </div>
+      <pre class="nnw-file" id="nn-file"></pre>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:18px;max-width:1640px">O conhecimento da rede <strong style="color:var(--white)">é esse arquivo de números</strong>. Nenhuma foto guardada, nenhuma regra escrita.</p>
+  <aside class="note"><ul><li>Clique em “gato”, “raposa”, “cachorro”: as entradas mudam e a saída acompanha. Mexa num controle aos poucos para mostrar a decisão virando.</li><li>Clique num neurônio: aparecem os pesos que chegam nele e a conta Σ peso × entrada + viés. É o perceptron de 1958, repetido.</li><li>“Embaralhar pesos”: mesma estrutura, mesmas entradas, e a rede passa a chutar. Pergunta: o que mudou? Só os números. Depois “Treinar”: os pesos se reorganizam e a rede volta a acertar.</li><li>Fechar: se apagarmos os dados de treino, a rede continua funcionando. Tudo o que ela aprendeu está nos pesos. GPT-3 é a mesma ideia com 175 bilhões deles.</li><li>As entradas aqui são características prontas para caber no slide; numa rede de imagem real, a entrada seriam os pixels.</li></ul></aside>
+</section>
+
+<!-- 15 · APLICAÇÕES -->
+<section class="slide dark" data-t="Aplicações">
+  <span class="tag">Mundo real</span>
+  <p class="kicker">Onde isso já funciona</p>
+  <h2>Toda aplicação é uma <em>função</em>: entra algo, sai uma resposta.</h2>
+  <div class="cols c2" style="gap:30px 90px;margin-top:50px">
+    <div class="app"><span class="in">Imagem de raio-x</span><span class="arr">→</span><span class="out">Achado provável</span><span class="ex">apoio ao diagnóstico</span></div>
+    <div class="app"><span class="in">Áudio de fala</span><span class="arr">→</span><span class="out">Texto</span><span class="ex">legendas automáticas, assistentes de voz</span></div>
+    <div class="app"><span class="in">Frase em português</span><span class="arr">→</span><span class="out">Frase em inglês</span><span class="ex">tradução automática</span></div>
+    <div class="app"><span class="in">Transação do cartão</span><span class="arr">→</span><span class="out">Fraude ou não</span><span class="ex">bancos, em milissegundos</span></div>
+    <div class="app"><span class="in">Sequência de aminoácidos</span><span class="arr">→</span><span class="out">Estrutura 3D</span><span class="ex">AlphaFold 2, CASP14 (2020)</span></div>
+    <div class="app"><span class="in">Histórico de uso</span><span class="arr">→</span><span class="out">Próximo vídeo</span><span class="ex">sistemas de recomendação</span></div>
+  </div>
+  <p class="lead" style="margin-top:56px;color:var(--paper)">No projeto do curso, o que entra e o que sai?</p>
+  <aside class="note"><ul><li>Pedir à turma mais exemplos e obrigar a escrever na forma “entrada → saída”. Essa disciplina é o tema da aula 2.</li></ul></aside>
+</section>
+
+<!-- 15b · PREDITIVOS -->
+<section class="slide light" data-t="Modelos preditivos">
+  <span class="tag">Mundo real</span>
+  <p class="kicker">Dois grandes tipos de modelo · 1 de 2</p>
+  <h2>Modelos <em>preditivos</em> devolvem uma resposta sobre a entrada.</h2>
+  <p class="pg-def" style="margin-top:22px;max-width:1500px">Aprendem a relação entre entrada e saída a partir de <strong>exemplos rotulados</strong>. O tipo da saída define o problema.</p>
+  <div class="pg2">
+    <div class="card"><span class="lbl">Classificação</span><h3>A saída é uma <em class="c">categoria</em></h3>
+      <div class="exl"><div class="ex"><span class="ex-i">e-mail recebido</span><i>→</i><span class="ex-o">spam · 97%</span><span class="ex-w">filtro do Gmail</span></div><div class="ex"><span class="ex-i">transação no cartão</span><i>→</i><span class="ex-o">fraude</span><span class="ex-w">alerta do banco</span></div><div class="ex"><span class="ex-i">raio-x do tórax</span><i>→</i><span class="ex-o">pneumonia: sim</span><span class="ex-w">triagem médica</span></div><div class="ex"><span class="ex-i">comentário de cliente</span><i>→</i><span class="ex-o">negativo</span><span class="ex-w">análise de avaliações</span></div><div class="ex"><span class="ex-i">foto de uma planta</span><i>→</i><span class="ex-o">manjericão</span><span class="ex-w">app de identificação</span></div></div></div>
+    <div class="card"><span class="lbl">Regressão</span><h3>A saída é um <em class="c">número</em></h3>
+      <div class="exl"><div class="ex"><span class="ex-i">6 h de estudo</span><i>→</i><span class="ex-o">nota 7,4</span><span class="ex-w">a reta da demo</span></div><div class="ex"><span class="ex-i">apartamento, 70 m²</span><i>→</i><span class="ex-o">R$ 820 mil</span><span class="ex-w">avaliação de imóveis</span></div><div class="ex"><span class="ex-i">vendas dos últimos meses</span><i>→</i><span class="ex-o">1.240 pães amanhã</span><span class="ex-w">padaria</span></div><div class="ex"><span class="ex-i">trajeto no app</span><i>→</i><span class="ex-o">chega em 18 min</span><span class="ex-w">tempo de chegada</span></div><div class="ex"><span class="ex-i">foto de um rosto</span><i>→</i><span class="ex-o">27 anos</span><span class="ex-w">estimativa de idade</span></div></div></div>
+  </div>
+  <p class="lead" style="margin-top:34px;font-size:26px;max-width:1640px">Pergunta-teste: a resposta é <strong style="color:var(--ink)">uma opção de uma lista</strong> (classificação) ou <strong style="color:var(--ink)">um valor numa escala</strong> (regressão)?</p>
+  <aside class="note"><ul><li>Fazer a pergunta-teste com a turma em 2 ou 3 exemplos novos: “quantos minutos até o ônibus chegar?” (regressão), “esse áudio é de qual pessoa?” (classificação).</li><li>Na aula 2 cada grupo decide se o seu problema é de classificação ou de regressão. Pedir que já pensem em um de cada tipo.</li><li>Termo técnico: preditivos são “discriminativos”, aprendem a resposta dada a entrada. Não precisa da fórmula hoje.</li></ul></aside>
+</section>
+
+<!-- 15c · GENERATIVOS -->
+<section class="slide light" data-t="Modelos generativos">
+  <span class="tag">Mundo real</span>
+  <p class="kicker">Dois grandes tipos de modelo · 2 de 2</p>
+  <h2>Modelos <em>generativos</em> criam algo novo.</h2>
+  <p class="pg-def" style="margin-top:22px;max-width:1500px">Aprendem <strong>como os dados são</strong> e produzem exemplos novos parecidos com eles. A saída não existia antes.</p>
+  <div class="gen4">
+    <div class="card"><span class="lbl">Texto</span>
+      <div class="gq">“Explique o que é um gradiente para quem nunca viu cálculo.”</div><p class="ga">→ uma explicação inédita, no tom pedido</p>
+      <p class="gt">ChatGPT · Claude · Gemini</p></div>
+    <div class="card"><span class="lbl">Imagem</span>
+      <div class="gimg"><img src="img/sintetico-1.jpg" alt="Rosto gerado por IA"><img src="img/sintetico-2.jpg" alt="Rosto gerado por IA"></div><p class="ga">→ rostos de pessoas que não existem</p>
+      <p class="gt">StyleGAN · Stable Diffusion · Midjourney</p></div>
+    <div class="card"><span class="lbl">Áudio e música</span>
+      <div class="gq">“Samba instrumental, 30 s, para abrir um podcast.”</div><p class="ga">→ uma faixa nova, ou uma voz lendo um texto</p>
+      <p class="gt">Suno · ElevenLabs</p></div>
+    <div class="card"><span class="lbl">Código</span>
+      <div class="gq mono">“função que separa os dados em treino e teste”</div><p class="ga">→ código Python pronto para rodar</p>
+      <p class="gt">GitHub Copilot · Claude Code</p></div>
+  </div>
+  <p class="lead" style="margin-top:34px;font-size:26px;max-width:1640px">A ponte entre os dois: um modelo de linguagem gera texto <strong style="color:var(--ink)">classificando, uma palavra por vez, qual vem a seguir</strong>.</p>
+  <aside class="note"><ul><li>Os rostos são da StyleGAN (2019): nenhuma dessas pessoas existe. Perguntar à turma se perceberam.</li><li>Vídeo também já entra aqui (Sora, Veo). Mesma ideia: aprender como os dados são e gerar novos.</li><li>Termo técnico: generativos aprendem a distribuição dos próprios dados.</li><li>A frase final antecipa a aula 27 (Transformers): por dentro, gerar texto é repetir uma classificação sobre o vocabulário, token a token.</li></ul></aside>
+</section>
+
+<!-- 16 · LIMITES -->
+<section class="slide light" data-t="Limites">
+  <span class="tag">Mundo real</span>
+  <p class="kicker">Onde falha</p>
+  <h2>A rede aprende o que ajuda a errar menos. <em>Nem sempre é o que queríamos.</em></h2>
+  <div class="lim">
+    <div class="card img"><figure class="ph" style="background:#000"><img src="img/raio-x.jpg" alt="Radiografia de tórax"></figure><div><span class="lbl">Atalhos</span><h3>Aprendeu o hospital, não a doença</h3><p>Modelos de pneumonia em raio-x usaram marcas do hospital de origem na imagem. Funcionavam bem em casa e pior em outros hospitais.</p><span class="ref">Zech et al., PLOS Medicine, 2018</span></div></div>
+    <div class="card"><span class="lbl">Fragilidade</span><h3>Um ruído invisível muda tudo</h3><div class="adv"><figure><img src="img/panda.jpg" alt="Panda">panda · 57,7%</figure><b>+</b><figure><svg viewBox="0 0 108 84" aria-label="Ruído"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="3"/></filter><rect width="108" height="84" filter="url(#nz)"/></svg>ruído</figure><b>=</b><figure class="bad"><img src="img/panda.jpg" alt="O mesmo panda">gibão · 99,3%</figure></div><p>A imagem parece idêntica para nós.</p><span class="ref">Goodfellow, Shlens e Szegedy, ICLR 2015</span></div>
+    <div class="card img"><figure class="ph"><img src="img/vaca-praia.jpg" alt="Vaca sozinha numa praia" style="object-position:48% center"></figure><div><span class="lbl">Fora da distribuição</span><h3>Vaca na praia não é vaca</h3><p>Treinado com vacas em pasto verde, o modelo errava vacas em fundos incomuns. Ele olhava o fundo.</p><span class="ref">Beery, Van Horn e Perona, ECCV 2018</span></div></div>
+    <div class="card"><span class="lbl">Viés</span><h3>Erra mais com quem aparece menos</h3><p>Sistemas comerciais de gênero por foto: erro de até 34,7% em mulheres de pele escura, contra até 0,8% em homens de pele clara.</p><span class="ref">Buolamwini e Gebru, Gender Shades, 2018</span></div>
+  </div>
+  <aside class="note"><ul><li>A imagem do panda é ilustrativa: o ruído real do artigo é calculado, não aleatório, e a ampliação dele também parece estática colorida.</li><li>Os quatro casos têm a mesma causa: o modelo explorou o padrão mais fácil dos dados de treino (“shortcut learning”, Geirhos et al., 2020).</li><li>Por isso o curso dedica as aulas 2 a 4 a problema e dados antes da rede, e as aulas 29 e 31 a erros e ética.</li></ul></aside>
+</section>
+
+<!-- 17 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <span class="tag">Síntese</span>
+  <p class="kicker">O que uma rede neural realmente aprende?</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:88px;color:var(--white)">Números ajustados para errar menos <em style="color:var(--ink);font-style:normal">nos dados que ela viu.</em></p>
+    <p class="body" style="font-size:34px;max-width:1450px;color:var(--warm)">Por isso a qualidade do modelo começa no problema e nos dados, muito antes da arquitetura. É por aí que o curso começa.</p>
+  </div>
+  <aside class="note"><ul><li>Ler a frase em voz alta e pedir que copiem. Ela volta no Demo Day.</li></ul></aside>
+</section>
+
+<!-- 21 · PRÓXIMA -->
+<section class="slide dark" data-t="Próxima aula">
+  <span class="tag">Fecho</span>
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:40px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">ML troca regras escritas por exemplos com resposta.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Aprender é ajustar pesos para reduzir um erro medido.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">A rede aprende o que os dados permitem, inclusive atalhos.</p></div>
+  </div>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 2 · quarta, 02/12/2026 · 19h</span>
+    <h3 style="font-size:44px">De problema real a problema de ML</h3>
+    <p>Entrada, saída, features, labels, classificação e regressão. Tragam um problema real que vocês gostariam de resolver com IA.</p>
+  </div>
+  <aside class="note"><ul><li>Fechar no horário. Pedir que cada pessoa traga um problema real para a aula 2: ele vira o ponto de partida para formular um problema de ML.</li></ul></aside>
+</section>
+
+<!-- 22 · REFERÊNCIAS -->
+<section class="slide light" data-t="Referências">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Para ir além</h2>
+  <div class="refs">
+    <p><b>MIT 6.S191</b> · Introduction to Deep Learning, aula 1 (A. Amini, 2026). introtodeeplearning.com</p>
+    <p><b>Stanford CS231n</b> · Deep Learning for Computer Vision, aula 1 (F.-F. Li, 2026). cs231n.stanford.edu</p>
+    <p><b>Stanford CS230</b> · Deep Learning, aula 1 (A. Ng e K. Katanforoosh). cs230.stanford.edu</p>
+    <p><b>fast.ai</b> · Practical Deep Learning for Coders, lição 1 “Is it a bird?” (J. Howard). course.fast.ai</p>
+    <p><b>Chollet, F.</b> Deep Learning with Python, 2. ed., cap. 1. Manning, 2021.</p>
+    <p><b>Goodfellow, Bengio e Courville.</b> Deep Learning, cap. 1. MIT Press, 2016.</p>
+    <p><b>Mitchell, T.</b> Machine Learning. McGraw-Hill, 1997.</p>
+    <p><b>Karpathy, A.</b> Software 2.0. Medium, 2017.</p>
+    <p><b>Zeiler e Fergus.</b> Visualizing and Understanding Convolutional Networks. ECCV, 2014.</p>
+    <p><b>Krizhevsky, Sutskever e Hinton.</b> ImageNet Classification with Deep CNNs. NeurIPS, 2012.</p>
+    <p><b>Zech et al.</b> Variable generalization performance of a deep learning model to detect pneumonia. PLOS Medicine, 2018.</p>
+    <p><b>Goodfellow, Shlens e Szegedy.</b> Explaining and Harnessing Adversarial Examples. ICLR, 2015.</p>
+    <p><b>Beery, Van Horn e Perona.</b> Recognition in Terra Incognita. ECCV, 2018.</p>
+    <p><b>Buolamwini e Gebru.</b> Gender Shades. FAT*, 2018.</p>
+    <p><b>Geirhos et al.</b> Shortcut Learning in Deep Neural Networks. Nature Machine Intelligence, 2020.</p>
+  </div>
+</section>
+
+<!-- 23 · CRÉDITOS DAS IMAGENS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Gato laranja (camadas)</b> · “Red tabby staring at the camera”, Roc0ast3r, CC0</p>
+    <p><b style="color:var(--paper)">Rostos sintéticos</b> · “Woman 1”, “Man 2”, “Boy 1”, gerados por StyleGAN (Owlsmcgee), domínio público</p>
+    <p><b style="color:var(--paper)">Vídeo</b> · MythBusters na NVISION 08 (NVIDIA, 2008), link para o YouTube</p>
+    <p><b style="color:var(--paper)">Logos</b> · Python, Jupyter, Colab, NumPy, scikit-learn, PyTorch, TensorFlow (Wikimedia Commons)</p>
+    <p><b style="color:var(--paper)">Raposa</b> · “Rode vos - red fox - Vulpes vulpes 7”, Bouke ten Cate, CC BY 4.0</p>
+    <p><b style="color:var(--paper)">Gato de orelha dobrada</b> · “Tabby Scottish Fold cat”, TheNightmareOfRosguill, CC0</p>
+    <p><b style="color:var(--paper)">Gato preto</b> · “Black cat lying under the car”, Saipul bakrie, CC BY-SA 4.0</p>
+    <p><b style="color:var(--paper)">Gato deitado</b> · “Cat lying down”, Teojincheng, CC0</p>
+    <p><b style="color:var(--paper)">Tirinha</b> · xkcd 1425 “Tasks”, Randall Munroe, CC BY-NC 2.5 · tradução para o português sobre o original, fonte xkcd Script (ipython/xkcd-font)</p>
+    <p><b style="color:var(--paper)">Marvin Minsky</b> · “Marvin Minsky at OLPC”, Sethwoodworth, CC BY 3.0</p>
+    <p><b style="color:var(--paper)">Geoffrey Hinton</b> · Arthur Petron, CC BY-SA 4.0</p>
+    <p><b style="color:var(--paper)">MNIST</b> · “MnistExamples”, Josef Steppan, CC BY-SA 4.0</p>
+    <p><b style="color:var(--paper)">Fei-Fei Li</b> · “Fei-Fei Li at AI for Good 2017”, ITU Pictures, CC BY 2.0</p>
+    <p><b style="color:var(--paper)">Transformer</b> · “Transformer, full architecture”, dvgodoy, CC BY 4.0</p>
+    <p><b style="color:var(--paper)">AlphaFold</b> · Estrutura prevista da G3BP1, AlphaFold, domínio público</p>
+    <p><b style="color:var(--paper)">Raio-x de tórax</b> · “Chest x-ray - posteroanterior view”, O'Dea, CC BY-SA 3.0</p>
+    <p><b style="color:var(--paper)">Panda</b> · “Panda géant - tête (Ailuropoda melanoleuca)”, Gzen92, CC BY-SA 4.0</p>
+    <p><b style="color:var(--paper)">Vaca na praia</b> · “Cow on a beach”, Hugh Venables (geograph.org.uk), CC BY-SA 2.0</p>
+  </div>
+  <p class="small" style="margin-top:30px">Fotos obtidas no Wikimedia Commons (commons.wikimedia.org), reduzidas para a apresentação.</p>
+</section>
+
+<!-- 27 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até quarta</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>
+
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><span id="count"></span><button id="notesBtn" type="button">N · notas</button><button id="fsBtn" type="button">F · tela cheia</button></div>
+<div id="notes"><h4 id="notesTitle"></h4><div id="notesBody"></div></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  let cur = 0;
+
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  const notes = document.getElementById('notes');
+  const steps = new Map();
+  const setStep = (sl, k) => {
+    steps.set(sl, k);
+    sl.querySelectorAll('.st').forEach((e, j) => e.classList.toggle('on', j === k));
+    sl.querySelectorAll('.sd').forEach((e, j) => { e.classList.toggle('cur', j === k); e.classList.toggle('past', j < k); });
+    if (sl._onStep) sl._onStep(k);
+  };
+  document.querySelectorAll('[data-steps]').forEach(sl => {
+    setStep(sl, 0);
+    sl.querySelectorAll('.sd').forEach(d => d.addEventListener('click', ev => { ev.stopPropagation(); setStep(sl, +d.dataset.go); }));
+  });
+  const next = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) < n - 1) return setStep(sl, steps.get(sl) + 1);
+    if (cur < N - 1) { const t = slides[cur + 1]; if (t.dataset.steps) setStep(t, 0); go(cur + 1); }
+  };
+  const prev = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) > 0) return setStep(sl, steps.get(sl) - 1);
+    if (cur > 0) { const t = slides[cur - 1]; if (t.dataset.steps) setStep(t, +t.dataset.steps - 1); go(cur - 1); }
+  };
+  const go = i => {
+    cur = Math.max(0, Math.min(N - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    document.getElementById('bar').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + N;
+    document.getElementById('notesTitle').textContent = (cur + 1) + ' · ' + (slides[cur].dataset.t || '');
+    const n = slides[cur].querySelector('.note');
+    document.getElementById('notesBody').innerHTML = n ? n.innerHTML : '<p>Sem notas.</p>';
+    if (location.hash.split('.')[0] !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  };
+  const fromHash = () => {
+    const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash); if (!m) return 0;
+    const i = Math.max(0, Math.min(N - 1, +m[1] - 1)), sl = slides[i];
+    if (sl.dataset.steps) setStep(sl, Math.max(0, Math.min(+sl.dataset.steps - 1, (+m[2] || 1) - 1)));
+    return i;
+  };
+  addEventListener('hashchange', () => go(fromHash()));
+
+  const toggleNotes = () => notes.classList.toggle('on');
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  document.getElementById('notesBtn').onclick = toggleNotes;
+  document.getElementById('fsBtn').onclick = toggleFs;
+
+  addEventListener('keydown', e => {
+    if (e.target.isContentEditable || e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(N - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('button,input,label,.slot,canvas,a')) return;
+    const r = stage.getBoundingClientRect();
+    e.clientX > r.left + r.width / 3 ? next() : prev();
+  });
+
+  /* Rede decorativa da capa */
+  (() => {
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const layers = [3, 5, 5, 2], pts = [];
+    layers.forEach((n, li) => { for (let k = 0; k < n; k++) pts.push({ li, x: 420 + li * 140 + (rnd() - .5) * 24, y: 560 + (k - (n - 1) / 2) * 130 + (rnd() - .5) * 30 }); });
+    const L = document.getElementById('net-lines'), G = document.getElementById('net-nodes');
+    let h = '';
+    pts.forEach(a => pts.forEach(b => { if (b.li === a.li + 1) h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-opacity="${(.15 + rnd() * .45).toFixed(2)}"/>`; }));
+    L.innerHTML = h;
+    G.innerHTML = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.li === 3 ? 16 : 11}" fill="${p.li === 3 ? '#C4622D' : '#1A1A1A'}" stroke="#C4622D" stroke-width="2"/>`).join('');
+  })();
+
+
+  /* Vídeo: toca no slide quando servido por http(s); do disco, abre no YouTube */
+  document.querySelectorAll('.video[data-embed]').forEach(a => a.addEventListener('click', e => {
+    if (!/^https?:/.test(location.protocol)) return;
+    e.preventDefault();
+    a.innerHTML = `<iframe src="${a.dataset.embed}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="MythBusters: GPU versus CPU"></iframe>`;
+  }));
+
+
+  /* Escala linear revelada passo a passo */
+  (() => {
+    const sp = document.getElementById('s-para'); if (sp) sp._onStep = k => sp.classList.toggle('k1', k >= 1);
+    const sl = document.getElementById('s-escala'); if (!sl) return;
+    const rows = [...sl.querySelectorAll('.srow')], cap = document.getElementById('scale-cap');
+    const fmt = x => x.toLocaleString('pt-BR', { maximumFractionDigits: x < 10 ? 1 : 0 });
+    sl._onStep = k => {
+      const max = +rows[k].dataset.v;
+      rows.forEach((r, i) => {
+        const on = i <= k, pct = on ? +r.dataset.v / max * 100 : 0;
+        r.classList.toggle('show', on); r.classList.toggle('cur', i === k);
+        r.querySelector('.fill').style.width = pct + '%';
+        const t = r.querySelector('.tiny');
+        t.textContent = on && i < k && pct < 0.06 ? 'menos de 1 pixel nesta escala' : on && i < k && pct < 3 ? pct.toLocaleString('pt-BR', { maximumSignificantDigits: 2 }) + '% da barra' : '';
+        t.style.left = (pct < 3 ? 14 : 0) + 'px';
+      });
+      cap.innerHTML = k === 0 ? 'Barra cheia = <b>2 pesos</b>' : 'Barra cheia = <b>' + rows[k].dataset.l + ' pesos</b> · ' + fmt(+rows[k].dataset.v / +rows[k - 1].dataset.v) + '× o anterior';
+    };
+    setStep(sl, 0);
+  })();
+
+  /* Rede interativa: o que a rede guarda */
+  (() => {
+    const svg = document.getElementById('nn-svg'); if (!svg) return;
+    const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+    const L = [4, 6, 5, 3], X = [250, 500, 750, 960], T = 120, Bt = 500;
+    const F = ['orelha pontuda', 'focinho longo', 'pelo laranja', 'tamanho'], O = ['gato', 'raposa', 'cachorro'];
+    const PROTO = [[.9, .15, .4, .2], [.9, .85, .9, .4], [.15, .75, .35, .75]];
+    const pos = L.map((n, l) => Array.from({ length: n }, (_, i) => [X[l], T + (Bt - T) * i / (n - 1)]));
+    const fmt = (x, d = 2) => (x >= 0 ? ' ' : '') + x.toFixed(d).replace('.', ',');
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const gs = () => { let u = 0; for (let k = 0; k < 6; k++) u += rnd(); return (u - 3) * 1.41; };
+    // parâmetros num vetor só: W[l][j][i] e B[l][j]
+    const off = [], boff = []; let NP = 0;
+    for (let l = 0; l < 3; l++) { off.push(NP); NP += L[l + 1] * L[l]; boff.push(NP); NP += L[l + 1]; }
+    let P = new Float64Array(NP), M = new Float64Array(NP), V = new Float64Array(NP), t = 0;
+    const w = (l, j, i) => P[off[l] + j * L[l] + i], bb = (l, j) => P[boff[l] + j];
+    const shuffle = () => { for (let l = 0; l < 3; l++) { for (let k = off[l]; k < boff[l]; k++) P[k] = gs() * 1.1; for (let k = boff[l]; k < boff[l] + L[l + 1]; k++) P[k] = gs() * .3; } M.fill(0); V.fill(0); t = 0; };
+    const fwd = x => {
+      const A = [x.slice()], Z = [null];
+      for (let l = 0; l < 3; l++) {
+        const z = [], a = [];
+        for (let j = 0; j < L[l + 1]; j++) { let s = bb(l, j); for (let i = 0; i < L[l]; i++) s += w(l, j, i) * A[l][i]; z.push(s); }
+        if (l < 2) z.forEach(v => a.push(Math.tanh(v)));
+        else { const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), se = e.reduce((p, q) => p + q, 0); e.forEach(v => a.push(v / se)); }
+        Z.push(z); A.push(a);
+      }
+      return { A, Z };
+    };
+    const data = []; for (let c = 0; c < 3; c++) for (let k = 0; k < 40; k++) data.push([PROTO[c].map(v => Math.min(1, Math.max(0, v + gs() * .13))), c]);
+    const step = () => {
+      const G = new Float64Array(NP); let loss = 0;
+      data.forEach(([x, c]) => {
+        const { A } = fwd(x); loss -= Math.log(A[3][c] + 1e-9);
+        let d = A[3].map((p, j) => p - (j === c ? 1 : 0));
+        for (let l = 2; l >= 0; l--) {
+          const nd = new Array(L[l]).fill(0);
+          for (let j = 0; j < L[l + 1]; j++) { G[boff[l] + j] += d[j]; for (let i = 0; i < L[l]; i++) { G[off[l] + j * L[l] + i] += d[j] * A[l][i]; nd[i] += d[j] * w(l, j, i); } }
+          if (l > 0) d = nd.map((v, i) => v * (1 - A[l][i] * A[l][i]));
+        }
+      });
+      t++;
+      for (let k = 0; k < NP; k++) { const g = G[k] / data.length; M[k] = .9 * M[k] + .1 * g; V[k] = .999 * V[k] + .001 * g * g; P[k] -= .03 * (M[k] / (1 - .9 ** t)) / (Math.sqrt(V[k] / (1 - .999 ** t)) + 1e-8); }
+      return loss / data.length;
+    };
+    const acc = () => data.filter(([x, c]) => { const p = fwd(x).A[3]; return p.indexOf(Math.max(...p)) === c; }).length / data.length;
+    // estado inicial: já treinada
+    shuffle(); for (let k = 0; k < 600; k++) step();
+    let x = PROTO[0].slice(), sel = [2, 2], training = false, steps = 0, lastLoss = 0, trained = true;
+    // controles de entrada
+    const inBox = $('nn-in'), sliders = F.map((f, i) => {
+      const row = document.createElement('div'); row.className = 'nn-row';
+      row.innerHTML = `<label for="nn-x${i}">${f}</label><input type="range" id="nn-x${i}" min="0" max="1" step="0.01"><span></span>`;
+      inBox.appendChild(row); const r = row.querySelector('input');
+      r.oninput = () => { x[i] = +r.value; render(); }; return r;
+    });
+    const syncIn = () => sliders.forEach((r, i) => { r.value = x[i]; r.nextElementSibling.textContent = x[i].toFixed(2).replace('.', ','); });
+    document.querySelectorAll('#s-nn [data-pre]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); x = PROTO[+b.dataset.pre].slice(); syncIn(); render(); }));
+    // desenho
+    const el = (tag, at, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+    ['entrada', 'camada 1', 'camada 2', 'saída'].forEach((h, l) => el('text', { x: X[l], y: 62, class: 'nh' }).textContent = h);
+    el('style', {}).textContent = '.nh{font:500 20px "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;fill:#8C857B;text-anchor:middle}.nl{font:500 24px "DM Sans",sans-serif;fill:#F7F5F1}.nv{font:500 20px "DM Mono",monospace;fill:#8C857B}.nw{font:500 18px "DM Mono",monospace;text-anchor:middle}.ncap{font:500 20px "DM Mono",monospace;fill:#F7F5F1;text-anchor:middle}.nleg{font:500 17px "DM Mono",monospace;fill:#8C857B;text-anchor:middle}';
+    const gE = el('g', {}), gL = el('g', {}), gN = el('g', {});
+    const edges = [];
+    for (let l = 0; l < 3; l++) for (let j = 0; j < L[l + 1]; j++) for (let i = 0; i < L[l]; i++) {
+      const [x1, y1] = pos[l][i], [x2, y2] = pos[l + 1][j];
+      edges.push({ l, j, i, e: el('line', { x1: x1 + 26, y1, x2: x2 - 26, y2 }, gE) });
+    }
+    const nodes = pos.map((col, l) => col.map(([cx, cy], j) => {
+      const c = el('circle', { cx, cy, r: 26, class: 'nd', 'stroke-width': 2.5 }, gN);
+      c.addEventListener('click', e => { e.stopPropagation(); sel = [l, j]; render(); });
+      return c;
+    }));
+    F.forEach((f, i) => { const [cx, cy] = pos[0][i]; el('text', { x: cx - 40, y: cy + 8, class: 'nl', 'text-anchor': 'end' }, gN).textContent = f; });
+    const outT = O.map((o, j) => { const [cx, cy] = pos[3][j]; const g = el('text', { x: cx + 40, y: cy + 8, class: 'nl' }, gN); g.innerHTML = `${o} <tspan class="nv"></tspan>`; return g.lastChild; });
+    const cap = el('text', { x: 570, y: 572, class: 'ncap' });
+    el('text', { x: 570, y: 608, class: 'nleg' }).textContent = 'cada linha é um peso · cobre = positivo, cinza = negativo · espessura = tamanho · clique num neurônio';
+    svg.addEventListener('click', e => e.stopPropagation());
+    const file = $('nn-file'), status = $('nn-status');
+    const render = () => {
+      const { A, Z } = fwd(x), [sl, sj] = sel;
+      gL.innerHTML = '';
+      edges.forEach(({ l, j, i, e }) => {
+        const v = w(l, j, i), on = sl > 0 && l === sl - 1 && j === sj;
+        e.setAttribute('stroke', v > 0 ? '#E07A45' : '#8C857B');
+        e.setAttribute('stroke-width', Math.min(8, .6 + Math.abs(v) * 1.6).toFixed(1));
+        e.setAttribute('opacity', on ? .95 : sl > 0 ? .16 : .3);
+        if (on) {
+          const [x1, y1] = pos[l][i], [x2, y2] = pos[l + 1][j], k = .38, lx = x2 - 26 + (x1 + 26 - x2 + 26) * k, ly = y2 + (y1 - y2) * k;
+          el('rect', { x: lx - 36, y: ly - 16, width: 72, height: 30, rx: 8, fill: '#1A1A1A', stroke: v > 0 ? '#E07A45' : '#8C857B', 'stroke-width': 1.5 }, gL);
+          el('text', { x: lx, y: ly + 6, class: 'nw', fill: v > 0 ? '#E07A45' : '#BDB6AB' }, gL).textContent = (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',');
+        }
+      });
+      nodes.forEach((col, l) => col.forEach((c, j) => {
+        const a = A[l][j], isSel = l === sl && j === sj;
+        let fill = '#262422';
+        if (l === 0) fill = `rgba(247,245,241,${(a * .85).toFixed(2)})`;
+        else if (l < 3) fill = a > 0 ? `rgba(196,98,45,${(a * .95).toFixed(2)})` : `rgba(140,133,123,${(-a * .7).toFixed(2)})`;
+        else fill = `rgba(196,98,45,${(.08 + a * .92).toFixed(2)})`;
+        c.setAttribute('fill', fill); c.setAttribute('stroke', isSel ? '#FFD9C1' : '#F7F5F1'); c.setAttribute('stroke-width', isSel ? 6 : 2.5);
+      }));
+      const best = A[3].indexOf(Math.max(...A[3]));
+      outT.forEach((tE, j) => { tE.textContent = Math.round(A[3][j] * 100) + '%'; tE.setAttribute('fill', j === best ? '#E07A45' : '#8C857B'); });
+      cap.textContent = sl === 0 ? `${F[sj]}: entrada = ${A[0][sj].toFixed(2).replace('.', ',')}`
+        : `Σ peso × entrada + viés = ${Z[sl][sj].toFixed(2).replace('.', ',')}  →  ${sl < 3 ? 'ativação = ' + A[sl][sj].toFixed(2).replace('.', ',') : O[sj] + ': ' + Math.round(A[3][sj] * 100) + '%'}`;
+      const row = l => [0, 1, 2].map(i => fmt(w(l, 0, i))).join('  ');
+      file.innerHTML = `<span class="c"># modelo.pt · ${trained ? 'depois do treino' : training ? 'treinando…' : 'pesos aleatórios'}</span>\ncamada1.peso = [[${row(0)} …]\ncamada2.peso = [[${row(1)} …]\nsaida.peso   = [[${row(2)} …]`;
+      status.textContent = training ? `treinando · passo ${steps} · erro ${lastLoss.toFixed(2).replace('.', ',')}` : trained ? `treinada · acerta ${Math.round(acc() * 100)}% dos exemplos` : 'pesos aleatórios · a rede ainda não aprendeu nada';
+    };
+    const tbtn = $('nn-train');
+    $('nn-shuffle').addEventListener('click', e => { e.stopPropagation(); training = false; trained = false; tbtn.textContent = 'Treinar'; shuffle(); steps = 0; render(); });
+    tbtn.addEventListener('click', e => { e.stopPropagation(); training = !training; tbtn.textContent = training ? 'Pausar' : 'Treinar'; if (training) { trained = false; } render(); });
+    const loop = () => {
+      if (training && $('s-nn').classList.contains('on')) {
+        for (let k = 0; k < 2; k++) { lastLoss = step(); steps++; }
+        if (lastLoss < .03 || steps >= 1500) { training = false; trained = true; tbtn.textContent = 'Treinar'; }
+        render();
+      }
+      requestAnimationFrame(loop);
+    };
+    syncIn(); render(); loop();
+  })();
+
+  /* Demo: reta, curva e rede */
+  (() => {
+    const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const gauss = r => { let u = 0; for (let k = 0; k < 6; k++) u += r(); return u - 3; };
+    const clampY = y => Math.min(9.8, Math.max(.2, y));
+    const NH = 16;
+    const LV = [
+      { k: 2,
+        gen: r => { const a = .55 + r() * .35, b0 = .8 + r() * 1.6; return Array.from({ length: 24 }, () => { const x = .5 + r() * 9; return [x, clampY(b0 + a * x + gauss(r) * .7)]; }); },
+        init: () => [0, 5],
+        f: (p, x) => p[0] * x + p[1],
+        grad: (p, pts) => { const g = [0, 0]; pts.forEach(([x, y]) => { const e = 2 * (p[0] * x + p[1] - y) / pts.length; g[0] += e * x; g[1] += e; }); return g; } },
+      { k: 3, lr: .05, d3: true,
+        gen: r => { const a = .45 + r() * .2, c0 = .35 + r() * .25; return Array.from({ length: 36 }, () => { const e = .5 + r() * 9, z = 4 + r() * 6; return [[e, z], clampY(-1.6 + a * e + c0 * z + gauss(r) * .6)]; }); },
+        init: () => [5, 0, 0],
+        f: (p, [e, z]) => p[0] + p[1] * (e - 5) / 5 + p[2] * (z - 7) / 3,
+        grad: (p, pts) => { const g = [0, 0, 0]; pts.forEach(([[e, z], y]) => { const u = (e - 5) / 5, q = (z - 7) / 3, d = 2 * (p[0] + p[1] * u + p[2] * q - y) / pts.length; g[0] += d; g[1] += d * u; g[2] += d * q; }); return g; } },
+      { k: 4, lr: .05,
+        gen: r => { const pk = 7.6 + r() * .8; return Array.from({ length: 28 }, () => { const x = 2.5 + r() * 9.3, d = x - pk; return [x, clampY(9 - .3 * d * d - .03 * d * d * d * (d > 0 ? 1 : .2) + gauss(r) * .45)]; }); },
+        init: () => [5, 0, 0, 0],
+        f: (p, x) => { const z = (x - 7) / 5; return p[0] + p[1] * z + p[2] * z * z + p[3] * z * z * z; },
+        grad: (p, pts) => { const g = [0, 0, 0, 0]; pts.forEach(([x, y]) => { const z = (x - 7) / 5, e = 2 * (p[0] + p[1] * z + p[2] * z * z + p[3] * z ** 3 - y) / pts.length; g[0] += e; g[1] += e * z; g[2] += e * z * z; g[3] += e * z ** 3; }); return g; } },
+      { k: 3 * NH + 1, lr: .02,
+        gen: r => { const m = 7 + r(), n = 19 + r(); return Array.from({ length: 72 }, (_, i) => { const x = (i + r()) / 3; return [x, clampY(1.8 + 3.4 * Math.exp(-(((x - m) / 1.3) ** 2)) + 5.6 * Math.exp(-(((x - n) / 1.8) ** 2)) + 1.3 * Math.exp(-(((x - 13) / 2.4) ** 2)) + gauss(r) * .3)]; }); },
+        init: r => [...Array.from({ length: NH }, () => gauss(r) * 2.5), ...Array.from({ length: NH }, () => gauss(r) * 1.5), ...Array.from({ length: NH }, () => gauss(r) * .3), 5],
+        f: (p, x) => { const z = (x - 12) / 12; let y = p[3 * NH]; for (let j = 0; j < NH; j++) y += p[2 * NH + j] * Math.tanh(p[j] * z + p[NH + j]); return y; },
+        grad: (p, pts) => { const g = new Array(3 * NH + 1).fill(0), h = new Array(NH);
+          pts.forEach(([x, y]) => { const z = (x - 12) / 12; let o = p[3 * NH];
+            for (let j = 0; j < NH; j++) { h[j] = Math.tanh(p[j] * z + p[NH + j]); o += p[2 * NH + j] * h[j]; }
+            const e = 2 * (o - y) / pts.length; g[3 * NH] += e;
+            for (let j = 0; j < NH; j++) { g[2 * NH + j] += e * h[j]; const d = e * p[2 * NH + j] * (1 - h[j] * h[j]); g[j] += d * z; g[NH + j] += d; } });
+          return g; } },
+    ];
+    const AX = [
+      { xr: [0, 10], xt: 2, xl: 'horas de estudo na semana', yl: 'nota', R: 10, kick: 'modelo com 2 números', f: 'Modelo: <span class="mono" style="color:var(--paper)">nota = w · horas + b</span>. Primeiro a turma ajusta. Depois a máquina.' },
+      { xr: [0, 10], zr: [4, 10], xl: 'horas de estudo', zl: 'horas de sono', yl: 'nota', R: 10, kick: 'modelo com 3 números, em 3D', f: 'Modelo: <span class="mono" style="color:var(--paper)">nota = a · estudo + b · sono + c</span>. Duas entradas: a reta vira um plano. Arraste o gráfico para girar.' },
+      { xr: [2, 12], xt: 2, xl: 'horas de sono', yl: 'disposição', R: 10, kick: 'modelo com 4 números', f: 'Modelo: <span class="mono" style="color:var(--paper)">a·h³ + b·h² + c·h + d</span>. A reta não dá conta: a curva sobe e desce.' },
+      { xr: [0, 24], xt: 4, xl: 'hora do dia', yl: 'consumo de energia', R: 8, h: true, kick: 'rede neural com 49 números', f: 'Modelo: <span class="mono" style="color:var(--paper)">rede com 16 neurônios</span>. Dois picos no dia: 49 números para acertar.' },
+    ];
+    const cv = document.getElementById('fit'), c = cv.getContext('2d'), $ = id => document.getElementById(id);
+    const W = cv.width, H = cv.height, pad = { l: 150, r: 60, t: 60, b: 140 };
+    const w = $('w'), b = $('b'), btn = $('train'), bars = $('wbars');
+    let lv = 0, seed = 11, pts = [], p = [], m = [], v = [], t = 0, steps = 0, training = false, best = 1e9, last = 0;
+    const X = x => pad.l + (x - AX[lv].xr[0]) / (AX[lv].xr[1] - AX[lv].xr[0]) * (W - pad.l - pad.r), Y = y => H - pad.b - y / 10 * (H - pad.t - pad.b);
+    const mse = () => pts.reduce((s, [x, y]) => s + (LV[lv].f(p, x) - y) ** 2, 0) / pts.length;
+    const stop = () => { training = false; btn.textContent = 'Deixar a máquina ajustar'; };
+    const reset = () => {
+      stop(); steps = 0; t = 0; best = 1e9; last = 0;
+      p = LV[lv].init(rng(seed * 104729)); m = p.map(() => 0); v = p.map(() => 0);
+      if (lv === 0) { w.value = p[0]; b.value = p[1]; }
+    };
+    const newData = () => { pts = LV[lv].gen(rng(seed++ * 7919)); reset(); };
+    const setLevel = k => {
+      lv = k; seed = 11;
+      document.querySelectorAll('#lvtabs button').forEach(e => e.classList.toggle('on', +e.dataset.l === k));
+      $('demo-k').textContent = 'Teste ao vivo · ' + AX[k].kick; $('demo-f').innerHTML = AX[k].f;
+      $('sliders').hidden = k !== 0; $('wbox').hidden = k === 0;
+      bars.innerHTML = k === 0 ? '' : '<i><b></b></i>'.repeat(LV[k].k);
+      $('wcount').textContent = LV[k].k + ' números';
+      newData();
+    };
+    document.querySelectorAll('#lvtabs button').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); setLevel(+e.dataset.l); }));
+    w.oninput = b.oninput = () => { stop(); p[0] = +w.value; p[1] = +b.value; };
+    btn.onclick = () => { training = !training; btn.textContent = training ? 'Pausar' : 'Deixar a máquina ajustar'; if (training) { best = 1e9; last = steps; } };
+    $('reset').onclick = reset;
+    $('newpts').onclick = newData;
+    const drag = e => {
+      if (!(e.buttons & 1) || lv === 0) return;
+      const r = bars.getBoundingClientRect(), n = p.length;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+      p[i] = Math.max(-1, Math.min(1, (r.top + r.height / 2 - e.clientY) / (r.height / 2 - 6))) * AX[lv].R;
+      m[i] = v[i] = 0; stop();
+    };
+    bars.addEventListener('pointerdown', e => { e.stopPropagation(); bars.setPointerCapture(e.pointerId); drag(e); });
+    bars.addEventListener('pointermove', drag);
+    bars.addEventListener('click', e => e.stopPropagation());
+    const learn = () => {
+      for (let k = 0; k < 6; k++) {
+        const g = LV[lv].grad(p, pts); steps++;
+        if (lv === 0) {
+          p[0] -= .004 * g[0]; p[1] -= .02 * g[1];
+          p[0] = Math.max(-1, Math.min(2, p[0])); p[1] = Math.max(0, Math.min(10, p[1]));
+        } else {
+          t++; const lr = LV[lv].lr;
+          for (let i = 0; i < p.length; i++) {
+            m[i] = .9 * m[i] + .1 * g[i]; v[i] = .999 * v[i] + .001 * g[i] * g[i];
+            p[i] -= lr * (m[i] / (1 - .9 ** t)) / (Math.sqrt(v[i] / (1 - .999 ** t)) + 1e-8);
+          }
+        }
+        const l = mse(); if (l < best * .99) { best = l; last = steps; }
+        if (steps - last > (lv === 0 ? 150 : 600)) return stop();
+      }
+    };
+    let yaw = .7, pitch = .42, lastDrag = -1e9, t3 = 0;
+    const P3 = (e, z, y, A) => {
+      const u = ((e - A.xr[0]) / (A.xr[1] - A.xr[0]) - .5) * 2, q = ((z - A.zr[0]) / (A.zr[1] - A.zr[0]) - .5) * 2, h = y / 10 * 2 - 1;
+      const xs = u * Math.cos(yaw) - q * Math.sin(yaw), d = u * Math.sin(yaw) + q * Math.cos(yaw);
+      return [1000 + 560 * xs, 650 - 330 * h * Math.cos(pitch) - 400 * d * Math.sin(pitch), d];
+    };
+    const line3 = (a, b, A) => { const [x1, y1] = P3(...a, A), [x2, y2] = P3(...b, A); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+    const draw3d = A => {
+      if (performance.now() - lastDrag > 2500) { t3 += .006; yaw = .7 + .45 * Math.sin(t3); }
+      const [e0, e1] = A.xr, [z0, z1] = A.zr, f = (e, z) => LV[lv].f(p, [e, z]);
+      c.lineWidth = 2; c.strokeStyle = '#33302C';
+      for (let k = 0; k <= 5; k++) { const e = e0 + (e1 - e0) * k / 5, z = z0 + (z1 - z0) * k / 5; line3([e, z0, 0], [e, z1, 0], A); line3([e0, z, 0], [e1, z, 0], A); }
+      const corners = [[e0, z0], [e1, z0], [e1, z1], [e0, z1]], back = corners.map(([e, z]) => [e, z, P3(e, z, 0, A)]).sort((a, b) => b[2][2] - a[2][2]);
+      c.font = '30px "DM Mono"'; c.fillStyle = '#8C857B';
+      const lab = (txt, e, z, y, dx = 0, dy = 0) => { const [sx, sy] = P3(e, z, y, A); c.fillText(txt, sx + dx, sy + dy); };
+      back.slice(0, 3).forEach(([e, z], i) => { c.strokeStyle = i ? '#2A2724' : '#55504A'; line3([e, z, 0], [e, z, 10], A); });
+      const [ae, az] = back[0]; c.strokeStyle = '#2A2724';
+      for (let y = 5; y <= 10; y += 5) { line3([back[1][0], back[1][1], y], [ae, az, y], A); line3([ae, az, y], [back[2][0], back[2][1], y], A); }
+      c.textAlign = 'right'; for (let y = 0; y <= 10; y += 5) lab(y, ae, az, y, -18, 10);
+      c.textAlign = 'center'; lab(A.yl, ae, az, 10, 0, -52);
+      const front = back[3]; lab(A.xl, (e0 + e1) / 2, front[1], 0, 0, 64); lab(A.zl, front[0], (z0 + z1) / 2, 0, front[0] === e0 ? -120 : 120, 64);
+      // plano: malha
+      const n = 8; c.strokeStyle = '#C4622D';
+      for (let k = 0; k <= n; k++) {
+        const e = e0 + (e1 - e0) * k / n, z = z0 + (z1 - z0) * k / n;
+        c.lineWidth = k % n ? 2.5 : 5; c.globalAlpha = k % n ? .55 : 1;
+        line3([e, z0, f(e, z0)], [e, z1, f(e, z1)], A); line3([e0, z, f(e0, z)], [e1, z, f(e1, z)], A);
+      }
+      c.globalAlpha = .14; c.fillStyle = '#C4622D'; c.beginPath();
+      [[e0, z0], [e1, z0], [e1, z1], [e0, z1]].forEach(([e, z], i) => { const [sx, sy] = P3(e, z, f(e, z), A); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }); c.closePath(); c.fill();
+      c.globalAlpha = 1;
+      // pontos, do fundo para a frente
+      const ord = pts.map(([[e, z], y]) => ({ e, z, y, d: P3(e, z, y, A)[2] })).sort((a, b) => b.d - a.d);
+      ord.forEach(({ e, z, y, d }) => {
+        c.strokeStyle = '#8C857B'; c.globalAlpha = .7; c.lineWidth = 2; line3([e, z, y], [e, z, f(e, z)], A);
+        c.globalAlpha = 1; const [sx, sy] = P3(e, z, y, A), r = 11 - 3 * d;
+        c.fillStyle = y >= f(e, z) ? '#F7F5F1' : '#BDB6AB'; c.beginPath(); c.arc(sx, sy, r, 0, Math.PI * 2); c.fill();
+      });
+    };
+    let dragX = null;
+    cv.addEventListener('pointerdown', e => { if (!LV[lv].d3) return; dragX = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!dragX || !(e.buttons & 1)) return; const k = 2000 / cv.getBoundingClientRect().width / 600; yaw = dragX[2] - (e.clientX - dragX[0]) * k; pitch = Math.max(.1, Math.min(1.2, dragX[3] + (e.clientY - dragX[1]) * k)); lastDrag = performance.now(); t3 = Math.asin(Math.max(-1, Math.min(1, (yaw - .7) / .45))); });
+    cv.addEventListener('pointerup', () => { dragX = null; });
+    const draw = () => {
+      if (training && $('s-demo').classList.contains('on')) { learn(); if (lv === 0) { w.value = p[0]; b.value = p[1]; } }
+      if (lv === 0) { $('wo').textContent = p[0].toFixed(2); $('bo').textContent = p[1].toFixed(2); }
+      else { const R = AX[lv].R; [...bars.children].forEach((e, i) => { const h = Math.min(1, Math.abs(p[i]) / R) * 50, s = e.firstChild.style; s.height = h + '%'; s.top = p[i] >= 0 ? (50 - h) + '%' : '50%'; e.firstChild.className = p[i] < 0 ? 'neg' : ''; }); }
+      $('err').textContent = mse().toFixed(2).replace('.', ',');
+      $('steps').textContent = steps.toLocaleString('pt-BR');
+      const A = AX[lv];
+      c.clearRect(0, 0, W, H);
+      if (LV[lv].d3) { draw3d(A); requestAnimationFrame(draw); return; }
+      c.font = '30px "DM Mono"'; c.fillStyle = '#8C857B'; c.strokeStyle = '#33302C'; c.lineWidth = 2;
+      for (let y = 0; y <= 10; y += 2) { c.beginPath(); c.moveTo(X(A.xr[0]), Y(y)); c.lineTo(X(A.xr[1]), Y(y)); c.stroke(); c.textAlign = 'right'; c.fillText(y, X(A.xr[0]) - 20, Y(y) + 10); }
+      c.textAlign = 'center';
+      for (let x = A.xr[0]; x <= A.xr[1]; x += A.xt) c.fillText(A.h ? x + 'h' : x, X(x), Y(0) + 50);
+      c.fillText(A.xl, (X(A.xr[0]) + X(A.xr[1])) / 2, H - 30);
+      c.save(); c.translate(45, (Y(0) + Y(10)) / 2); c.rotate(-Math.PI / 2); c.fillText(A.yl, 0, 0); c.restore();
+      c.save(); c.beginPath(); c.rect(X(A.xr[0]), Y(10), X(A.xr[1]) - X(A.xr[0]), Y(0) - Y(10)); c.clip();
+      const f = x => LV[lv].f(p, x);
+      c.strokeStyle = '#8C857B'; c.globalAlpha = .6; c.lineWidth = 2;
+      pts.forEach(([x, y]) => { c.beginPath(); c.moveTo(X(x), Y(y)); c.lineTo(X(x), Y(f(x))); c.stroke(); });
+      c.globalAlpha = 1; c.strokeStyle = '#C4622D'; c.lineWidth = 8; c.lineJoin = 'round';
+      c.beginPath(); for (let k = 0; k <= 200; k++) { const x = A.xr[0] + (A.xr[1] - A.xr[0]) * k / 200; k ? c.lineTo(X(x), Y(f(x))) : c.moveTo(X(x), Y(f(x))); } c.stroke();
+      c.fillStyle = '#F7F5F1'; const rad = pts.length > 40 ? 9 : 12;
+      pts.forEach(([x, y]) => { c.beginPath(); c.arc(X(x), Y(y), rad, 0, Math.PI * 2); c.fill(); });
+      c.restore();
+      requestAnimationFrame(draw);
+    };
+    setLevel(0);
+    draw();
+  })();
+
+  go(fromHash());
+})();
+</script>
+</body>
+</html>

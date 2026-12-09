@@ -1,0 +1,8 @@
+# Versões antigas e rascunhos fora do escopo da CRATA
+arquivo/
+src/_retinopatia_aula3/
+aula-07.html
+src/aula7.*
+img/mark1-perceptron.png
+__pycache__/
+*.pyc

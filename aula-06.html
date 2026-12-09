@@ -1,0 +1,1938 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula 06 · Álgebra para redes neurais · CRATA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Syne:wght@700;800&display=swap">
+<style>
+:root{
+  --ink:#0D0D0D; --graphite:#1A1A1A; --carvao:#262422; --paper:#F7F5F1; --white:#fff;
+  --cobre:#C4622D; --cobre-deep:#9E4A1C; --peach:#FFD9C1; --warm:#FFF6F0;
+  --on-dark:#D8D3CB; --on-dark-soft:#8C857B; --on-light:#26241F; --on-light-soft:#6A655C;
+  --rule-light:#DDD8D1; --rule-dark:#33302C;
+  --f-display:"Syne","Arial Black",sans-serif;
+  --f-body:"DM Sans",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Palco fixo 1920x1080, escalado para caber na tela (projetor) */
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center;flex:none}
+.slide{position:absolute;inset:0;padding:110px 140px 120px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.dark{background:var(--ink);color:var(--on-dark);--soft:var(--on-dark-soft);--strong:var(--paper);--line:var(--rule-dark);--panel:var(--graphite)}
+.light{background:var(--paper);color:var(--on-light);--soft:var(--on-light-soft);--strong:var(--ink);--line:var(--rule-light);--panel:var(--white)}
+.copper{background:var(--cobre);color:var(--warm);--soft:var(--peach);--strong:var(--white);--line:rgba(255,255,255,.3);--panel:rgba(0,0,0,.12)}
+
+/* Tipografia */
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--cobre);margin:0 0 28px}
+.copper .kicker{color:var(--peach)}
+h1,h2{color:var(--strong);margin:0;font-weight:700;letter-spacing:-.025em}
+h2{font-size:72px;line-height:1.04;max-width:1500px}
+h2 em,h1 em{font-style:normal;color:var(--cobre)}
+.copper h2 em{color:var(--ink)}
+p{margin:0}
+.lead{font-size:34px;line-height:1.4;color:var(--soft);max-width:1300px;margin-top:28px}
+.body{font-size:30px;line-height:1.45}
+.small{font-size:22px;line-height:1.45;color:var(--soft)}
+.mono{font-family:var(--f-mono)}
+.src{position:absolute;left:140px;bottom:56px;font-family:var(--f-mono);font-size:17px;color:var(--soft);max-width:1400px;letter-spacing:.02em}
+.grow{flex:1;min-height:0}
+.mt{margin-top:56px}
+
+/* Cabeçalho de seção (número + nome do bloco) */
+.tag{position:absolute;top:52px;right:140px;font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+
+/* Capa */
+.cover h1{font-family:var(--f-display);font-weight:800;font-size:116px;line-height:1;letter-spacing:-.01em;max-width:1120px;position:relative}
+.cover .brand{display:flex;align-items:center;gap:18px;font-family:var(--f-display);font-weight:800;font-size:34px;color:var(--paper);letter-spacing:.04em}
+.cover .meta{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;color:var(--cobre);text-transform:uppercase}
+.cover-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}
+.cover-net{position:absolute;right:0;top:0;width:900px;height:1080px;opacity:.9;pointer-events:none}
+
+/* Grades */
+.cols{display:grid;gap:40px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:40px}
+.card h3{margin:0 0 14px;font-size:34px;color:var(--strong);letter-spacing:-.01em}
+.card p{font-size:25px;line-height:1.45}
+.card .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:18px;display:block}
+.card.hot{border-color:var(--cobre);background:linear-gradient(180deg,rgba(196,98,45,.16),rgba(196,98,45,.04))}
+.big-num{font-family:var(--f-display);font-weight:800;font-size:96px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+
+/* Pergunta central */
+.q{font-size:120px;line-height:1.02;font-weight:700;color:var(--strong);letter-spacing:-.035em;max-width:1600px}
+
+/* Fluxo (regras x exemplos) */
+.flow{display:flex;align-items:center;gap:28px}
+.flow .box{border:2px solid var(--line);border-radius:20px;padding:34px 44px;font-size:38px;font-weight:600;color:var(--strong);background:var(--panel);min-width:220px;text-align:center}
+.flow .box.out{border-color:var(--cobre);color:var(--cobre)}
+.flow .box.prog{background:var(--strong);color:var(--panel);border-color:var(--strong)}
+.flow .op{font-size:44px;color:var(--soft);font-weight:400}
+.flow-label{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:20px}
+
+/* Lista de regras que quebram */
+.rule{display:flex;gap:22px;align-items:flex-start;font-size:30px;line-height:1.35;padding:22px 0;border-top:1px solid var(--line)}
+.rule .x{flex:none;width:44px;height:44px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px;margin-top:-2px}
+.rule s{color:var(--soft);text-decoration-thickness:2px}
+
+/* Citação */
+blockquote{margin:0;font-size:64px;line-height:1.15;font-weight:600;color:var(--strong);letter-spacing:-.02em;max-width:1500px}
+blockquote em{font-style:normal;color:var(--cobre)}
+
+/* TEP */
+.tep{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--strong)}
+.tep>div{padding:36px 36px 0 0}
+.tep b{display:block;font-family:var(--f-display);font-size:150px;line-height:1;color:var(--cobre)}
+.tep strong{display:block;font-size:34px;color:var(--strong);margin:14px 0 12px}
+.tep p{font-size:30px;line-height:1.45}
+
+/* Linha do tempo */
+.tl{position:relative;height:470px;margin-top:120px}
+.tl .axis{position:absolute;left:0;right:0;top:200px;height:2px;background:var(--line)}
+.ev{position:absolute;top:0;width:200px;transform:translateX(-50%);text-align:left}
+.ev .dot{position:absolute;top:191px;left:0;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.ev.k .dot{background:var(--cobre)}
+.ev .yr{font-family:var(--f-mono);font-size:24px;color:var(--cobre);position:absolute;top:150px;left:0}
+.ev .what{position:absolute;top:240px;left:0;font-size:23px;line-height:1.3;color:var(--strong);font-weight:600;width:196px}
+.ev .who{display:block;font-weight:400;color:var(--soft);font-size:19px;margin-top:6px}
+.ev .aula{position:absolute;top:96px;left:0;font-family:var(--f-mono);font-size:16px;letter-spacing:.1em;color:var(--ink);background:var(--peach);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.ev.up .what{top:auto;bottom:250px}
+.winter{position:absolute;top:186px;height:30px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.35) 0 6px,transparent 6px 12px);border-radius:4px}
+
+/* Barra de comparação */
+.bars{display:flex;flex-direction:column;gap:34px}
+.bar{display:grid;grid-template-columns:330px 1fr 200px;align-items:center;gap:28px;font-size:28px}
+.bar .track{height:44px;background:var(--line);border-radius:8px;overflow:hidden;position:relative}
+.bar .fill{height:100%;background:var(--cobre);border-radius:8px}
+.bar .fill.grey{background:var(--soft)}
+.bar b{font-family:var(--f-mono);font-size:30px;color:var(--strong)}
+
+/* Demo */
+.demo{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:44px;align-items:start}
+.demo canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.ctl{margin-bottom:30px}
+.ctl label{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:24px;color:var(--soft);margin-bottom:12px}
+.ctl label span:last-child{color:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--cobre);height:36px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:10px 0 34px}
+.readout div{border-top:2px solid var(--line);padding-top:16px}
+.readout b{display:block;font-family:var(--f-mono);font-size:56px;color:var(--paper);font-weight:500}
+.readout b.hot{color:var(--cobre)}
+.readout span{font-size:20px;color:var(--soft)}
+.btn{border:2px solid var(--line);background:transparent;border-radius:999px;padding:16px 30px;font-size:22px;font-weight:600;margin:0 12px 12px 0}
+.btn.primary{background:var(--cobre);border-color:var(--cobre);color:var(--white)}
+.lvtabs{position:absolute;top:44px;right:140px;display:flex;gap:6px;background:var(--graphite);border:1px solid var(--line);border-radius:999px;padding:6px}
+.lvtabs button{border:0;background:transparent;color:var(--soft);font-size:21px;font-weight:600;padding:12px 24px;border-radius:999px}
+.lvtabs button.on{background:var(--paper);color:var(--ink)}
+.demo-f{font-size:26px;margin-bottom:26px;color:var(--soft);min-height:72px}
+.ctlbox{height:210px}
+.wlab{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:20px;color:var(--soft);margin:0 0 12px}
+.wlab span:first-child{color:var(--paper)}
+.wbars{display:flex;gap:3px;height:160px;background:var(--graphite);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:ns-resize;touch-action:none;position:relative}
+.wbars::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:1px solid var(--line)}
+.wbars i{flex:1;position:relative}
+.wbars i b{position:absolute;left:0;right:0;background:var(--cobre);border-radius:3px}
+.wbars i b.neg{background:var(--soft)}
+
+/* Ciclo */
+.loop-wrap{display:grid;grid-template-columns:820px 1fr;gap:80px;align-items:center;margin-top:30px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:70px 1fr;gap:20px;padding:24px 0;border-top:1px solid var(--line);font-size:28px;line-height:1.4}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-mono);color:var(--cobre);font-size:26px;padding-top:3px}
+.steps li strong{color:var(--strong)}
+.steps .aula{font-family:var(--f-mono);font-size:18px;color:var(--soft);display:block;margin-top:4px}
+
+/* Aplicações */
+.app{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:10px;padding:24px 0;border-top:1px solid var(--line);font-size:28px}
+.app .in{color:var(--soft)}
+.app .arr{color:var(--cobre);font-size:34px;text-align:center}
+.app .out{color:var(--strong);font-weight:600}
+.app .ex{grid-column:1/-1;font-size:20px;color:var(--soft);font-family:var(--f-mono);margin-top:6px}
+
+/* Limites */
+.lim{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:34px}
+.lim .card{padding:26px 32px}
+.lim .card h3{font-size:30px}
+.lim .card p{font-size:22px}
+.lim .ref{display:block;margin-top:10px;font-family:var(--f-mono);font-size:16px;color:var(--on-light-soft)}
+.panda{display:flex;align-items:center;gap:18px;margin:6px 0 18px;font-family:var(--f-mono);font-size:22px}
+.panda span{background:var(--paper);border:1px solid var(--rule-light);border-radius:10px;padding:10px 16px}
+.panda span.bad{border-color:var(--cobre);color:var(--cobre-deep)}
+
+/* Desafio editável */
+.slot{min-height:110px;border:2px dashed var(--line);border-radius:18px;padding:26px 30px;font-size:30px;line-height:1.4;color:var(--paper);outline:none}
+.slot:empty::before{content:attr(data-ph);color:var(--soft)}
+.slot:focus{border-color:var(--cobre);border-style:solid}
+
+/* Prática */
+.qs{list-style:none;margin:0;padding:0;counter-reset:q}
+h2+.qs{margin-top:64px}
+.qs li{counter-increment:q;display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.35}
+.qs li::before{content:counter(q);width:46px;height:46px;border-radius:50%;background:var(--cobre);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:24px}
+.qs li strong{color:var(--strong)}
+.qs li span{display:block;font-size:22px;color:var(--soft);margin-top:4px}
+
+/* Referências */
+.refs{columns:2;column-gap:80px;font-size:24px;line-height:1.5;margin-top:44px}
+.refs p{break-inside:avoid;margin:0 0 18px;padding-left:22px;text-indent:-22px}
+.refs b{color:var(--strong);font-weight:600}
+
+
+/* Apresentação: campos a preencher */
+.who{display:grid;grid-template-columns:420px 1fr;gap:100px;margin-top:60px;align-items:start}
+.avatar{width:420px;height:420px;border-radius:50%;background:var(--graphite);border:3px solid var(--cobre);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:112px;color:var(--cobre);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.facts{display:flex;flex-direction:column}
+.facts div{display:grid;grid-template-columns:240px 1fr;gap:30px;padding:26px 0;border-top:1px solid var(--line);font-size:30px;line-height:1.4;color:var(--strong)}
+.facts span{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding-top:8px}
+.motto{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:110px}
+.motto>div{padding:40px 44px 40px 0;border-top:3px solid var(--strong)}
+.motto>div+div{padding-left:44px;border-left:1px solid var(--line)}
+.motto b{display:block;font-family:var(--f-display);font-weight:800;font-size:50px;color:var(--cobre);line-height:1;margin-bottom:26px}
+.motto p{font-size:30px;line-height:1.45}
+.motto .aulas{display:block;margin-top:18px;font-family:var(--f-mono);font-size:19px;color:var(--soft);letter-spacing:.08em}
+.handoff{display:flex;gap:0;margin-top:auto;border-radius:18px;overflow:hidden;font-family:var(--f-mono);font-size:22px;letter-spacing:.06em}
+.handoff div{padding:24px 30px}
+
+
+/* Preditivo x generativo */
+.pg{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;margin-top:46px}
+.pg-col>.flow-label{margin-bottom:18px}
+.pg-sub{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.pg .card{padding:34px 36px}
+.pg .card h3{font-size:32px;margin-bottom:10px}
+.pg .card p{font-size:23px}
+.io{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 18px;font-family:var(--f-mono);font-size:20px}
+.io span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.io span.o{border-color:var(--cobre);color:var(--cobre-deep);background:var(--warm);font-weight:500}
+.io i{font-style:normal;color:var(--cobre)}
+.nnw{display:grid;grid-template-columns:1000px 1fr;gap:56px;margin-top:30px;align-items:start}
+.nnw-fig svg{display:block}
+.nnw-side{display:flex;flex-direction:column;gap:16px}
+.nnw-it{border-top:1px solid var(--line);padding-top:14px}
+.nnw-it .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:6px}
+.nnw-it.hot .lbl{color:var(--cobre)}
+.nnw-it p{font-size:23px;line-height:1.4;margin:0;color:var(--paper)}
+.nnw-it b{color:var(--cobre)}
+.nnw-f{font-family:var(--f-mono);font-size:19px !important}
+.nnw-file{margin:4px 0 0;background:#000;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:var(--f-mono);font-size:17px;line-height:1.6;color:var(--paper);white-space:pre}
+.nnw-file .c{color:var(--soft)}
+.btn.sm{padding:10px 20px;font-size:19px;margin:0 8px 0 0}
+.nn-pre{display:flex;flex-wrap:wrap;gap:0;margin-top:12px}
+.nn-row{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:14px;font-size:21px;color:var(--paper);height:40px}
+.nn-row span:last-child{font-family:var(--f-mono);font-size:18px;color:var(--soft);text-align:right}
+.nn-status{font-family:var(--f-mono);font-size:18px !important;color:var(--soft) !important;margin-top:12px !important;min-height:26px}
+#nn-svg circle.nd{cursor:pointer}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:30px}
+.pg2 .card{padding:32px 36px;background:var(--white)}
+.pg2 .card h3{font-size:34px;margin-bottom:18px}
+em.c{font-style:normal;color:var(--cobre)}
+.exl{display:flex;flex-direction:column;gap:12px}
+.ex{display:grid;grid-template-columns:auto 22px auto 1fr;align-items:center;gap:12px;font-family:var(--f-mono);font-size:20px}
+.ex span.ex-i{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--on-light)}
+.ex i{font-style:normal;color:var(--cobre)}
+.ex span.ex-o{border:1px solid var(--cobre);border-radius:10px;padding:8px 12px;background:var(--warm);color:var(--cobre-deep);font-weight:500;justify-self:start}
+.ex span.ex-w{font-family:var(--f-body);font-size:19px;color:var(--on-light-soft);text-align:right}
+.gen4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px}
+.gen4 .card{min-height:440px}
+.gen4 .card{padding:28px 28px;background:var(--white);display:flex;flex-direction:column}
+.gq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:25px;line-height:1.4;color:var(--on-light);min-height:190px}
+.gq.mono{font-family:var(--f-mono);font-size:22px}
+.gimg{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:190px}
+.gimg img{width:100%;height:190px;object-fit:cover;border-radius:10px}
+.gen4 .card p.ga{font-size:24px;line-height:1.4;color:var(--cobre-deep);margin:14px 0 0;font-weight:500}
+.gen4 .card p.gt{margin-top:auto;padding-top:22px;font-family:var(--f-mono);font-size:18px;letter-spacing:.04em;color:var(--on-light-soft)}
+.pg-def{font-size:24px;line-height:1.45;color:var(--on-light-soft);margin-bottom:26px}
+.pg-def strong{color:var(--ink)}
+
+
+/* Cronograma */
+.sched{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:40px}
+.u-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);padding-bottom:12px;border-bottom:2px solid var(--cobre);margin-bottom:6px;white-space:nowrap}
+.u ol{list-style:none;margin:0;padding:0}
+.u li{display:grid;grid-template-columns:40px 70px 1fr;align-items:baseline;gap:6px;padding:9px 0 9px 12px;border-bottom:1px solid var(--rule-dark);font-size:20px;line-height:1.25;color:var(--on-dark);border-left:3px solid #4A4540}
+.u li.crata{border-left-color:var(--cobre)}
+.u li .n{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.u li .d{font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft)}
+.u li.now{background:rgba(196,98,45,.18)}
+.u li.now .t,.u li.now .n{color:var(--paper);font-weight:600}
+.u li b{font-family:var(--f-mono);font-size:13px;font-weight:500;background:var(--cobre);color:var(--white);padding:2px 8px;border-radius:5px;margin-left:6px;letter-spacing:.08em;text-transform:uppercase;vertical-align:2px}
+.u li.mile .t{color:var(--cobre);font-weight:600}
+.u li.gap{display:block;border-left-color:transparent;padding:7px 12px;font-family:var(--f-mono);font-size:15px;color:var(--on-dark-soft);background:repeating-linear-gradient(90deg,rgba(140,133,123,.18) 0 6px,transparent 6px 12px)}
+.legend{display:flex;gap:40px;margin-top:28px;font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft)}
+.legend span{display:flex;align-items:center;gap:10px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px}
+.sw.c{background:var(--cobre)}.sw.i{background:#4A4540}.sw.m{border:2px solid var(--cobre)}
+
+
+/* Imagens */
+.ph{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#ddd}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:20px;line-height:1.25;font-weight:600}
+.ph figcaption small{display:block;font-weight:400;font-size:16px;color:#FFD9C1}
+.ph .badge{position:absolute;top:12px;left:12px;font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;background:var(--cobre);color:#fff}
+.ph .badge.ok{background:#2F6B4F}
+.photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:600px}
+.lim .card.img{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:start}
+.lim .card.img .ph{height:170px}
+.adv{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.adv figure{margin:0;text-align:center;font-family:var(--f-mono);font-size:15px;color:var(--on-light)}
+.adv figure img,.adv figure svg{display:block;width:108px;height:84px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.adv figure.bad{color:var(--cobre-deep);font-weight:500}
+.adv b{font-size:26px;color:var(--soft);font-weight:400}
+.credit{font-family:var(--f-mono);font-size:14px;color:var(--soft);margin-top:8px}
+
+
+/* História em etapas */
+.story{position:relative;flex:1;min-height:0;margin-top:34px}
+.st{position:absolute;inset:0;display:grid;grid-template-columns:820px 1fr;gap:70px;opacity:0;transform:translateX(30px);transition:opacity .45s,transform .45s;pointer-events:none}
+.st.on{opacity:1;transform:none;pointer-events:auto}
+.st-img{margin:0;border-radius:20px;overflow:hidden;position:relative;height:520px}
+.st-img img{width:100%;height:100%;display:block}
+.st-img figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;font-family:var(--f-mono);font-size:14px;color:#fff;background:rgba(0,0,0,.55)}
+.st-txt{padding-top:6px}
+.st-y{font-family:var(--f-display);font-weight:800;font-size:110px;line-height:1;color:var(--cobre);letter-spacing:-.02em}
+.st-t{font-family:var(--f-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);margin-top:14px}
+.st-txt h3{font-size:46px;line-height:1.1;color:var(--paper);margin:18px 0 22px;letter-spacing:-.02em}
+.st-p{font-size:27px;line-height:1.5;color:var(--on-dark)}
+.st-aula{display:inline-block;margin-top:26px;font-family:var(--f-mono);font-size:17px;letter-spacing:.1em;background:var(--peach);color:var(--ink);padding:7px 14px;border-radius:7px}
+.sdots{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin-top:26px;height:96px}
+.sline{position:absolute;left:0;right:0;top:11px;height:2px;background:var(--rule-dark)}
+.swinter{position:absolute;left:calc(100%/7*1 + 12px);width:calc(100%/7*1);top:6px;height:12px;background:repeating-linear-gradient(90deg,rgba(140,133,123,.45) 0 6px,transparent 6px 12px)}
+.sd{position:relative;background:none;border:0;padding:0;text-align:left;color:var(--on-dark-soft)}
+.sd i{display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid #4A4540;transition:all .3s}
+.sd span{display:block;font-family:var(--f-mono);font-size:19px;margin-top:12px}
+.sd b{display:block;font-weight:500;font-size:17px;margin-top:2px}
+.sd.past i{background:var(--cobre);border-color:var(--cobre)}
+.sd.past span{color:var(--on-dark)}
+.sd.cur i{background:var(--cobre);border-color:var(--paper);box-shadow:0 0 0 6px rgba(196,98,45,.35)}
+.sd.cur span,.sd.cur b{color:var(--paper)}
+
+
+/* Camadas (representações) */
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:46px;margin-top:46px}
+.ly{position:relative}
+.ly+.ly::before{content:"→";position:absolute;left:-37px;top:178px;font-size:34px;color:var(--cobre)}
+.ly-h{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.ly-img{position:relative;margin:0;width:100%;aspect-ratio:1;border-radius:16px;overflow:visible}
+.ly-img>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.ly-zoom{position:absolute;right:-8px;bottom:-14px;width:58%;border:4px solid #fff;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ly-out{background:var(--ink);border-radius:16px;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:28px}
+.ly-out div{display:grid;grid-template-columns:1fr 60px;grid-template-rows:auto 12px;gap:6px 10px;font-size:22px;color:var(--paper)}
+.ly-out span{grid-column:1}
+.ly-out b{grid-column:2;grid-row:1;text-align:right;font-family:var(--f-mono);font-weight:500;color:var(--paper)}
+.ly-out i{grid-column:1/-1;grid-row:2;height:12px;border-radius:6px;background:var(--cobre);display:block;min-width:6px}
+.ly-out div:not(:first-child) i{background:#5C5850}
+.ly-c{font-size:21px;line-height:1.4;margin-top:32px;color:var(--on-light)}
+.ly-c strong{color:var(--ink)}
+
+
+/* Por que agora: detalhes */
+.inet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inet{position:relative;margin:0;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.inet img{width:100%;height:100%;object-fit:cover;display:block}
+.inet figcaption{position:absolute;left:8px;bottom:8px;font-family:var(--f-mono);font-size:15px;background:var(--paper);color:var(--ink);padding:3px 8px;border-radius:5px}
+.synth{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.synth figure{margin:0;aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.synth img{width:100%;height:100%;object-fit:cover;display:block}
+.synth-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;background:var(--cobre);color:#fff;padding:10px 18px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.video{position:relative;display:block;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer}
+.video img,.video iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.video .play{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:var(--cobre);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.video .play::after{content:"";position:absolute;left:42px;top:31px;border-left:38px solid #fff;border-top:24px solid transparent;border-bottom:24px solid transparent}
+.video-l{position:absolute;left:16px;bottom:14px;font-family:var(--f-mono);font-size:17px;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:6px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:50px}
+.tool{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:18px;padding:26px 26px 28px}
+.tool.hot{border-color:var(--cobre)}
+.tool-logo{height:110px;background:#fff;border-radius:12px;display:grid;place-items:center;padding:16px;margin-bottom:18px}
+.tool-logo img{height:78px;width:auto;max-width:100%;object-fit:contain}
+.tool b{display:block;font-size:28px;color:var(--paper);margin-bottom:6px}
+.tool span{font-size:20px;line-height:1.4;color:var(--on-dark)}
+
+.scale-bars{gap:20px}
+.scale-bars .bar{grid-template-columns:400px 1fr 170px;font-size:25px}
+.scale-bars .track{height:34px}
+.scale-bars b{font-size:26px}
+
+
+.srow{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.srow.show{opacity:1;transform:none}
+.srow .track{position:relative}
+.srow .fill{width:0;transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.srow .fill:not(.grey){min-width:0}
+.srow .tiny{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--f-mono);font-size:16px;color:var(--on-dark-soft);white-space:nowrap}
+.srow.cur span,.srow.cur b{color:var(--paper);font-weight:700}
+.scale-cap{font-family:var(--f-mono);font-size:20px;letter-spacing:.08em;color:var(--on-dark-soft);margin-top:34px;min-height:28px}
+.scale-cap b{color:var(--cobre);font-weight:500}
+
+
+/* Paradigma */
+.para{margin-top:46px}
+.para-h{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-light-soft);margin-bottom:14px}
+.para-row{display:grid;grid-template-columns:1fr 56px 1fr 56px 300px 56px 1fr;align-items:stretch}
+.pop{display:grid;place-items:center;font-size:40px;color:var(--on-light-soft)}
+.pb{border-radius:20px;padding:22px 26px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.pb-l{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.pb b{font-size:38px;letter-spacing:-.01em;line-height:1.1}
+.pb-ex{font-size:21px;line-height:1.35;opacity:.9}
+.pb code{font-family:var(--f-mono);font-size:19px}
+.k-reg{background:var(--cobre);color:#fff}
+.k-res{background:var(--peach);color:var(--ink)}
+.k-dad{background:#fff;border-color:var(--rule-light);color:var(--ink)}
+.k-eng{background:var(--ink);color:var(--paper);justify-content:center}
+.k-eng .pb-l{display:none}
+#s-para .para-ml{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
+#s-para.k1 .para-ml{opacity:1;transform:none}
+.para-swap{margin-top:40px;font-size:30px;line-height:1.4;color:var(--on-light)}
+.para-swap strong{color:var(--ink)}
+.sw-r,.sw-a{padding:2px 12px;border-radius:8px;font-weight:600}
+.sw-r{background:var(--cobre);color:#fff}
+.sw-a{background:var(--peach);color:var(--ink)}
+
+/* Chrome do deck */
+#bar{position:fixed;left:0;bottom:0;height:5px;background:var(--cobre);transition:width .3s;z-index:5}
+#hud{position:fixed;right:20px;bottom:18px;display:flex;gap:10px;align-items:center;z-index:5;font-family:var(--f-mono);font-size:13px;color:#8C857B;opacity:.25;transition:opacity .2s}
+#hud:hover{opacity:1}
+#hud button{background:rgba(26,26,26,.85);border:1px solid #33302C;border-radius:999px;padding:8px 14px;color:#D8D3CB}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(13,13,13,.96);color:#D8D3CB;border-top:2px solid var(--cobre);padding:20px 28px 28px;font-size:17px;line-height:1.55;z-index:6;display:none}
+#notes.on{display:block}
+#notes h4{margin:0 0 8px;font-family:var(--f-mono);font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+#notes ul{margin:0;padding-left:20px}
+.note{display:none}
+/* ===== Aula 2 ===== */
+/* Escada do pedido à pergunta */
+.lad{display:flex;flex-direction:column;margin-top:50px}
+.lad-r{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center;padding:34px 0;border-top:1px solid var(--line);opacity:.16;transform:translateX(-14px);transition:opacity .45s,transform .45s}
+.lad-r.on{opacity:1;transform:none}
+.lad-r .lk{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+.lad-r .lk b{display:block;font-family:var(--f-display);font-size:56px;line-height:1;letter-spacing:0;margin-bottom:6px}
+.lad-r .lt{font-size:40px;line-height:1.3;color:var(--strong);font-weight:600}
+.lad-r .lt small{display:block;font-size:22px;font-weight:400;color:var(--soft);margin-top:6px}
+.lad-r .lq{font-size:22px;line-height:1.4;color:var(--soft);border-left:3px solid var(--line);padding-left:22px}
+
+/* Checklist "precisa de ML?" */
+.need{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;margin-top:50px;align-items:start}
+.rule1{background:var(--ink);color:var(--paper);border-radius:22px;padding:44px 48px}
+.rule1 .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:20px}
+.rule1 p.qt{font-size:46px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--paper)}
+.rule1 p.qt em{font-style:normal;color:var(--cobre)}
+.rule1 p.by{font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);margin-top:22px}
+.rule1 .heur{margin-top:34px;border-top:1px solid var(--rule-dark);padding-top:24px;font-size:24px;line-height:1.45;color:var(--on-dark)}
+.rule1 .heur b{color:var(--paper)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:34px 0;border-top:1px solid var(--line);font-size:34px;line-height:1.35;color:var(--strong)}
+.chk li::before{content:"?";width:44px;height:44px;border-radius:50%;border:2px solid var(--cobre);color:var(--cobre);display:grid;place-items:center;font-weight:700;font-size:24px}
+.chk li span{display:block;font-size:21px;color:var(--soft);margin-top:4px}
+
+/* Tabela de dados */
+.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:25px;margin-top:16px}
+.dt th{font-family:var(--f-mono);font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--soft);text-align:left;padding:14px 18px;border-bottom:2px solid var(--line);vertical-align:bottom;line-height:1.3}
+.dt td{padding:15px 18px;border-bottom:1px solid var(--line);color:var(--strong);font-family:var(--f-mono)}
+.dt .yc{background:var(--warm);color:var(--cobre-deep)}
+.dt th.yc{color:var(--cobre-deep)}
+.dt tr.hl td{background:rgba(196,98,45,.10)}
+.dt tr.hl td.yc{background:#FFE6D6}
+.brace{display:grid;grid-template-columns:1fr 290px;gap:0;margin-top:8px;font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+.brace div{border-top:3px solid var(--strong);padding-top:10px;margin-right:12px;color:var(--strong)}
+.brace div+div{border-color:var(--cobre);color:var(--cobre);margin-right:0}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+.parts div{border-top:2px solid var(--line);padding-top:16px}
+.parts b{display:block;font-size:30px;color:var(--strong);margin-bottom:6px}
+.parts b i{font-style:normal;font-family:var(--f-mono);color:var(--cobre);font-weight:500;margin-left:8px;font-size:24px}
+.parts p{font-size:22px;line-height:1.4}
+
+/* Feature ou não? */
+.cx{width:100%;border-collapse:separate;border-spacing:8px 0;margin-top:30px;table-layout:fixed}
+.cx th{padding:0;vertical-align:bottom}
+.cx th button{width:100%;height:124px;box-sizing:border-box;border:2px solid var(--rule-dark);background:var(--graphite);color:var(--paper);border-radius:14px 14px 0 0;font-size:21px;font-weight:600;line-height:1.25;padding:12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:all .3s}
+.cx th button i{font-style:normal;font-family:var(--f-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft)}
+.cx th button:hover{border-color:var(--on-dark-soft)}
+.cx td{background:var(--graphite);border-left:2px solid var(--rule-dark);border-right:2px solid var(--rule-dark);padding:12px 12px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark);transition:all .3s}
+.cx tr:last-child td{border-bottom:2px solid var(--rule-dark);border-radius:0 0 14px 14px}
+.cx .f button,.cx td.f{border-color:#7FA88F}
+.cx .f button i{color:#9CC7AC}
+.cx .y button{border-color:var(--cobre);background:var(--cobre)}
+.cx .y button i{color:var(--peach)}
+.cx td.y{border-color:var(--cobre);background:rgba(196,98,45,.22);color:var(--paper)}
+.cx .x button{border-color:#5C5850;color:var(--on-dark-soft)}
+.cx .x button i{color:#E07A45}
+.cx td.x{border-color:#5C5850;color:#5C5850;text-decoration:line-through}
+.cx-v{margin-top:28px;display:grid;grid-template-columns:360px 1fr auto;gap:30px;align-items:center;min-height:110px;border-top:1px solid var(--rule-dark);padding-top:22px}
+.cx-v .vv{font-family:var(--f-body);font-weight:700;font-size:40px;letter-spacing:-.02em;color:var(--cobre);line-height:1.1}
+.cx-v .vt{font-size:27px;line-height:1.4;color:var(--paper)}
+.cx-v .vt span{display:block;font-size:21px;color:var(--on-dark-soft);margin-top:4px}
+
+/* Casos reais */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
+.case{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:36px 40px;display:flex;flex-direction:column}
+.case .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.case h3{margin:0 0 16px;font-size:36px;line-height:1.12;color:var(--ink);letter-spacing:-.015em}
+.case p{font-size:26px;line-height:1.45}
+.case .st2{display:flex;align-items:baseline;gap:18px;margin:22px 0 4px;font-family:var(--f-display);font-weight:800;color:var(--cobre);font-size:62px;line-height:1}
+.case .st2 s{color:var(--on-light-soft);text-decoration-thickness:4px;font-size:48px}
+.case .st2 small{font-family:var(--f-body);font-weight:400;font-size:20px;color:var(--on-light-soft);line-height:1.3}
+.case .les{margin-top:auto;padding-top:22px;border-top:1px solid var(--line);font-size:26px;font-weight:600;color:var(--ink)}
+.case .les em{font-style:normal;color:var(--cobre)}
+
+/* Tipos de tarefa */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:46px}
+.kind{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 30px 28px;display:flex;flex-direction:column}
+.kind.reg{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+.kind .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.kind h3{margin:0;font-size:36px;color:var(--ink);letter-spacing:-.015em}
+.kind.reg h3{color:var(--paper)}
+.kind .what{font-size:23px;color:var(--on-light-soft);margin:6px 0 20px}
+.kind.reg .what{color:var(--on-dark-soft)}
+.kind .pic{height:120px;margin-bottom:20px}
+.kind ul{list-style:none;margin:0;padding:0;font-size:21px;line-height:1.35}
+.kind li{padding:9px 0;border-top:1px solid var(--line)}
+.kind.reg li{border-color:var(--rule-dark)}
+.kind .out{margin-top:auto;padding-top:18px;font-family:var(--f-mono);font-size:17px;color:var(--cobre-deep)}
+.kind.reg .out{color:#E07A45}
+
+/* Quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:40px}
+.qz{display:grid;grid-template-columns:52px 1fr 330px;align-items:center;gap:18px;padding:18px 22px;border-radius:16px;background:var(--graphite);border:1px solid var(--rule-dark);min-height:104px}
+.qz .n{font-family:var(--f-mono);font-size:22px;color:var(--on-dark-soft)}
+.qz .p{font-size:27px;line-height:1.3;color:var(--paper)}
+.qz .a{font-family:var(--f-mono);font-size:19px;line-height:1.35;color:var(--ink);background:var(--peach);border-radius:10px;padding:10px 14px;opacity:0;transform:scale(.92);transition:opacity .35s,transform .35s}
+.qz .a b{display:block;font-family:var(--f-body);font-size:23px;font-weight:700}
+.qz.rev .a{opacity:1;transform:none}
+.qz.rev{border-color:#4A4540}
+.qz.tricky .a{background:var(--cobre);color:#fff}
+
+/* Canvas: mesma base, duas tarefas */
+.rc{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:40px;align-items:start}
+.rc canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.rc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:8px}
+.rc-side .bigv{font-family:var(--f-mono);font-size:72px;color:var(--cobre);line-height:1.05}
+.rc-side p{font-size:25px;line-height:1.45;color:var(--on-dark)}
+.rc-side p b{color:var(--paper)}
+.rc-side .blk{border-top:1px solid var(--rule-dark);padding-top:18px;margin-top:24px}
+
+/* Métricas */
+.lvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:46px}
+.lvl .card{padding:34px 36px;display:flex;flex-direction:column}
+.lvl .card h3{font-size:32px}
+.lvl .card p{font-size:26px}
+.lvl .card .eg{margin-top:auto;padding-top:20px;font-family:var(--f-mono);font-size:19px;line-height:1.45;color:var(--cobre-deep);border-top:1px solid var(--line)}
+.lvl .card.hot .eg{color:var(--cobre-deep)}
+.fm{font-family:var(--f-mono);font-size:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 14px;color:var(--ink)}
+
+/* Grade de 100 pontos */
+.acc{display:grid;grid-template-columns:640px 1fr;gap:90px;margin-top:40px;align-items:start}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:14px;width:640px}
+.grid100 i{display:block;aspect-ratio:1;border-radius:50%;background:#4A4540;transition:background .25s}
+.grid100 i.pos{background:var(--cobre)}
+.acc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.acc-side .bigv{font-family:var(--f-display);font-weight:800;font-size:150px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.acc-side .bigv.bad{color:var(--cobre)}
+.acc-side .row2{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.acc-side p{font-size:26px;line-height:1.45;color:var(--on-dark)}
+.acc-side .ctl label span:last-child{color:var(--cobre)}
+.lg{display:flex;gap:30px;margin-top:22px;font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft)}
+.lg span{display:flex;align-items:center;gap:10px}
+.lg i{width:18px;height:18px;border-radius:50%;display:inline-block;background:#4A4540}
+.lg i.pos{background:var(--cobre)}
+.lg i.ring{background:transparent;border:3px solid var(--paper)}
+
+/* Limiar */
+.thr{display:grid;grid-template-columns:1120px minmax(0,1fr);gap:60px;margin-top:30px;align-items:start}
+.thr svg{display:block;background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+.thr-side .cnt{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.thr-side .cnt div{border-top:2px solid var(--rule-dark);padding-top:12px}
+.thr-side .cnt b{display:block;font-family:var(--f-mono);font-weight:500;font-size:60px;color:var(--paper);line-height:1.05}
+.thr-side .cnt div.hot b{color:var(--cobre)}
+.thr-side .cnt span{font-size:20px;line-height:1.3;color:var(--on-dark-soft)}
+.thr-side .pres{margin-top:26px}
+.thr-side .pres p{font-size:21px;line-height:1.4;color:var(--on-dark-soft);margin-top:6px}
+
+/* Zillow */
+.zs{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:56px}
+.zs div{border-top:3px solid var(--cobre);padding-top:22px}
+.zs b{display:block;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:76px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.zs p{font-size:24px;line-height:1.4;margin-top:14px}
+.zl{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:56px}
+.zl p{font-size:27px;line-height:1.45}
+.zl p strong{color:var(--paper)}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.ficha .col h4{margin:0 0 10px;font-family:var(--f-display);font-size:40px;color:var(--cobre);display:flex;align-items:baseline;gap:14px}
+.ficha .col h4 span{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);font-weight:400}
+.ficha .fl{font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);margin:14px 0 6px}
+.ficha .slot{min-height:76px;font-size:21px;padding:14px 18px;border-radius:12px}
+.formula{font-family:var(--f-mono);font-size:34px;color:var(--paper);background:var(--graphite);border:1px solid var(--rule-dark);border-radius:16px;padding:22px 30px;margin-top:30px;display:inline-block}
+.formula em{font-style:normal;color:var(--cobre)}
+
+/* ===== Aula 2 ===== */
+/* Escada do pedido à pergunta */
+.lad{display:flex;flex-direction:column;margin-top:50px}
+.lad-r{display:grid;grid-template-columns:300px 1fr 330px;gap:40px;align-items:center;padding:26px 0;border-top:1px solid var(--line);opacity:.16;transform:translateX(-14px);transition:opacity .45s,transform .45s}
+.lad-r.on{opacity:1;transform:none}
+.lad-r .lk{font-family:var(--f-mono);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre)}
+.lad-r .lk b{display:block;font-family:var(--f-display);font-size:56px;line-height:1;letter-spacing:0;margin-bottom:6px}
+.lad-r .lt{font-size:34px;line-height:1.3;color:var(--strong);font-weight:600}
+.lad-r .lt small{display:block;font-size:22px;font-weight:400;color:var(--soft);margin-top:6px}
+.lad-r .lq{font-size:22px;line-height:1.4;color:var(--soft);border-left:3px solid var(--line);padding-left:22px}
+
+/* Checklist "precisa de ML?" */
+.need{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;margin-top:50px;align-items:start}
+.rule1{background:var(--ink);color:var(--paper);border-radius:22px;padding:44px 48px}
+.rule1 .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:20px}
+.rule1 p.qt{font-size:46px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--paper)}
+.rule1 p.qt em{font-style:normal;color:var(--cobre)}
+.rule1 p.by{font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);margin-top:22px}
+.rule1 .heur{margin-top:34px;border-top:1px solid var(--rule-dark);padding-top:24px;font-size:24px;line-height:1.45;color:var(--on-dark)}
+.rule1 .heur b{color:var(--paper)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);font-size:29px;line-height:1.35;color:var(--strong)}
+.chk li::before{content:"?";width:44px;height:44px;border-radius:50%;border:2px solid var(--cobre);color:var(--cobre);display:grid;place-items:center;font-weight:700;font-size:24px}
+.chk li span{display:block;font-size:21px;color:var(--soft);margin-top:4px}
+
+/* Tabela de dados */
+.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:25px;margin-top:16px}
+.dt th{font-family:var(--f-mono);font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--soft);text-align:left;padding:14px 18px;border-bottom:2px solid var(--line);vertical-align:bottom;line-height:1.3}
+.dt td{padding:15px 18px;border-bottom:1px solid var(--line);color:var(--strong);font-family:var(--f-mono)}
+.dt .yc{background:var(--warm);color:var(--cobre-deep)}
+.dt th.yc{color:var(--cobre-deep)}
+.dt tr.hl td{background:rgba(196,98,45,.10)}
+.dt tr.hl td.yc{background:#FFE6D6}
+.brace{display:grid;grid-template-columns:1fr 290px;gap:0;margin-top:8px;font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+.brace div{border-top:3px solid var(--strong);padding-top:10px;margin-right:12px;color:var(--strong)}
+.brace div+div{border-color:var(--cobre);color:var(--cobre);margin-right:0}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+.parts div{border-top:2px solid var(--line);padding-top:16px}
+.parts b{display:block;font-size:30px;color:var(--strong);margin-bottom:6px}
+.parts b i{font-style:normal;font-family:var(--f-mono);color:var(--cobre);font-weight:500;margin-left:8px;font-size:24px}
+.parts p{font-size:22px;line-height:1.4}
+
+/* Feature ou não? */
+.cx{width:100%;border-collapse:separate;border-spacing:8px 0;margin-top:30px;table-layout:fixed}
+.cx th{padding:0;vertical-align:bottom}
+.cx th button{width:100%;height:124px;box-sizing:border-box;border:2px solid var(--rule-dark);background:var(--graphite);color:var(--paper);border-radius:14px 14px 0 0;font-size:21px;font-weight:600;line-height:1.25;padding:12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:all .3s}
+.cx th button i{font-style:normal;font-family:var(--f-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft)}
+.cx th button:hover{border-color:var(--on-dark-soft)}
+.cx td{background:var(--graphite);border-left:2px solid var(--rule-dark);border-right:2px solid var(--rule-dark);padding:12px 12px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark);transition:all .3s}
+.cx tr:last-child td{border-bottom:2px solid var(--rule-dark);border-radius:0 0 14px 14px}
+.cx .f button,.cx td.f{border-color:#7FA88F}
+.cx .f button i{color:#9CC7AC}
+.cx .y button{border-color:var(--cobre);background:var(--cobre)}
+.cx .y button i{color:var(--peach)}
+.cx td.y{border-color:var(--cobre);background:rgba(196,98,45,.22);color:var(--paper)}
+.cx .x button{border-color:#5C5850;color:var(--on-dark-soft)}
+.cx .x button i{color:#E07A45}
+.cx td.x{border-color:#5C5850;color:#5C5850;text-decoration:line-through}
+.cx-v{margin-top:28px;display:grid;grid-template-columns:360px 1fr auto;gap:30px;align-items:center;min-height:110px;border-top:1px solid var(--rule-dark);padding-top:22px}
+.cx-v .vv{font-family:var(--f-body);font-weight:700;font-size:40px;letter-spacing:-.02em;color:var(--cobre);line-height:1.1}
+.cx-v .vt{font-size:27px;line-height:1.4;color:var(--paper)}
+.cx-v .vt span{display:block;font-size:21px;color:var(--on-dark-soft);margin-top:4px}
+
+/* Casos reais */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
+.case{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:36px 40px;display:flex;flex-direction:column}
+.case .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:14px}
+.case h3{margin:0 0 16px;font-size:36px;line-height:1.12;color:var(--ink);letter-spacing:-.015em}
+.case p{font-size:23px;line-height:1.45}
+.case .st2{display:flex;align-items:baseline;gap:18px;margin:22px 0 4px;font-family:var(--f-display);font-weight:800;color:var(--cobre);font-size:62px;line-height:1}
+.case .st2 s{color:var(--on-light-soft);text-decoration-thickness:4px;font-size:48px}
+.case .st2 small{font-family:var(--f-body);font-weight:400;font-size:20px;color:var(--on-light-soft);line-height:1.3}
+.case .les{margin-top:auto;padding-top:22px;border-top:1px solid var(--line);font-size:26px;font-weight:600;color:var(--ink)}
+.case .les em{font-style:normal;color:var(--cobre)}
+
+/* Tipos de tarefa */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:46px}
+.kind{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 30px 28px;display:flex;flex-direction:column}
+.kind.reg{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+.kind .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.kind h3{margin:0;font-size:36px;color:var(--ink);letter-spacing:-.015em}
+.kind.reg h3{color:var(--paper)}
+.kind .what{font-size:23px;color:var(--on-light-soft);margin:6px 0 20px}
+.kind.reg .what{color:var(--on-dark-soft)}
+.kind .pic{height:120px;margin-bottom:20px}
+.kind ul{list-style:none;margin:0;padding:0;font-size:21px;line-height:1.35}
+.kind li{padding:9px 0;border-top:1px solid var(--line)}
+.kind.reg li{border-color:var(--rule-dark)}
+.kind .out{margin-top:auto;padding-top:18px;font-family:var(--f-mono);font-size:17px;color:var(--cobre-deep)}
+.kind.reg .out{color:#E07A45}
+
+/* Quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:40px}
+.qz{display:grid;grid-template-columns:52px 1fr 330px;align-items:center;gap:18px;padding:18px 22px;border-radius:16px;background:var(--graphite);border:1px solid var(--rule-dark);min-height:104px}
+.qz .n{font-family:var(--f-mono);font-size:22px;color:var(--on-dark-soft)}
+.qz .p{font-size:27px;line-height:1.3;color:var(--paper)}
+.qz .a{font-family:var(--f-mono);font-size:19px;line-height:1.35;color:var(--ink);background:var(--peach);border-radius:10px;padding:10px 14px;opacity:0;transform:scale(.92);transition:opacity .35s,transform .35s}
+.qz .a b{display:block;font-family:var(--f-body);font-size:23px;font-weight:700}
+.qz.rev .a{opacity:1;transform:none}
+.qz.rev{border-color:#4A4540}
+.qz.tricky .a{background:var(--cobre);color:#fff}
+
+/* Canvas: mesma base, duas tarefas */
+.rc{display:grid;grid-template-columns:1000px 1fr;gap:64px;margin-top:40px;align-items:start}
+.rc canvas{width:1000px;height:600px;background:var(--graphite);border-radius:20px;border:1px solid var(--line)}
+.rc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:8px}
+.rc-side .bigv{font-family:var(--f-mono);font-size:72px;color:var(--cobre);line-height:1.05}
+.rc-side p{font-size:25px;line-height:1.45;color:var(--on-dark)}
+.rc-side p b{color:var(--paper)}
+.rc-side .blk{border-top:1px solid var(--rule-dark);padding-top:18px;margin-top:24px}
+
+/* Métricas */
+.lvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:46px}
+.lvl .card{padding:34px 36px;display:flex;flex-direction:column}
+.lvl .card h3{font-size:32px}
+.lvl .card p{font-size:23px}
+.lvl .card .eg{margin-top:auto;padding-top:20px;font-family:var(--f-mono);font-size:19px;line-height:1.45;color:var(--cobre-deep);border-top:1px solid var(--line)}
+.lvl .card.hot .eg{color:var(--cobre-deep)}
+.fm{font-family:var(--f-mono);font-size:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 14px;color:var(--ink)}
+
+/* Grade de 100 pontos */
+.acc{display:grid;grid-template-columns:640px 1fr;gap:90px;margin-top:40px;align-items:start}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:14px;width:640px}
+.grid100 i{display:block;aspect-ratio:1;border-radius:50%;background:#4A4540;transition:background .25s}
+.grid100 i.pos{background:var(--cobre)}
+.acc-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.acc-side .bigv{font-family:var(--f-display);font-weight:800;font-size:150px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.acc-side .bigv.bad{color:var(--cobre)}
+.acc-side .row2{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.acc-side p{font-size:26px;line-height:1.45;color:var(--on-dark)}
+.acc-side .ctl label span:last-child{color:var(--cobre)}
+.lg{display:flex;gap:30px;margin-top:22px;font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft)}
+.lg span{display:flex;align-items:center;gap:10px}
+.lg i{width:18px;height:18px;border-radius:50%;display:inline-block;background:#4A4540}
+.lg i.pos{background:var(--cobre)}
+.lg i.ring{background:transparent;border:3px solid var(--paper)}
+
+/* Limiar */
+.thr{display:grid;grid-template-columns:1120px minmax(0,1fr);gap:60px;margin-top:30px;align-items:start}
+.thr svg{display:block;background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+.thr-side .cnt{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.thr-side .cnt div{border-top:2px solid var(--rule-dark);padding-top:12px}
+.thr-side .cnt b{display:block;font-family:var(--f-mono);font-weight:500;font-size:60px;color:var(--paper);line-height:1.05}
+.thr-side .cnt div.hot b{color:var(--cobre)}
+.thr-side .cnt span{font-size:20px;line-height:1.3;color:var(--on-dark-soft)}
+.thr-side .pres{margin-top:26px}
+.thr-side .pres p{font-size:21px;line-height:1.4;color:var(--on-dark-soft);margin-top:6px}
+
+/* Zillow */
+.zs{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:56px}
+.zs div{border-top:3px solid var(--cobre);padding-top:22px}
+.zs b{display:block;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:76px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.zs p{font-size:24px;line-height:1.4;margin-top:14px}
+.zl{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:56px}
+.zl p{font-size:27px;line-height:1.45}
+.zl p strong{color:var(--paper)}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.ficha .col h4{margin:0 0 10px;font-family:var(--f-display);font-size:40px;color:var(--cobre);display:flex;align-items:baseline;gap:14px}
+.ficha .col h4 span{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);font-weight:400}
+.ficha .fl{font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);margin:14px 0 6px}
+.ficha .slot{min-height:76px;font-size:21px;padding:14px 18px;border-radius:12px}
+.formula{font-family:var(--f-mono);font-size:34px;color:var(--paper);background:var(--graphite);border:1px solid var(--rule-dark);border-radius:16px;padding:22px 30px;margin-top:30px;display:inline-block}
+.formula em{font-style:normal;color:var(--cobre)}
+
+
+/* ===== Visão computacional ===== */
+.px{display:grid;grid-template-columns:560px 520px 1fr;gap:50px;margin-top:36px;align-items:start}
+.px-photo{position:relative}
+.px-photo img{width:560px;height:560px;border-radius:18px;display:block;background:#000}
+.px-photo canvas{position:absolute;left:0;top:0;width:560px;height:560px;cursor:crosshair;touch-action:none}
+.px-tag{position:absolute;left:14px;bottom:14px;font-family:var(--f-mono);font-size:16px;color:#fff;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px}
+.px-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:520px;height:520px;background:#000;border:2px solid var(--paper);border-radius:8px;overflow:hidden}
+.px-grid i{display:flex;flex-direction:column;justify-content:center;align-items:center;font-style:normal;font-family:var(--f-mono);font-size:13px;line-height:1.15}
+.px-cap{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft);margin-top:12px}
+.px-side{display:flex;flex-direction:column;gap:14px}
+.px-side div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.px-side .lbl{font-family:var(--f-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:4px}
+.px-side .hot .lbl{color:var(--cobre)}
+.px-side p{font-size:23px;line-height:1.4;color:var(--paper)}
+.px-side b{color:var(--cobre);font-weight:600}
+.cx td .thumb{object-fit:cover;background:#000;display:block;height:84px;width:140px;border-radius:8px;transition:opacity .3s}
+.cx td.x .thumb{opacity:.3}
+.kd{display:grid;grid-template-columns:1000px 1fr;gap:60px;margin-top:34px;align-items:start}
+.kd-fig{position:relative}
+.kd-fig canvas{width:1000px;height:620px;border-radius:20px;display:block;border:1px solid var(--line)}
+.kd-new{position:absolute;right:6px;bottom:4px;background:rgba(13,13,13,.75)!important}
+.kd-side .lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:14px}
+.kd-out{min-height:250px}
+.kd-bar{display:grid;grid-template-columns:200px 1fr 70px;gap:14px;align-items:center;font-size:22px;color:var(--paper);height:44px}
+.kd-bar i{display:block;height:14px;border-radius:7px;background:#4A4540;position:relative;overflow:hidden}
+.kd-bar i b{position:absolute;left:0;top:0;bottom:0;background:var(--cobre);border-radius:7px}
+.kd-bar span:last-child{font-family:var(--f-mono);font-size:19px;text-align:right;color:var(--on-dark-soft)}
+.kd-bar.top span{color:var(--paper);font-weight:600}
+.kd-big{font-family:var(--f-mono);font-size:80px;color:var(--cobre);line-height:1}
+.kd-band{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:20px;font-size:20px}
+.kd-band span{padding:6px 12px;border-radius:8px;color:var(--on-dark-soft);border:1px solid var(--rule-dark)}
+.kd-band span.on{background:var(--cobre);border-color:var(--cobre);color:#fff;font-weight:600}
+.kd-box{font-family:var(--f-mono);font-size:19px;line-height:1.7;color:var(--paper)}
+.kd-box em{font-style:normal;color:var(--on-dark-soft)}
+.kd-p{font-size:24px;line-height:1.45;color:var(--on-dark);margin-top:22px;border-top:1px solid var(--rule-dark);padding-top:18px}
+.kd-p b{color:var(--paper)}
+.kd-u{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft);margin-top:14px;line-height:1.5}
+.lg i.ok{background:#3E6B45}
+.leaves100{display:block}
+
+
+/* ===== Aprofundamento ===== */
+pre.code{margin:0;background:#000;border:1px solid var(--rule-dark);border-radius:16px;padding:30px 30px;font-family:var(--f-mono);font-size:21px;line-height:1.75;color:var(--paper);white-space:pre;overflow:hidden}
+pre.code .c{color:var(--on-dark-soft)}
+pre.code .s{color:#E07A45}
+.shapes{display:flex;flex-direction:column;gap:30px}
+.shapes div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.shapes b{font-family:var(--f-mono);font-weight:500;font-size:26px;color:var(--cobre)}
+.shapes p{font-size:26px;line-height:1.42;margin-top:4px}
+.shapes strong{color:var(--paper)}
+.shapes .hot{border-top:2px solid var(--cobre)}
+.mx{display:flex;flex-direction:column;margin-top:36px}
+.mx-r{display:grid;grid-template-columns:220px 1fr;gap:30px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}
+.mx-k{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block}
+.mx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:36px;color:var(--strong);line-height:1.3;margin:0}
+.mx-f b{color:var(--cobre);font-weight:600}
+.mx-t{font-size:23px;line-height:1.4;color:var(--soft)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:44px}
+.units .card{padding:32px 34px;display:flex;flex-direction:column}
+.units .card h3{font-family:var(--f-mono);font-weight:500;font-size:28px}
+.units .card p{font-size:27px}
+.units .eg{margin-top:auto;padding-top:16px;font-family:var(--f-mono);font-size:19px;color:var(--cobre-deep)}
+.res{display:grid;grid-template-columns:560px 560px 1fr;gap:40px;margin-top:36px;align-items:start}
+.res-fig{position:relative}
+.res-fig canvas{width:560px;height:560px;border-radius:18px;display:block;background:#000;image-rendering:pixelated}
+.res-side .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:6px}
+.res-side .bigv{font-family:var(--f-mono);font-size:64px;color:var(--cobre);line-height:1.05}
+.res-side p{font-size:23px;line-height:1.45;color:var(--on-dark)}
+.res-side .ctl label span:last-child{color:var(--cobre)}
+.kp{display:grid;grid-template-columns:640px 1fr;gap:70px;margin-top:40px;align-items:start}
+.kt{border-collapse:collapse;font-size:26px;width:100%}
+.kt th{font-family:var(--f-mono);font-weight:400;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-light-soft);padding:12px 16px;text-align:left}
+.kt td{font-family:var(--f-mono);font-size:44px;color:var(--ink);text-align:center;padding:22px;border:2px solid var(--rule-light);background:var(--white)}
+.kt td.ag{background:var(--warm);color:var(--cobre-deep);border-color:var(--peach)}
+.kp-m{display:flex;flex-direction:column;gap:18px}
+.kp-m>div{border-top:1px solid var(--line);padding-top:14px}
+.kp-m>div.hot{border-top:3px solid var(--cobre)}
+.kp-m .mx-f{font-size:32px;margin-top:6px}
+.kp-m .mx-t{font-size:21px;margin-top:4px}
+.yt{width:100%;border-collapse:collapse;margin-top:40px;font-size:26px}
+.yt th{font-family:var(--f-mono);font-weight:400;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-light-soft);text-align:left;padding:12px 16px;border-bottom:2px solid var(--ink)}
+.yt td{padding:22px 16px;border-bottom:1px solid var(--line);color:var(--on-light);vertical-align:middle}
+.yt td b{color:var(--ink)}
+.yt td.m{font-family:var(--f-mono);font-size:20px;color:var(--cobre-deep)}
+.smx{display:grid;grid-template-columns:560px 1fr 1fr;gap:50px;margin-top:40px;align-items:start}
+.smx .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:14px}
+.sm-row{display:grid;grid-template-columns:150px 1fr 70px;gap:14px;align-items:center;height:62px;font-size:21px;color:var(--paper)}
+.sm-row span:last-child{font-family:var(--f-mono);font-size:20px;color:var(--cobre);text-align:right}
+.sm-f{font-size:28px!important;color:var(--paper)!important;margin-bottom:16px!important;min-height:50px}
+.sm-s{font-family:var(--f-mono);font-size:22px;color:var(--cobre);margin-top:16px;border-top:1px solid var(--rule-dark);padding-top:12px}
+.sm-out .kd-bar{height:62px}
+.ord{display:grid;grid-template-columns:1fr 1fr 1fr 360px;gap:26px;margin-top:40px;align-items:stretch}
+.ord .card{padding:30px 30px;display:flex;flex-direction:column}
+.ord .card h3{font-size:30px}
+.ord .card p{font-size:25px}
+.ord .eg{margin-top:auto;padding-top:16px;font-family:var(--f-mono);font-size:18px;color:var(--cobre-deep)}
+.qwk .lbl{font-family:var(--f-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:10px}
+.ppv{display:grid;grid-template-columns:1000px 1fr;gap:70px;margin-top:40px;align-items:start}
+.ppv-bar{display:flex;height:90px;border-radius:14px;overflow:hidden;gap:3px}
+.ppv-bar div{transition:flex-grow .3s}
+#ppv-tp{background:var(--cobre)}#ppv-fp{background:#8C857B}
+.ppv-t{width:100%;border-collapse:collapse;margin-top:30px;font-size:24px}
+.ppv-t th{font-family:var(--f-mono);font-weight:400;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-soft);text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule-dark)}
+.ppv-t td{font-family:var(--f-mono);font-size:40px;color:var(--paper);padding:14px 16px;border-bottom:1px solid var(--rule-dark)}
+.ppv-t td.hot{color:var(--cobre)}
+#s-ppv .mx-f,#s-cost .mx-f{color:var(--paper)}
+.cost{display:grid;grid-template-columns:1fr 860px;gap:60px;margin-top:40px;align-items:start}
+.cost .mx-f{font-size:27px;white-space:nowrap}
+.cost p{font-size:24px;line-height:1.45}
+.cost svg{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+
+
+/* RGB em três canais */
+.rgb{display:grid;grid-template-columns:460px 1fr;gap:56px;margin-top:24px;align-items:start}
+.rgb-photo img,.rgb-photo canvas{width:460px!important;height:460px!important}
+.rgb-l{display:block;font-family:var(--f-mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft);margin-bottom:10px}
+.rgb-l.r{color:#FF6B5E}.rgb-l.g{color:#5FD38A}.rgb-l.b{color:#6FA8FF}
+.rgb-g{display:grid;grid-template-columns:repeat(6,48px);grid-auto-rows:34px;gap:3px;background:#000;border:2px solid #000;border-radius:8px;overflow:hidden;width:max-content}
+.rgb-g i{display:grid;place-items:center;font-style:normal;font-family:var(--f-mono);font-size:16px;cursor:crosshair;transition:outline .1s;outline:3px solid transparent;outline-offset:-3px}
+.rgb-g i.on{outline-color:#fff}
+.rgb-c{grid-template-columns:repeat(6,40px);grid-auto-rows:40px}
+.rgb-top{display:grid;grid-template-columns:auto 50px 1fr;align-items:center;gap:20px}
+.rgb-eq,.rgb-op{font-family:var(--f-mono);font-size:44px;color:var(--on-dark-soft);text-align:center}
+.rgb-op{align-self:center;padding-top:26px}
+.rgb-sel{border-left:1px solid var(--rule-dark);padding-left:30px}
+.rgb-sw{display:flex;align-items:center;gap:20px;margin-bottom:14px}
+.rgb-sw i{width:74px;height:74px;border-radius:12px;border:2px solid #fff;display:block}
+.rgb-tri{font-family:var(--f-mono);font-size:34px;color:var(--paper)}
+.rgb-bar{display:grid;grid-template-columns:28px 1fr 60px;gap:14px;align-items:center;height:36px;font-family:var(--f-mono);font-size:22px}
+.rgb-bar i{height:16px;border-radius:8px;background:#26241F;position:relative;overflow:hidden}
+.rgb-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .15s}
+.rgb-bar em{font-style:normal;text-align:right;color:var(--paper)}
+.rgb-bar.r span{color:#FF6B5E}.rgb-bar.r b{background:#E5483B}
+.rgb-bar.g span{color:#5FD38A}.rgb-bar.g b{background:#2FAF63}
+.rgb-bar.b span{color:#6FA8FF}.rgb-bar.b b{background:#3A7BE0}
+.rgb-hint{font-family:var(--f-mono);font-size:15px;color:var(--on-dark-soft);margin-top:10px}
+.rgb-ch{display:grid;grid-template-columns:auto 40px auto 40px auto;align-items:start;gap:10px;margin-top:18px}
+.rgb-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:18px}
+.rgb-parts div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.rgb-parts div.hot{border-top-color:var(--cobre)}
+.rgb-parts .lbl{font-family:var(--f-mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);display:block;margin-bottom:4px}
+.rgb-parts .hot .lbl{color:var(--cobre)}
+.rgb-parts p{font-size:20px;line-height:1.4;color:var(--paper)}
+.rgb-parts b{color:var(--cobre);font-weight:600}
+.cx td{overflow-wrap:anywhere;font-size:19px;line-height:1.35}
+.rgb-line{margin-top:30px;font-size:30px;color:var(--on-dark);border-top:1px solid var(--rule-dark);padding-top:22px}
+.rgb-line b{color:var(--cobre);font-weight:600}
+.rgb2{display:grid;grid-template-columns:440px 1fr;gap:50px;margin-top:40px;align-items:start}
+.rgb2 .rgb-photo img,.rgb2 .rgb-photo canvas{width:440px!important;height:440px!important}
+.rgb2 .rgb-ch{margin-top:0;grid-template-columns:auto 36px auto 36px auto;gap:6px}
+.rgb2 .rgb-g{grid-template-columns:repeat(6,54px);grid-auto-rows:52px}
+.rgb2 .rgb-g i{font-size:18px}
+.rgb2 .rgb-l{font-size:20px;margin-bottom:14px}
+.rgb2 .rgb-op{padding-top:150px}
+.rgb-pick{display:flex;align-items:center;gap:16px;margin-top:30px;font-family:var(--f-mono);font-size:24px;color:var(--on-dark-soft)}
+.rgb-pick i{width:40px;height:40px;border-radius:8px;border:2px solid #fff;display:inline-block}
+.rgb-pick b{color:var(--paper);font-weight:500}
+
+/* Escada de tensores */
+.ten-cap{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:10px}
+.ten-cap div{border-top:2px solid var(--rule-dark);padding-top:14px;transition:opacity .4s}
+.ten-cap div.hot{border-top-color:var(--cobre)}
+.ten-cap b{display:block;font-size:30px;color:var(--paper);font-weight:600}
+.ten-cap .sh{display:block;font-family:var(--f-mono);font-size:24px;color:var(--cobre);margin:6px 0 8px}
+.ten-cap p{font-size:21px;line-height:1.35;color:var(--on-dark-soft)}
+.ten-mem{margin-top:34px;font-family:var(--f-mono);font-size:21px;color:var(--on-dark-soft);transition:opacity .4s}
+.ten-mem b{color:var(--paper);font-weight:500}
+#ten-svg g.st{transition:opacity .4s}
+.cs2 .case h3{font-size:38px;margin-bottom:28px}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:18px}
+.cmp>div{background:var(--paper);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.cmp b{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--on-light-soft)}
+.cmp small{font-size:20px;line-height:1.3;color:var(--on-light-soft)}
+.cmp .hi{background:rgba(196,98,45,.12)}
+.cmp .hi b{color:var(--cobre)}
+.cmp .ar{align-self:center;font-size:40px;color:var(--cobre)}
+.cs2 .cap{margin:16px 0 0;font-family:var(--f-mono);font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-light-soft)}
+.cs2 .les{margin-top:28px}
+.o2-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:40px}
+.o2-scale span{padding:14px 18px;font-family:var(--f-mono);font-size:19px;color:#fff;border-radius:10px}
+.o2-scale span:nth-child(1){background:#E9B898;color:var(--ink)}
+.o2-scale span:nth-child(2){background:#DC9466;color:var(--ink)}
+.o2-scale span:nth-child(3){background:#C4622D}
+.o2-scale span:nth-child(4){background:#9C4A1F}
+.o2-scale span:nth-child(5){background:#6E3314}
+.o2{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.o2-c{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:30px 34px;display:flex;flex-direction:column}
+.o2-c.hot{background:rgba(196,98,45,.10);border-color:var(--cobre)}
+.o2-c .lbl{font-family:var(--f-mono);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);margin-bottom:12px}
+.o2-c h3{margin:0;font-size:34px;line-height:1.15;color:var(--ink);letter-spacing:-.015em}
+.o2-d{margin:16px 0 0;font-family:var(--f-mono);font-size:21px;color:var(--on-light-soft)}
+.o2-v{margin:auto 0 0;padding-top:28px;font-size:25px;line-height:1.35;font-weight:600;color:var(--ink)}
+.o2-v.no{color:#A33A1A}
+.o2-v.ok{color:var(--cobre-deep)}
+.thr-side .pres{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.thr-side .pres .btn{margin:0;width:100%;padding:12px 10px;font-size:18px;white-space:nowrap;text-align:center}
+.tl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:36px;align-items:stretch;margin-top:48px}
+.tl-c{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:22px;padding:34px 40px}
+.tl-c.hot{border-color:var(--cobre);background:rgba(196,98,45,.14)}
+.tl-c .lbl{display:block;font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft);margin-bottom:18px}
+.tl-c.hot .lbl{color:var(--cobre)}
+.tl-c ul{list-style:none;margin:0;padding:0}
+.tl-c li{font-size:30px;line-height:1.3;color:var(--paper);padding:12px 0;border-top:1px solid var(--rule-dark)}
+.tl-c li:first-child{border-top:0;padding-top:0}
+.tl-c li b{color:var(--cobre)}
+.tl-ar{align-self:center;font-size:56px;color:var(--cobre)}
+.tl-les{margin-top:48px;font-size:34px;line-height:1.35;color:var(--paper);max-width:1600px}
+.tl-les em{font-style:normal;color:var(--cobre)}
+
+/* ===== Base v2 compartilhada (aulas 3+) ===== */
+/* Revelação progressiva genérica: em slides com data-steps, .rv aparece quando o passo >= índice */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.rv.on{opacity:1;transform:none}
+
+/* ===== Aula 6 ===== */
+/* Rótulos genéricos da aula 6 */
+.a6-lbl{font-family:var(--f-mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobre);display:block;margin-bottom:10px}
+.dark .a6-lbl.s,.a6-lbl.s{color:var(--soft)}
+.a6-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;color:var(--strong);line-height:1.3}
+.a6-f b{color:var(--cobre);font-weight:600}
+.a6-m{font-family:var(--f-mono)}
+
+/* Retomada: perceptron */
+.a6-rec{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:70px;align-items:start}
+.a6-rec .a6-f{font-size:54px}
+.a6-rec ul{list-style:none;margin:28px 0 0;padding:0}
+.a6-rec li{font-size:28px;line-height:1.4;padding:18px 0;border-top:1px solid var(--line)}
+.a6-rec li b{font-family:var(--f-mono);color:var(--cobre);font-weight:500;margin-right:14px}
+.a6-num{font-family:var(--f-mono);font-size:30px;line-height:1.8;color:var(--on-light);background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 36px}
+.a6-num .k{color:var(--cobre-deep)}
+.a6-num .r{color:var(--ink);font-weight:500}
+
+/* Vetor: lista e seta */
+.a6-vec{display:grid;grid-template-columns:620px 1fr;gap:80px;margin-top:50px;align-items:center}
+.a6-col{display:inline-flex;flex-direction:column;border-left:4px solid var(--strong);border-right:4px solid var(--strong);border-radius:14px;padding:6px 0}
+.a6-col span{font-family:var(--f-mono);font-size:44px;color:var(--strong);padding:12px 48px;text-align:center}
+.a6-vrow{display:flex;align-items:center;gap:36px}
+.a6-vrow .nm{display:flex;flex-direction:column;gap:46px;font-size:24px;color:var(--soft)}
+.a6-vec svg{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px}
+
+/* Produto escalar: widget */
+.a6-dotw{display:grid;grid-template-columns:900px 1fr;gap:64px;margin-top:30px;align-items:start}
+#a6-dsvg{background:var(--graphite);border:1px solid var(--rule-dark);border-radius:20px;touch-action:none;display:block}
+#a6-dsvg .h{cursor:grab}
+.a6-side .row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.a6-side .row>div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.a6-side b.v{display:block;font-family:var(--f-mono);font-weight:500;font-size:40px;color:var(--paper)}
+.a6-side b.v.hot{color:var(--cobre)}
+.a6-side .big{font-family:var(--f-mono);font-size:84px;line-height:1;color:var(--cobre);margin:4px 0 6px}
+.a6-side .calc{font-family:var(--f-mono);font-size:24px;color:var(--on-dark);margin-bottom:24px}
+.a6-side p{font-size:24px;line-height:1.45}
+.a6-side .verd{font-size:28px;font-weight:600;color:var(--paper);min-height:42px;margin-bottom:18px}
+.a6-side .pres{display:flex;flex-wrap:wrap}
+
+/* Três leituras do produto escalar */
+.a6-three{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:56px}
+.a6-three .card{display:flex;flex-direction:column;padding:36px}
+.a6-three .a6-f{font-size:36px;margin:8px 0 18px}
+.a6-three p{font-size:25px}
+.a6-three .eg{margin-top:auto;padding-top:18px;font-family:var(--f-mono);font-size:19px;color:var(--cobre-deep);line-height:1.5}
+
+/* Neurônio → camada */
+.a6-lay{display:grid;grid-template-columns:820px 1fr;gap:70px;margin-top:30px;align-items:center}
+#a6-lsvg{display:block}
+#a6-lsvg .nr{transition:opacity .3s}
+.a6-W{border-collapse:separate;border-spacing:8px;font-family:var(--f-mono);font-size:36px}
+.a6-W td{width:150px;height:84px;text-align:center;background:var(--graphite);border:2px solid var(--rule-dark);border-radius:12px;color:var(--on-dark-soft);transition:all .3s}
+.a6-W td.on{color:var(--paper);border-color:var(--rule-dark)}
+.a6-W td.cur{border-color:var(--cobre);color:var(--paper);background:rgba(196,98,45,.18)}
+.a6-W th{font-weight:400;font-size:18px;letter-spacing:.1em;color:var(--on-dark-soft);padding:4px}
+.a6-W th.c{color:var(--cobre)}
+.a6-lay .cap{font-size:26px;line-height:1.45;margin-top:28px;min-height:120px}
+.a6-lay .cap b{color:var(--paper)}
+
+/* Lote: tabela X */
+.a6-X{border-collapse:collapse;font-size:28px;margin-top:10px}
+.a6-X th{font-family:var(--f-mono);font-weight:400;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-light-soft);text-align:left;padding:10px 22px;border-bottom:2px solid var(--ink)}
+.a6-X td{font-family:var(--f-mono);padding:18px 22px;border-bottom:1px solid var(--line);color:var(--ink)}
+.a6-X td:first-child{font-family:var(--f-body);color:var(--on-light-soft)}
+.a6-bat{display:grid;grid-template-columns:1fr 620px;gap:80px;margin-top:40px;align-items:start}
+.a6-bat .card p{font-size:26px}
+
+/* Produto matricial animado */
+.a6-mm{display:flex;align-items:center;gap:36px;margin-top:44px}
+.a6-mt{border-collapse:separate;border-spacing:6px}
+.a6-mt td{width:136px;height:100px;text-align:center;font-family:var(--f-mono);font-size:40px;white-space:nowrap;background:var(--graphite);border:2px solid var(--rule-dark);border-radius:10px;color:var(--paper);transition:all .25s}
+.a6-mt td.hl{border-color:var(--cobre);background:rgba(196,98,45,.25)}
+.a6-mt td.e{color:transparent}
+.a6-mt td.cur{border-color:var(--cobre);background:var(--cobre);color:#fff}
+.a6-mt td.dim{opacity:.35}
+.a6-mm .op{font-size:72px;color:var(--soft)}
+.a6-mm .mcap{font-family:var(--f-mono);font-size:18px;letter-spacing:.1em;color:var(--on-dark-soft);text-align:center;margin-top:8px}
+.a6-mcalc{margin-top:46px;font-family:var(--f-mono);font-size:34px;color:var(--paper);min-height:52px}
+.a6-mcalc em{font-style:normal;color:var(--cobre)}
+.a6-mcalc small{display:block;font-family:var(--f-body);font-size:24px;color:var(--on-dark-soft);margin-top:12px}
+
+/* Regra das shapes */
+.a6-shp{display:flex;align-items:flex-end;gap:40px;margin-top:60px}
+.a6-blk{display:flex;flex-direction:column;align-items:center;gap:14px}
+.a6-blk div{background:var(--white);border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center;font-family:var(--f-mono);font-size:30px;color:var(--ink)}
+.a6-blk div.hot{background:var(--warm);border-color:var(--cobre);color:var(--cobre-deep)}
+.a6-blk span{font-family:var(--f-mono);font-size:30px;color:var(--ink)}
+.a6-blk span b{color:var(--cobre);font-weight:500}
+.a6-shp .op{font-size:60px;color:var(--on-light-soft);padding-bottom:90px}
+.a6-rules{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px}
+.a6-rules p{font-size:28px;line-height:1.45;border-top:2px solid var(--ink);padding-top:18px}
+.a6-rules b{color:var(--ink)}
+
+/* Quiz de shapes */
+.a6-qz{display:grid;grid-template-columns:1fr 1fr;gap:20px 60px;margin-top:50px}
+.a6-qz .it{display:grid;grid-template-columns:60px 1fr;gap:10px 18px;border-top:1px solid var(--rule-dark);padding:20px 0;align-items:baseline}
+.a6-qz .n{font-family:var(--f-mono);font-size:22px;color:var(--cobre)}
+.a6-qz .p{font-family:var(--f-mono);font-size:30px;color:var(--paper)}
+.a6-qz .a{grid-column:2;font-size:24px;color:var(--on-dark-soft);opacity:0;transition:opacity .3s}
+.a6-qz .a b{font-family:var(--f-mono);font-weight:500;color:var(--cobre);font-size:30px;margin-right:12px}
+.a6-qz .it.rev .a{opacity:1}
+.a6-qz .it.bad .a b{color:#FF6B5E}
+
+/* Broadcasting */
+.a6-bc{display:flex;align-items:center;gap:30px;margin-top:50px}
+.a6-bc .ghost td{background:transparent;border-style:dashed;color:var(--on-dark-soft)}
+.a6-bc .bias td{border-color:var(--cobre);color:var(--cobre)}
+.a6-bcr{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:50px}
+.a6-bcr p{font-size:26px;line-height:1.45;border-top:1px solid var(--rule-dark);padding-top:16px}
+.a6-bcr b{color:var(--paper)}
+.a6-bcr code{font-family:var(--f-mono);color:var(--cobre);font-size:24px}
+
+/* * não é @ */
+.a6-vs{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:44px}
+.a6-vs pre.code{font-size:22px;line-height:1.7}
+.a6-vs .err{color:#FF6B5E}
+.a6-vs h3{font-size:32px;color:var(--paper);margin:0 0 16px}
+.a6-vs p{font-size:24px;line-height:1.45;margin-top:18px}
+
+/* Flatten + contagem de pesos */
+.a6-fl{display:grid;grid-template-columns:440px 1fr;gap:70px;margin-top:36px;align-items:start}
+.a6-fl img{width:440px;height:440px;border-radius:18px;display:block;object-fit:cover}
+#a6-strip{display:block;width:440px;height:40px;margin-top:20px;border-radius:6px;image-rendering:pixelated}
+.a6-fl .cap{font-family:var(--f-mono);font-size:17px;color:var(--on-dark-soft);margin-top:10px}
+.a6-pc .ctl{margin-bottom:24px}
+.a6-pc .ctl label span:last-child{color:var(--cobre)}
+.a6-pc .eq{font-family:var(--f-mono);font-size:30px;color:var(--on-dark);margin:12px 0 6px}
+.a6-pc .eq b{color:var(--paper);font-weight:500}
+.a6-pc .big{font-family:var(--f-display);font-weight:800;font-size:110px;line-height:1;color:var(--cobre);letter-spacing:-.02em;margin:8px 0}
+.a6-pc .row{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px}
+.a6-pc .row>div{border-top:1px solid var(--rule-dark);padding-top:12px}
+.a6-pc .row b{display:block;font-family:var(--f-mono);font-size:40px;color:var(--paper);font-weight:500}
+.a6-pc .row span{font-size:20px;color:var(--on-dark-soft)}
+
+/* Vetorizar */
+.a6-loop{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:44px}
+.a6-loop pre.code{font-size:22px}
+.a6-loop .card p{font-size:24px}
+.a6-race{margin-top:40px}
+.a6-race .bar{grid-template-columns:330px 1fr 260px}
+.a6-race .bar .track{background:var(--rule-dark)}
+
+/* Rede inteira em shapes */
+.a6-pipe{display:flex;align-items:stretch;gap:18px;margin-top:70px}
+.a6-pipe .st6{flex:1;background:var(--white);border:2px solid var(--rule-light);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column;gap:10px}
+.a6-pipe .st6.hot{border-color:var(--cobre);background:var(--warm)}
+.a6-pipe .st6 b{font-family:var(--f-mono);font-weight:500;font-size:25px;color:var(--ink)}
+.a6-pipe .st6 span{font-size:21px;line-height:1.35;color:var(--on-light-soft)}
+.a6-pipe .st6 .op6{font-family:var(--f-mono);font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:var(--cobre)}
+.a6-pipe .ar{align-self:center;font-size:36px;color:var(--cobre)}
+
+/* Prática */
+.a6-pr{display:grid;grid-template-columns:720px 1fr;gap:60px;margin-top:40px;align-items:start}
+.a6-pr .qs li{font-size:26px;padding:16px 0}
+.a6-pr .qs li span{font-size:20px}
+.a6-pr pre.code{font-size:19px;line-height:1.6;padding:26px 28px}
+
+/* Passagem de bastão */
+.a6-relay{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:50px}
+.a6-relay ol{list-style:none;margin:0;padding:0}
+.a6-relay ol li{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--rule-dark);font-size:25px;line-height:1.3;color:var(--paper)}
+.a6-relay ol li b{font-family:var(--f-mono);font-weight:500;font-size:20px;color:var(--cobre);padding-top:4px}
+.a6-relay .card p{font-size:25px}
+.a6-relay .card ul{margin:18px 0 0;padding-left:24px;font-size:24px;line-height:1.55}
+
+.a6-mid{margin-top:auto!important;margin-bottom:auto!important}
+.a6-vrow .a6-m{white-space:nowrap}
+.a6-bc .a6-mt td{width:120px;height:90px;font-size:36px}
+.a6-pipe .st6{padding:34px 26px;gap:14px}
+.a6-pipe .st6 b{font-size:27px;white-space:nowrap}
+.a6-pipe .st6:first-child{flex:1.35}
+.a6-pipe .st6 span{font-size:23px}
+.a6-pipe .st6 .op6{font-size:20px}
+.a6-relay .card ul{font-size:25px}
+/* Legenda do produto escalar: fora do gráfico, para não cobrir a reta tracejada */
+.a6-leg{display:flex;gap:34px;margin-top:16px;font-size:20px;line-height:1.2;color:var(--on-dark-soft);white-space:nowrap}
+.a6-leg span{display:flex;align-items:center;gap:10px}
+.a6-leg i{display:inline-block;flex:none}
+.a6-leg .sw{width:24px;height:24px;border-radius:5px;background:rgba(196,98,45,.30);border:1px solid rgba(196,98,45,.6)}
+.a6-leg .ln{width:34px;height:0;border-top:3px dashed var(--cobre)}
+.a6-leg .pj{width:34px;height:0;border-top:2px dotted var(--paper);opacity:.7}
+#a6-dsvg{user-select:none;-webkit-user-select:none}
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- title: Aula 06 · Álgebra para redes neurais · CRATA -->
+
+<!-- 01 · CAPA -->
+<section class="slide dark cover" data-t="Capa">
+  <svg class="cover-net" viewBox="0 0 900 1080" aria-hidden="true">
+    <g stroke="#C4622D" stroke-opacity=".35" stroke-width="1.5" fill="none" id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <div class="cover-top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#C4622D" stroke-width="2"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="24" x2="42" y2="24"/><line x1="24" y1="24" x2="37" y2="11"/><line x1="24" y1="24" x2="24" y2="42" stroke-opacity=".5"/><line x1="24" y1="24" x2="6" y2="24" stroke-opacity=".35"/></g><g fill="#C4622D"><circle cx="24" cy="6" r="3"/><circle cx="42" cy="24" r="3"/><circle cx="37" cy="11" r="2.5"/><circle cx="24" cy="42" r="3" fill-opacity=".5"/><circle cx="6" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="5"/></g></svg>
+      CRATA
+    </div>
+    <div class="meta">Aula 06 / 32 · 11/12/2026</div>
+  </div>
+  <h1 style="font-size:96px;max-width:1260px;margin-bottom:90px;line-height:1.04">Álgebra para <em>redes neurais</em></h1>
+  <aside class="note"><ul><li>Curso: Redes Neurais, Fundamentos e Aplicações Práticas · Unidade 1 · Resolver. Hoje: vetores, produto escalar, matrizes, produto matricial, shapes, broadcasting e tensores, tudo do ponto de vista de uma camada neural.</li><li>É a última aula conduzida pela CRATA. A partir da aula 7 (14/12) o IEEE CIS UnB assume. Reservar 3 minutos no fim para a passagem de bastão.</li><li>A ideia que amarra a aula: o perceptron da aula 5 é um produto escalar; uma camada inteira, para um lote inteiro de pacientes, é <strong>um</strong> produto de matrizes. Tudo o que a rede faz no forward cabe em <code>X @ W + b</code>.</li><li>Ninguém precisa sair daqui sabendo álgebra linear formal. Precisa sair sabendo ler e prever shapes, que é 80% dos bugs reais.</li></ul></aside>
+</section>
+
+<!-- 02 · RETOMADA -->
+<section class="slide light" data-t="Retomada">
+  <p class="kicker">Da aula 5 para cá</p>
+  <h2>O perceptron multiplica, <em>soma</em> e decide.</h2>
+  <div class="a6-rec a6-mid">
+    <div>
+      <p class="a6-f">ŷ = degrau( <b>w₁</b>·x₁ + <b>w₂</b>·x₂ + <b>b</b> )</p>
+      <ul>
+        <li><b>x</b>as features do paciente: área de exsudatos e nº de hemorragias</li>
+        <li><b>w</b>os pesos, ajustados a cada erro</li>
+        <li><b>b</b>o bias, que desloca a reta de decisão</li>
+      </ul>
+    </div>
+    <div>
+      <span class="a6-lbl">Um paciente · valores ilustrativos</span>
+      <div class="a6-num">
+        x = (<span class="k">1,5</span>, <span class="k">2</span>) · w = (0,8, 0,5) · b = −2<br>
+        0,8 × 1,5 + 0,5 × 2 − 2<br>
+        = 1,2 + 1,0 − 2 = <span class="r">0,2</span><br>
+        0,2 &gt; 0 → <span class="r">encaminhar</span>
+      </div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Pedir que a turma refaça a conta de cabeça antes de mostrar. Quem implementou o perceptron na aula 5 já escreveu essa soma num loop.</li><li>Pergunta-guia: “e se fossem 150.528 features, os pixels da retina da aula 2? E se fossem 128 neurônios? E 32 pacientes de uma vez?”. Escrever a soma à mão deixa de ser opção. Hoje damos nome e notação a essa conta.</li><li>As features são ilustrativas: na prática a rede recebe pixels, não “área de exsudatos” já medida. Usamos duas features porque cabem num plano e dá para desenhar.</li></ul></aside>
+</section>
+
+<!-- 03 · OBJETIVOS -->
+<section class="slide dark" data-t="Objetivos">
+  <p class="kicker">Ao final desta aula você consegue</p>
+  <h2 style="font-size:64px">Escrever uma camada neural inteira em <em>uma linha</em> de NumPy.</h2>
+  <ol class="qs mt">
+    <li><div><strong>Ler um exemplo como vetor.</strong><span>E o perceptron como um produto escalar: w · x + b.</span></div></li>
+    <li><div><strong>Montar uma camada como matriz.</strong><span>Vários neurônios são colunas de W; vários exemplos são linhas de X.</span></div></li>
+    <li><div><strong>Prever o shape de qualquer conta.</strong><span>(n, d) @ (d, k) → (n, k), e quando o broadcasting entra.</span></div></li>
+    <li><div><strong>Implementar Y = X @ W + b.</strong><span>Com NumPy, checando shapes e comparando com o loop da aula 5.</span></div></li>
+  </ol>
+  <aside class="note"><ul><li>Roteiro: retomada (10 min), quatro partes com widgets e exercícios (65 min), prática em NumPy (30 min), passagem de bastão e encerramento (15 min).</li><li>Os slides com exercício (quiz de shapes, “* não é @”) são os mais importantes para a prática; se faltar tempo, encurtar a parte 4.</li></ul></aside>
+</section>
+
+<!-- 04 · ABERTURA -->
+<section class="slide copper" data-t="Abertura">
+  <p class="kicker">Uma conta para fazer de cabeça</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white);font-size:92px">Uma retina de 224 × 224 entra em uma camada de 512 neurônios. <em style="color:var(--ink);font-style:normal">Quantas multiplicações?</em></p>
+    <p class="lead" style="color:var(--warm);max-width:1500px">E isso para uma foto. Em duplas, 2 minutos: estimem a ordem de grandeza e como vocês escreveriam o código.</p>
+  </div>
+  <aside class="note"><ul><li>Resposta: 224 × 224 × 3 = 150.528 entradas; cada um dos 512 neurônios multiplica cada entrada por um peso: 150.528 × 512 ≈ 77 milhões de multiplicações (e quase o mesmo número de somas), por foto.</li><li>Num lote de 32 fotos, ≈ 2,5 bilhões. Isso é uma camada só, num passo de treino só.</li><li>Ouvir as propostas de código. Quase sempre aparecem três loops aninhados (exemplos × neurônios × entradas). A aula termina com esses três loops virando uma linha, e com a explicação de por que essa linha é muito mais rápida.</li><li>Voltamos a esse número na parte 4, com um slider.</li></ul></aside>
+</section>
+
+<!-- 05 · SEÇÃO 1 -->
+<section class="slide copper" data-t="Parte 1">
+  <p class="kicker">Parte 1 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Um paciente é uma <em style="color:var(--ink);font-style:normal">seta</em>.</p>
+    <p class="lead" style="color:var(--warm)">Vetores e produto escalar</p>
+  </div>
+</section>
+
+<!-- 06 · VETOR: LISTA E SETA -->
+<section class="slide dark" data-t="Vetor: lista e seta">
+  <p class="kicker">Duas leituras do mesmo objeto</p>
+  <h2 style="font-size:60px">Um vetor é uma <em>lista</em> de números e também um <em>ponto</em> no espaço.</h2>
+  <div class="a6-vec a6-mid">
+    <div>
+      <span class="a6-lbl">Como lista · o que o código vê</span>
+      <div class="a6-vrow">
+        <span class="a6-m" style="font-size:44px;color:var(--paper)">x =</span>
+        <div class="a6-col"><span>1,5</span><span>2</span></div>
+        <div class="nm"><span>← área de exsudatos (mm²)</span><span>← nº de hemorragias</span></div>
+      </div>
+      <p class="a6-m" style="font-size:26px;margin-top:40px;color:var(--on-dark)">np.array([1.5, 2.0]) · shape (2,)</p>
+      <p style="font-size:26px;line-height:1.45;margin-top:30px">Cada posição tem um <strong style="color:var(--paper)">significado fixo</strong>. Trocar a ordem é trocar o paciente.</p>
+    </div>
+    <div>
+      <span class="a6-lbl">Como seta · o que a geometria vê</span>
+      <svg id="a6-vsvg" width="840" height="520" viewBox="0 0 840 520"></svg>
+    </div>
+  </div>
+  <p class="src">Valores ilustrativos · com 150.528 pixels, o vetor da retina é um ponto num espaço de 150.528 dimensões</p>
+  <aside class="note"><ul><li>Lista: é o que o NumPy guarda. Um vetor de shape (2,) tem dois números, e a posição 0 sempre significa “área de exsudatos”. Se um paciente vier com as colunas trocadas, a rede não reclama: ela erra em silêncio.</li><li>Seta: é o que a geometria vê. Cada paciente vira um ponto; pacientes parecidos ficam perto. O perceptron da aula 5 desenhava uma reta nesse plano.</li><li>Com duas features dá para desenhar. Com 150.528 não dá, mas as contas são exatamente as mesmas. É essa a vantagem da álgebra: a intuição em 2D vale em qualquer dimensão.</li><li>Unidades diferentes (mm² e contagem) fazem um eixo dominar o outro. Por isso normalizamos as features (aula 4); depois de normalizar, valores negativos são normais: significam “abaixo da média”.</li></ul></aside>
+</section>
+
+<!-- 07 · PRODUTO ESCALAR (WIDGET) -->
+<section class="slide dark" data-t="Produto escalar" id="s-a6dot">
+  <p class="kicker">Arraste as pontas das setas · arraste o bias</p>
+  <h2 style="font-size:56px">w · x mede o quanto o paciente <em>aponta na direção</em> dos pesos.</h2>
+  <div class="a6-dotw">
+    <div>
+      <svg id="a6-dsvg" width="900" height="620" viewBox="0 0 900 620"></svg>
+      <p class="a6-leg"><span><i class="sw"></i>w · x + b &gt; 0 → encaminhar</span><span><i class="ln"></i>reta de decisão: w · x + b = 0</span><span><i class="pj"></i>projeção de x em w</span></p>
+    </div>
+    <div class="a6-side">
+      <span class="a6-lbl s">w · x = w₁x₁ + w₂x₂</span>
+      <p class="big" id="a6-dv">0,0</p>
+      <p class="calc" id="a6-dc">–</p>
+      <div class="row">
+        <div><span class="a6-lbl s">‖w‖</span><b class="v" id="a6-nw">–</b></div>
+        <div><span class="a6-lbl s">‖x‖</span><b class="v" id="a6-nx">–</b></div>
+        <div><span class="a6-lbl s">ângulo θ</span><b class="v" id="a6-th">–</b></div>
+        <div><span class="a6-lbl s">w · x + b</span><b class="v hot" id="a6-z">–</b></div>
+      </div>
+      <p class="verd" id="a6-vd">–</p>
+      <div class="ctl"><label><span>bias b</span><span id="a6-bo">−2,0</span></label><input type="range" id="a6-b" min="-8" max="8" step=".5" value="-2"></div>
+      <div class="pres"><button class="btn sm" type="button" data-p="0">Alinhados</button><button class="btn sm" type="button" data-p="1">Perpendiculares</button><button class="btn sm" type="button" data-p="2">Opostos</button></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>A seta cobre é o vetor de pesos w; a clara é o paciente x. A área sombreada é onde w · x + b &gt; 0, ou seja, onde o perceptron encaminha. A linha tracejada é a reta de decisão da aula 5: ela é sempre <strong>perpendicular</strong> a w. A legenda fica embaixo do gráfico, fora da área de arrasto.</li><li>Demonstrar os três botões: alinhados → produto grande e positivo; perpendiculares → zero; opostos → negativo. A fórmula geométrica é w · x = ‖w‖ ‖x‖ cos θ.</li><li>Mexer no bias: a reta anda paralela a si mesma, sem girar. Os pesos giram a reta; o bias a desloca. Era isso que a regra de aprendizado do perceptron fazia a cada erro.</li><li>Arrastar x ao longo da reta tracejada: o valor de w · x + b fica em zero o tempo todo. Todos os pontos da reta têm a mesma “projeção” em w.</li><li>Intuição para levar: um neurônio é um detector de direção. Ele dispara quando a entrada se parece com o padrão guardado nos pesos.</li></ul></aside>
+</section>
+
+<!-- 08 · TRÊS LEITURAS -->
+<section class="slide light" data-t="Três leituras do produto escalar">
+  <p class="kicker">A mesma conta, três jeitos de ler</p>
+  <h2 style="font-size:60px">Multiplica posição a posição, <em>soma tudo</em>.</h2>
+  <div class="a6-three">
+    <div class="card"><span class="lbl">Álgebra</span><p class="a6-f">w · x = Σᵢ wᵢ xᵢ</p><p>Um número só, não importa o tamanho dos vetores. Os dois precisam ter o <strong>mesmo</strong> tamanho.</p><p class="eg">0,8 × 1,5 + 0,5 × 2 = 2,2</p></div>
+    <div class="card"><span class="lbl">Geometria</span><p class="a6-f">w · x = ‖w‖ ‖x‖ cos θ</p><p>Positivo se apontam para o mesmo lado, zero se são perpendiculares, negativo se opostos.</p><p class="eg">‖x‖ = √(1,5² + 2²) = 2,5</p></div>
+    <div class="card hot"><span class="lbl">Rede neural</span><p class="a6-f">z = w · x + b</p><p>É a <strong>pré-ativação</strong> de um neurônio. Depois vem a função de ativação (aula 7).</p><p class="eg">np.dot(w, x) + b<br>w @ x + b</p></div>
+  </div>
+  <p class="src" style="color:var(--on-light-soft)">I. Goodfellow, Y. Bengio e A. Courville, Deep Learning (MIT Press, 2016), cap. 2 · M. Deisenroth et al., Mathematics for Machine Learning (2020), cap. 3</p>
+  <aside class="note"><ul><li>A norma ‖x‖ é o comprimento da seta: raiz da soma dos quadrados (Pitágoras). O exemplo foi escolhido para dar 2,5 redondo: 2,25 + 4 = 6,25.</li><li>Dividindo o produto escalar pelas duas normas sobra só o cos θ: é a <strong>similaridade de cosseno</strong>, que volta forte na aula 25 (embeddings) para medir o quanto duas palavras ou imagens são parecidas.</li><li>No NumPy, <code>np.dot(w, x)</code>, <code>w @ x</code> e <code>(w * x).sum()</code> dão o mesmo resultado para vetores. Mostrar os três; a prática usa <code>@</code>.</li><li>“Pré-ativação” (z) é o nome do número antes da função de ativação. Na aula 5 a ativação era o degrau; na aula 7 o IEEE CIS UnB apresenta sigmoid, tanh, ReLU e softmax, que trocam o degrau por curvas suaves.</li></ul></aside>
+</section>
+
+<!-- 09 · SEÇÃO 2 -->
+<section class="slide copper" data-t="Parte 2">
+  <p class="kicker">Parte 2 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Muitos neurônios, muitos pacientes, <em style="color:var(--ink);font-style:normal">uma conta</em>.</p>
+    <p class="lead" style="color:var(--warm)">Matrizes e produto matricial</p>
+  </div>
+</section>
+
+<!-- 10 · NEURÔNIO → CAMADA -->
+<section class="slide dark" data-t="De neurônio a camada" id="s-a6lay" data-steps="4">
+  <p class="kicker">Cada clique acrescenta um neurônio</p>
+  <h2 style="font-size:58px">Uma camada é uma <em>matriz</em>: cada coluna, um neurônio.</h2>
+  <div class="a6-lay a6-mid">
+    <svg id="a6-lsvg" width="820" height="560" viewBox="0 0 820 560"></svg>
+    <div>
+      <span class="a6-lbl">W · shape (2, 3) · valores ilustrativos</span>
+      <table class="a6-W" id="a6-W">
+        <tr><th></th><th class="c">neurônio 1</th><th class="c">neurônio 2</th><th class="c">neurônio 3</th></tr>
+        <tr><th>x₁</th><td>0,8</td><td>−1</td><td>0,5</td></tr>
+        <tr><th>x₂</th><td>0,5</td><td>1</td><td>−0,5</td></tr>
+      </table>
+      <p class="cap" id="a6-lcap">–</p>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Clique 1: o perceptron da aula 5, sozinho. Seus pesos (0,8 e 0,5) viram a primeira coluna de W.</li><li>Cliques 2 e 3: cada novo neurônio recebe as <strong>mesmas</strong> entradas, com os <strong>seus</strong> pesos. Cada um vira uma coluna. Cada neurônio pode aprender a detectar uma coisa diferente: um pode responder a muitos exsudatos, outro a hemorragias sem exsudatos.</li><li>Último clique: as 3 pré-ativações saem juntas como um vetor z = x @ W + b, de shape (3,). Três produtos escalares viraram um produto vetor × matriz.</li><li>Convenção: aqui W tem shape (entradas, neurônios), como na conta X @ W. O PyTorch guarda os pesos de <code>nn.Linear</code> transpostos, com shape (saídas, entradas), e calcula X @ Wᵀ + b. Mesmo resultado, só muda a forma de guardar. Avisar para não se assustarem na aula 14.</li><li>Os 3 neurônios desta camada têm 2 × 3 = 6 pesos + 3 bias = 9 parâmetros.</li></ul></aside>
+</section>
+
+<!-- 11 · LOTE -->
+<section class="slide light" data-t="O lote X">
+  <p class="kicker">Ninguém treina um paciente de cada vez</p>
+  <h2 style="font-size:60px">Empilhe os pacientes: cada <em>linha</em> de X é um exemplo.</h2>
+  <div class="a6-bat a6-mid">
+    <div>
+      <span class="a6-lbl">X · shape (3, 2) · um lote de 3 pacientes · ilustrativo</span>
+      <table class="a6-X">
+        <tr><th></th><th>x₁ · exsudatos</th><th>x₂ · hemorragias</th></tr>
+        <tr><td>Paciente A</td><td>1,5</td><td>2</td></tr>
+        <tr><td>Paciente B</td><td>0,5</td><td>0</td></tr>
+        <tr><td>Paciente C</td><td>3</td><td>1</td></tr>
+      </table>
+      <p class="a6-m" style="font-size:24px;margin-top:30px;color:var(--on-light)">linhas = exemplos (n) · colunas = features (d)</p>
+    </div>
+    <div class="card hot"><span class="lbl">Por que lotes</span><h3>A GPU gosta de contas grandes</h3><p>Processar 32 pacientes numa conta só custa quase o mesmo que processar 1. E o gradiente médio de um lote oscila menos que o de um exemplo.</p><p class="a6-m" style="font-size:20px;margin-top:18px;color:var(--cobre-deep)">aula 2: (N, 3, 224, 224) · aula 13: DataLoader</p></div>
+  </div>
+  <aside class="note"><ul><li>É a mesma tabela que vocês exploraram no pandas na aula 3: uma linha por exemplo, uma coluna por feature. O NumPy chama isso de matriz de shape (n, d).</li><li>O primeiro eixo ser o lote é convenção em praticamente todos os frameworks. Na aula 2 vimos o tensor de imagens (N, 3, 224, 224): o N também está na frente.</li><li>“Custa quase o mesmo” é verdade enquanto o lote cabe na memória e a GPU não está saturada. Tamanho de lote vira hiperparâmetro na aula 15 (training loop) e na 19 (otimizadores).</li><li>Gancho: agora temos X (n, d) e W (d, k). A conta que junta os dois é o próximo slide.</li></ul></aside>
+</section>
+
+<!-- 12 · PRODUTO MATRICIAL ANIMADO -->
+<section class="slide dark" data-t="Produto matricial passo a passo" id="s-a6mm" data-steps="10">
+  <p class="kicker">Cada clique calcula uma célula · a turma diz o resultado antes</p>
+  <h2 style="font-size:58px">Cada célula de Y é um <em>produto escalar</em>: linha · coluna.</h2>
+  <div class="a6-mid"><div class="a6-mm">
+    <div><table class="a6-mt" id="a6-mX"></table><p class="mcap">X (3, 2) · pacientes</p></div>
+    <span class="op">@</span>
+    <div><table class="a6-mt" id="a6-mW"></table><p class="mcap">W (2, 3) · neurônios</p></div>
+    <span class="op">=</span>
+    <div><table class="a6-mt" id="a6-mY"></table><p class="mcap">Y (3, 3) · paciente × neurônio</p></div>
+  </div>
+  <p class="a6-mcalc" id="a6-mc">–</p></div>
+  <aside class="note"><ul><li>Avançar uma célula por clique. Antes de cada clique, apontar a linha e a coluna e pedir que a turma faça a conta.</li><li>Leitura do resultado: Y[i, j] é a pré-ativação do neurônio j para o paciente i. A linha do paciente A tem as 3 respostas da camada para ele.</li><li>Contagem: cada célula custa d = 2 multiplicações; são n × k = 9 células; total n × d × k = 18 multiplicações. Para a retina da abertura (n = 32, d = 150.528, k = 512): ≈ 2,5 bilhões.</li><li>Três loops aninhados (i, j e a soma em d) viraram um único <code>X @ W</code>. A matemática não mudou; mudou quem faz o loop (parte 4).</li><li>Matrizes aqui são os mesmos W e paciente A dos slides anteriores: a coluna 1 de Y, linha A, é o 2,2 do perceptron (antes do bias −2).</li></ul></aside>
+</section>
+
+<!-- 13 · SEÇÃO 3 -->
+<section class="slide copper" data-t="Parte 3">
+  <p class="kicker">Parte 3 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Antes de rodar, <em style="color:var(--ink);font-style:normal">preveja o shape</em>.</p>
+    <p class="lead" style="color:var(--warm)">A regra que evita a maioria dos bugs</p>
+  </div>
+</section>
+
+<!-- 14 · REGRA DAS SHAPES -->
+<section class="slide light" data-t="Regra das shapes">
+  <p class="kicker">Os de dentro somem, os de fora ficam</p>
+  <h2 style="font-size:62px">(n, <em>d</em>) @ (<em>d</em>, k) → (n, k)</h2>
+  <div class="a6-shp a6-mid">
+    <div class="a6-blk"><div style="width:180px;height:300px">X</div><span>(n, <b>d</b>)</span></div>
+    <span class="op">@</span>
+    <div class="a6-blk"><div style="width:300px;height:180px">W</div><span>(<b>d</b>, k)</span></div>
+    <span class="op">=</span>
+    <div class="a6-blk"><div class="hot" style="width:300px;height:300px">Y</div><span>(n, k)</span></div>
+    <div style="margin-left:40px;align-self:center">
+      <p class="a6-m" style="font-size:28px;line-height:1.9;color:var(--on-light)">(3, <b style="color:var(--cobre)">2</b>) @ (<b style="color:var(--cobre)">2</b>, 3) → (3, 3)<br>(32, <b style="color:var(--cobre)">150528</b>) @ (<b style="color:var(--cobre)">150528</b>, 512) → (32, 512)<br>(32, <b style="color:var(--cobre)">2</b>) @ (<b style="color:var(--cobre)">3</b>, 2) → <span style="color:#C8331F">erro</span></p>
+    </div>
+  </div>
+  <div class="a6-rules">
+    <p><b>Os dois do meio precisam ser iguais:</b> cada linha de X e cada coluna de W têm o mesmo tamanho d, para o produto escalar existir.</p>
+    <p><b>A ordem importa:</b> X @ W não é W @ X. Em geral, só uma das duas ordens tem shapes compatíveis.</p>
+  </div>
+  <aside class="note"><ul><li>Truque de leitura: escrever as duas shapes lado a lado, “cancelar” os dois números do meio e ler o que sobrou.</li><li>Lado de rede neural: n é o tamanho do lote, d é o número de entradas da camada, k é o número de neurônios. O lote atravessa a rede intacto; só a dimensão de features muda de camada em camada.</li><li>A terceira linha é o erro mais comum do curso inteiro. O NumPy (2.x) responde com <code>ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)-&gt;(n?,m?) (size 3 is different from 2)</code>. Ler a mensagem de erro em voz alta: ela diz exatamente quais dimensões brigaram.</li><li>Ao contrário da multiplicação de números, o produto de matrizes não é comutativo. Mesmo quando W @ X tem shapes compatíveis (matrizes quadradas), o resultado em geral é outro.</li></ul></aside>
+</section>
+
+<!-- 15 · QUIZ DE SHAPES -->
+<section class="slide dark" data-t="Qual é o shape?" id="s-a6qz" data-steps="9">
+  <p class="kicker">Teste rápido · a turma responde antes de cada clique</p>
+  <h2 style="font-size:60px">Qual é o shape do resultado? Ou dá <em>erro</em>?</h2>
+  <div class="a6-qz">
+    <div class="it"><span class="n">01</span><p class="p">(32, 2) @ (2, 3)</p><p class="a"><b>(32, 3)</b>32 pacientes, 3 neurônios</p></div>
+    <div class="it"><span class="n">02</span><p class="p">(3,) @ (3,)</p><p class="a"><b>()</b>um número: produto escalar</p></div>
+    <div class="it"><span class="n">03</span><p class="p">(32, 150528) @ (150528, 256)</p><p class="a"><b>(32, 256)</b>a retina numa camada densa</p></div>
+    <div class="it bad"><span class="n">04</span><p class="p">(32, 256) @ (32, 256)</p><p class="a"><b>erro</b>256 ≠ 32 · talvez quisesse .T</p></div>
+    <div class="it"><span class="n">05</span><p class="p">(32, 3) + (3,)</p><p class="a"><b>(32, 3)</b>broadcasting: o bias</p></div>
+    <div class="it bad"><span class="n">06</span><p class="p">(32, 3) + (32,)</p><p class="a"><b>erro</b>alinha pela direita: 3 ≠ 32</p></div>
+    <div class="it"><span class="n">07</span><p class="p">(8, 3, 224, 224).reshape(8, -1)</p><p class="a"><b>(8, 150528)</b>o −1 é calculado: 3 × 224 × 224</p></div>
+    <div class="it"><span class="n">08</span><p class="p">(64, 10) @ (10,)</p><p class="a"><b>(64,)</b>um número por exemplo</p></div>
+  </div>
+  <aside class="note"><ul><li>Cada clique revela uma resposta. Pedir resposta em voz alta, ou com os dedos para o número de eixos.</li><li>Item 2: com dois vetores 1-D, <code>@</code> devolve um escalar (shape vazio, ()).</li><li>Item 4: o erro. Se a intenção era comparar exemplos entre si, <code>A @ A.T</code> dá (32, 32); se era camada, faltou a matriz de pesos certa.</li><li>Item 5 e 6 antecipam o próximo slide. O 6 é traiçoeiro: (32,) tem 32 números, um por exemplo, mas o NumPy alinha os eixos pela <strong>direita</strong>, e compara 3 com 32. Para somar um número por linha, use shape (32, 1).</li><li>Item 7: <code>reshape</code> com −1 pede ao NumPy para calcular o tamanho que falta. É o flatten da parte 4.</li><li>Item 8: matriz × vetor 1-D dá um vetor, um valor por linha. É um neurônio só aplicado a 64 exemplos.</li></ul></aside>
+</section>
+
+<!-- 16 · BROADCASTING -->
+<section class="slide dark" data-t="Broadcasting">
+  <p class="kicker">Somar o bias em todas as linhas sem escrever loop</p>
+  <h2 style="font-size:58px"><em>Broadcasting</em>: o vetor b é repetido para cada exemplo.</h2>
+  <div class="a6-mid"><div class="a6-bc">
+    <div><table class="a6-mt"><tr><td>2,2</td><td>0,5</td><td>−0,25</td></tr><tr><td>0,4</td><td>−0,5</td><td>0,25</td></tr><tr><td>2,9</td><td>−2</td><td>1</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">X @ W (3, 3)</p></div>
+    <span class="a6-m" style="font-size:56px;color:var(--on-dark-soft)">+</span>
+    <div><table class="a6-mt a6-bcb"><tr class="bias"><td>−2</td><td>0</td><td>1</td></tr><tr class="ghost"><td>−2</td><td>0</td><td>1</td></tr><tr class="ghost"><td>−2</td><td>0</td><td>1</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">b (3,) · repetido, sem cópia</p></div>
+    <span class="a6-m" style="font-size:56px;color:var(--on-dark-soft)">=</span>
+    <div><table class="a6-mt"><tr><td style="border-color:var(--cobre)">0,2</td><td>0,5</td><td>0,75</td></tr><tr><td>−1,6</td><td>−0,5</td><td>1,25</td></tr><tr><td>0,9</td><td>−2</td><td>2</td></tr></table><p class="mcap" style="font-family:var(--f-mono);font-size:18px;color:var(--on-dark-soft);text-align:center;margin-top:8px">Z (3, 3)</p></div>
+  </div>
+  <div class="a6-bcr">
+    <p><b>A regra:</b> alinhe as shapes pela direita. Cada par de eixos precisa ser igual, ou um deles ser 1 (ou não existir). <code>(3, 3) + (3,)</code> ✓ · <code>(32, 3) + (32,)</code> ✕</p>
+    <p><b>O cuidado:</b> broadcasting nunca reclama quando dá certo por acaso. <code>(32, 1) + (32,)</code> vira <code>(32, 32)</code>, sem erro, e o modelo treina errado.</p>
+  </div></div>
+  <aside class="note"><ul><li>O bias tem um valor por neurônio, não por paciente: shape (k,). Ele é somado igual em todas as linhas. A célula destacada, 0,2, é o perceptron da retomada: 2,2 + (−2).</li><li>O NumPy não copia b três vezes na memória; ele só “finge” que copiou. Por isso é rápido e barato.</li><li>O cuidado do segundo bloco é um bug real e frequente: previsões com shape (32, 1) e labels com shape (32,). A subtração gera uma matriz 32 × 32, a média sai um número qualquer, e nada quebra. Sintoma típico: a loss não cai do jeito esperado. Remédio: imprimir shapes, e usar <code>assert y_pred.shape == y.shape</code>.</li><li>Referência: documentação do NumPy, “Broadcasting”, e Dive into Deep Learning, seção 2.1.</li></ul></aside>
+</section>
+
+<!-- 17 · * NÃO É @ -->
+<section class="slide dark" data-t="* não é @">
+  <p class="kicker">Duas operações que parecem iguais no código</p>
+  <h2 style="font-size:60px"><span class="a6-m">*</span> multiplica elemento a elemento. <em class="a6-m">@</em> faz produto matricial.</h2>
+  <div class="a6-vs a6-mid">
+    <div>
+      <h3>Elemento a elemento</h3>
+<pre class="code">A = np.array([[1, 2],
+              [3, 4]])
+B = np.array([[10, 20],
+              [30, 40]])
+
+A * B   <span class="c"># [[ 10,  40],</span>
+        <span class="c">#  [ 90, 160]]</span>
+        <span class="c"># shapes iguais (ou broadcasting)</span></pre>
+      <p>Usado na regra de atualização, nas máscaras e na ativação.</p>
+    </div>
+    <div>
+      <h3>Produto matricial</h3>
+<pre class="code">A @ B   <span class="c"># [[ 70, 100],</span>
+        <span class="c">#  [150, 220]]</span>
+
+X = np.ones((32, 2))
+W = np.ones((3, 2))
+X @ W
+<span class="err">ValueError: matmul: Input operand 1 has a</span>
+<span class="err">mismatch in its core dimension 0, with gufunc</span>
+<span class="err">signature (n?,k),(k,m?)-&gt;(n?,m?) (size 3 is</span>
+<span class="err">different from 2)</span></pre>
+      <p>Usado na camada. Se der erro, leia as shapes: aqui faltou <span class="a6-m" style="color:var(--cobre)">W.T</span>.</p>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Pedir que a turma calcule A @ B antes de mostrar: 1·10 + 2·30 = 70; 1·20 + 2·40 = 100; 3·10 + 4·30 = 150; 3·20 + 4·40 = 220.</li><li>Com matrizes quadradas as duas contas rodam sem erro e dão resultados diferentes. Esse é o caso perigoso: trocar <code>@</code> por <code>*</code> não quebra, só calcula outra coisa.</li><li>A mensagem de erro está completa, só quebrada em linhas; é a do NumPy 2.x (conferida no 2.2.6). A assinatura <code>(n?,k),(k,m?)-&gt;(n?,m?)</code> é a regra das shapes escrita pelo próprio NumPy: o k do meio tem que bater. O pedaço útil é o final: tamanho 3 é diferente de 2. Com <code>np.dot</code> no lugar de <code>@</code>, o texto é outro: <code>shapes (32,2) and (3,2) not aligned</code>.</li><li>Em código antigo aparece <code>np.dot</code>; em 2-D ele faz o mesmo que <code>@</code>. O operador <code>@</code> entrou no Python 3.5 (PEP 465, de 2014) justamente para deixar a álgebra legível; o NumPy passou a suportá-lo na versão 1.10.</li></ul></aside>
+</section>
+
+<!-- 18 · SEÇÃO 4 -->
+<section class="slide copper" data-t="Parte 4">
+  <p class="kicker">Parte 4 de 4</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="q" style="color:var(--white)">Da retina à camada, em <em style="color:var(--ink);font-style:normal">escala</em>.</p>
+    <p class="lead" style="color:var(--warm)">Tensores, flatten e por que vetorizar</p>
+  </div>
+</section>
+
+<!-- 19 · FLATTEN + PESOS (WIDGET) -->
+<section class="slide dark" data-t="Flatten e número de pesos" id="s-a6fl">
+  <p class="kicker">Achatar a imagem em um vetor · arraste os sliders</p>
+  <h2 style="font-size:56px">Uma camada densa sobre pixels tem <em>pesos demais</em>.</h2>
+  <div class="a6-fl a6-mid">
+    <div>
+      <img src="img/retina-rd.jpg" alt="Retinografia com sinais de retinopatia diabética">
+      <canvas id="a6-strip" width="400" height="1"></canvas>
+      <p class="cap">uma miniatura 20 × 20, achatada linha por linha em 400 pixels</p>
+    </div>
+    <div class="a6-pc">
+      <div class="ctl"><label><span>Lado da imagem</span><span id="a6-so">224 px</span></label><input type="range" id="a6-s" min="0" max="5" step="1" value="3"></div>
+      <div class="ctl"><label><span>Neurônios na camada</span><span id="a6-ko">512</span></label><input type="range" id="a6-k" min="0" max="6" step="1" value="4"></div>
+      <p class="eq" id="a6-eq">–</p>
+      <span class="a6-lbl s" style="margin-top:14px">Parâmetros desta camada</span>
+      <p class="big" id="a6-pv">–</p>
+      <div class="row">
+        <div><b id="a6-mb">–</b><span>de memória só para os pesos (float32)</span></div>
+        <div><b id="a6-mul">–</b><span>multiplicações por imagem</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Retinografia real (Hao et al., CC BY 4.0) · contas exatas, arquitetura ilustrativa</p>
+  <aside class="note"><ul><li>Flatten: <code>x.reshape(N, -1)</code> transforma (N, 3, 224, 224) em (N, 150.528). A tira abaixo da foto mostra a ideia numa miniatura: a imagem vira uma fila de pixels, linha depois de linha.</li><li>Com 224 px e 512 neurônios: 150.528 × 512 + 512 = 77.070.848 parâmetros, ≈ 308 MB em float32, numa camada só. Lembrar que o dataset de Gulshan et al. tinha 128.175 imagens: são mais parâmetros que imagens, de longe. Receita para decorar (overfitting, aula 17).</li><li>Problema 2: o flatten joga fora a vizinhança. O pixel (10, 10) e o (10, 11) estão lado a lado na foto e a 1 posição no vetor; o (10, 10) e o (11, 10) também estão lado a lado na foto, mas a 224 posições no vetor. A camada densa não sabe disso: teria que aprender a geometria do zero.</li><li>Gancho: as redes convolucionais (aula 21) resolvem os dois problemas com a mesma ideia: um filtro pequeno, com poucos pesos, reaproveitado em todas as posições da imagem. Continua sendo produto escalar, só que local.</li><li>Arrastar o lado para 512 px: a contagem passa de 400 milhões de parâmetros. Para 32 px, cabe tranquilo. É a troca da aula 2 (resolução × lesões pequenas) vista pelo lado do custo.</li></ul></aside>
+</section>
+
+<!-- 20 · A REDE EM SHAPES -->
+<section class="slide light" data-t="A rede em shapes">
+  <p class="kicker">Siga o lote de 32 retinas atravessando uma rede pequena</p>
+  <h2 style="font-size:60px">O forward inteiro é uma sequência de <em>@</em> e <em>+</em>.</h2>
+  <div class="a6-mid"><div class="a6-pipe">
+    <div class="st6"><span class="op6">entrada</span><b>(32, 3, 224, 224)</b><span>lote de retinas, como na aula 2</span></div>
+    <span class="ar">→</span>
+    <div class="st6"><span class="op6">reshape</span><b>(32, 150528)</b><span>cada foto vira uma linha</span></div>
+    <span class="ar">→</span>
+    <div class="st6 hot"><span class="op6">@ W₁ + b₁</span><b>(32, 256)</b><span>W₁ (150528, 256) · b₁ (256,)</span></div>
+    <span class="ar">→</span>
+    <div class="st6"><span class="op6">ativação</span><b>(32, 256)</b><span>aula 7 · não muda a shape</span></div>
+    <span class="ar">→</span>
+    <div class="st6 hot"><span class="op6">@ W₂ + b₂</span><b>(32, 1)</b><span>W₂ (256, 1) · uma saída por retina</span></div>
+  </div>
+  <p class="lead" style="color:var(--on-light);margin-top:60px;max-width:1640px">O primeiro eixo, o lote, <strong style="color:var(--cobre)">nunca muda</strong>. Cada camada só troca o último eixo: de d entradas para k neurônios.</p></div>
+  <aside class="note"><ul><li>Pedir à turma que preencha as shapes antes de revelar o slide (pode mostrar só a primeira caixa e perguntar o resto).</li><li>Esta é uma MLP de duas camadas, exatamente o que vocês vão construir do zero com NumPy nas aulas 11 e 12, com o IEEE CIS UnB.</li><li>A ativação é aplicada elemento a elemento, por isso não muda a shape. Sem ela, duas camadas seguidas seriam uma só: X @ W₁ @ W₂ = X @ (W₁ @ W₂), e a composição de funções lineares é linear. É a motivação da aula 7.</li><li>A saída (32, 1) seria a probabilidade de “moderada ou pior”, uma por retina. Cuidado do broadcasting: comparar com labels de shape (32,) gera (32, 32).</li><li>Tensor é o nome geral para essas caixas de números com qualquer número de eixos. O <code>@</code> do NumPy e do PyTorch também funciona em tensores de mais de 2 eixos: trata os eixos da frente como lote e multiplica os dois últimos.</li></ul></aside>
+</section>
+
+<!-- 21 · POR QUE VETORIZAR -->
+<section class="slide dark" data-t="Por que vetorizar">
+  <p class="kicker">A mesma conta, dois jeitos de escrever</p>
+  <h2 style="font-size:58px">Deixe o loop para quem <em>sabe fazer loop</em>.</h2>
+  <div class="a6-loop a6-mid">
+    <div>
+<pre class="code"><span class="c"># três loops em Python: um número por vez</span>
+Y = np.zeros((n, k))
+for i in range(n):
+    for j in range(k):
+        for t in range(d):
+            Y[i, j] += X[i, t] * W[t, j]
+
+<span class="c"># uma linha: o loop roda em código compilado</span>
+Y = X @ W</pre>
+      <p class="small" style="margin-top:18px">Na prática de hoje, vocês medem a diferença com <span class="mono" style="color:var(--cobre)">%timeit</span>.</p>
+    </div>
+    <div class="cols" style="gap:24px">
+      <div class="card"><span class="lbl">Na CPU</span><p>O NumPy entrega a conta para bibliotecas de álgebra linear (BLAS) escritas em C e assembly, que usam instruções vetoriais e a cache com cuidado. O interpretador Python sai do caminho.</p></div>
+      <div class="card hot"><span class="lbl">Na GPU</span><p>Milhares de núcleos simples fazendo multiplica-e-soma em paralelo. GPUs modernas da NVIDIA têm até unidades dedicadas só a multiplicar matrizes (Tensor Cores).</p></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Não citar um número de speedup como lei: depende da máquina, do tamanho das matrizes e da biblioteca BLAS instalada. Para matrizes de algumas centenas de linhas, a diferença costuma ser de várias ordens de grandeza. Que cada grupo meça e anote no notebook: é a evidência da prática.</li><li>BLAS (Basic Linear Algebra Subprograms) é uma interface padrão de rotinas de álgebra linear; o NumPy costuma vir com OpenBLAS. Harris et al. (Nature, 2020) descrevem o NumPy como camada fina sobre esse tipo de código compilado.</li><li>Tensor Cores apareceram nas GPUs NVIDIA a partir da arquitetura Volta, anunciada em maio de 2017 com a Tesla V100 (640 Tensor Cores). Não precisa entrar em detalhe: a mensagem é que o hardware de deep learning é, literalmente, hardware de multiplicar matrizes.</li><li>Ligação com a aula 1: “por que agora?”. Parte da resposta era hardware; aqui fica claro o porquê: redes neurais são, quase inteiras, produtos de matrizes.</li></ul></aside>
+</section>
+
+<!-- 22 · PRÁTICA -->
+<section class="slide light" data-t="Prática">
+  <p class="kicker">Prática · 30 minutos · Colab ou Python local</p>
+  <h2 style="font-size:58px">Implementar a camada <em>Y = X @ W + b</em> com NumPy.</h2>
+  <div class="a6-pr a6-mid">
+    <ol class="qs" style="margin-top:0">
+      <li><div><strong>Produto escalar à mão.</strong><span>Escrevam dot(w, x) com um for e comparem com w @ x.</span></div></li>
+      <li><div><strong>Camada com loops.</strong><span>Três loops, como no slide anterior, para X (n, d) e W (d, k).</span></div></li>
+      <li><div><strong>Camada vetorizada.</strong><span>X @ W + b. Confiram com np.allclose que as duas dão o mesmo.</span></div></li>
+      <li><div><strong>Assert nas shapes.</strong><span>Antes e depois de cada conta. Provoquem os erros do quiz.</span></div></li>
+      <li><div><strong>Meçam.</strong><span>%timeit nas duas versões, com n=256, d=784, k=128. Anotem.</span></div></li>
+    </ol>
+<pre class="code"><span class="c"># esqueleto · complete e meça</span>
+import numpy as np
+rng = np.random.default_rng(0)
+
+n, d, k = 256, 784, 128
+X = rng.normal(size=(n, d))
+W = rng.normal(size=(d, k)) * 0.01
+b = np.zeros(k)
+
+def camada(X, W, b):
+    assert X.shape[1] == W.shape[0], (X.shape, W.shape)
+    Y = X @ W + b
+    assert Y.shape == (X.shape[0], W.shape[1])
+    return Y
+
+Y = camada(X, W, b)
+print(Y.shape)   <span class="c"># (256, 128)</span></pre>
+  </div>
+  <aside class="note"><ul><li>Evidência da aula (plano de curso): as operações de uma camada neural implementadas em NumPy. Entregar o notebook com as duas versões, o <code>np.allclose</code> dando True e os tempos medidos.</li><li>Valores sugeridos: d = 784 é o tamanho de uma imagem 28 × 28 achatada (MNIST, que aparece nas aulas do IEEE CIS UnB). Se o loop triplo demorar demais, reduzir n para 32.</li><li>Desafio para quem terminar: (a) aplicar a camada ao vetor achatado de uma imagem de verdade e reportar a shape; (b) empilhar duas camadas, (n, 784) → (n, 64) → (n, 1), e conferir as shapes a cada passo; (c) provocar o bug (32, 1) − (32,) e explicar a shape do resultado.</li><li>Os pesos multiplicados por 0,01 só evitam números enormes. Inicialização de pesos é assunto do IEEE CIS UnB nas próximas semanas.</li></ul></aside>
+</section>
+
+<!-- 23 · SÍNTESE -->
+<section class="slide copper" data-t="Síntese">
+  <p class="kicker">Uma camada neural cabe em uma linha</p>
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <p class="q" style="font-size:150px;color:var(--white);font-family:var(--f-mono);font-weight:500;letter-spacing:-.04em">Y = X <em style="color:var(--ink);font-style:normal">@</em> W + b</p>
+    <p class="body" style="font-size:34px;max-width:1500px;color:var(--warm)">Linhas de X são exemplos, colunas de W são neurônios, b é somado em todas as linhas, e cada célula de Y é um produto escalar. Se a shape bate, metade do bug já foi.</p>
+  </div>
+  <aside class="note"><ul><li>Pedir que alguém explique a linha em voz alta usando as palavras exemplo, neurônio, produto escalar e broadcasting.</li></ul></aside>
+</section>
+
+<!-- 24 · PARA LEVAR -->
+<section class="slide dark" data-t="Para levar">
+  <p class="kicker">Para levar</p>
+  <div class="cols c3" style="margin-top:60px">
+    <div><p class="big-num">01</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Um neurônio é um produto escalar: mede o quanto a entrada se parece com os pesos.</p></div>
+    <div><p class="big-num">02</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Uma camada, para um lote inteiro, é um único produto de matrizes.</p></div>
+    <div><p class="big-num">03</p><p class="body" style="margin-top:20px;color:var(--paper);font-size:36px">Preveja a shape antes de rodar. Broadcasting errado não dá erro.</p></div>
+  </div>
+  <aside class="note"><ul><li>As três frases resumem a aula. Se a turma lembrar de uma só, que seja a terceira.</li></ul></aside>
+</section>
+
+<!-- 25 · PASSAGEM DE BASTÃO -->
+<section class="slide dark" data-t="Passagem de bastão">
+  <p class="kicker">Fim da Unidade 1 conduzida pela CRATA</p>
+  <h2 style="font-size:60px">A CRATA passa o bastão para o <em>IEEE CIS UnB</em>.</h2>
+  <div class="a6-relay a6-mid">
+    <div>
+      <span class="a6-lbl">Aulas 1 a 6 · Resolver · CRATA</span>
+      <ol>
+        <li><b>Aula 1</b>O que uma rede neural realmente aprende</li>
+        <li><b>Aula 2</b>De problema real a problema de ML</li>
+        <li><b>Aula 3</b>Conhecendo os dados</li>
+        <li><b>Aula 4</b>Treino, validação, teste e baseline</li>
+        <li><b>Aula 5</b>Do neurônio biológico ao perceptron</li>
+        <li><b>Aula 6</b>Álgebra para redes neurais</li>
+      </ol>
+    </div>
+    <div class="card hot">
+      <span class="lbl">Aulas 7 a 32 · IEEE CIS UnB</span>
+      <h3>O projeto continua o mesmo</h3>
+      <p>A ficha do problema, a análise exploratória e o baseline de vocês seguem como ponto de partida.</p>
+      <ul>
+        <li>7 e 8: ativações e perdas, fechando o Resolver</li>
+        <li>9 a 28: Construir, do gradiente aos Transformers</li>
+        <li>29 a 32: Contribuir · Demo Day em 24/02/2027</li>
+        <li>Recesso de 21/12/2026 a 03/01/2027</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="note"><ul><li>Agradecer à turma e apresentar (ou anunciar) quem do IEEE CIS UnB conduz a aula 7.</li><li>Reforçar o que cada grupo deve ter pronto para a aula 7: ficha do problema (aula 2), análise exploratória (aula 3), baseline (aula 4), perceptron (aula 5) e a camada em NumPy de hoje. Tudo no repositório do grupo.</li><li>As aulas 7, 8 e 9 acontecem antes do recesso (14, 16 e 18/12). A retomada é em 04/01/2027, com backpropagation.</li><li>O Demo Day (aula 32, 24/02/2027) é a entrega integradora: projeto funcional, reprodutível e apresentado.</li></ul></aside>
+</section>
+
+<!-- 26 · PRÓXIMA AULA -->
+<section class="slide dark" data-t="Próxima aula">
+  <p class="kicker">Próximo encontro</p>
+  <h2 style="font-size:60px">Sem ativação, empilhar camadas <em>não adianta</em>.</h2>
+  <p class="lead">X @ W₁ @ W₂ é igual a X @ (W₁ @ W₂): duas camadas lineares valem por uma. A aula 7 mostra o que quebra essa linearidade.</p>
+  <div class="card hot" style="margin-top:auto">
+    <span class="lbl">Aula 7 · segunda, 14/12/2026 · 19h · IEEE CIS UnB</span>
+    <h3 style="font-size:44px">Funções de ativação</h3>
+    <p>Sigmoid, tanh, ReLU e softmax. Tragam o notebook de hoje: a camada vetorizada ganha uma ativação.</p>
+  </div>
+  <aside class="note"><ul><li>Deixar a pergunta no ar: se duas camadas lineares viram uma, o que precisa existir entre elas? Resposta na aula 7.</li><li>Lembrar o horário e que a aula é conduzida pelo IEEE CIS UnB, no mesmo canal de sempre.</li></ul></aside>
+</section>
+
+<!-- 27 · REFERÊNCIAS -->
+<section class="slide light" data-t="Referências">
+  <p class="kicker">Referências e cursos usados na construção desta aula</p>
+  <h2 style="font-size:56px">Para ir além</h2>
+  <div class="refs" style="font-size:21px;line-height:1.45">
+    <p><b>Goodfellow, I., Bengio, Y. e Courville, A.</b> Deep Learning, cap. 2 (Linear Algebra). MIT Press, 2016. deeplearningbook.org</p>
+    <p><b>Zhang, A. et al.</b> Dive into Deep Learning, seções 2.1 (manipulação de dados e broadcasting) e 2.3 (álgebra linear). Cambridge University Press, 2023. d2l.ai</p>
+    <p><b>Deisenroth, M., Faisal, A. e Ong, C.</b> Mathematics for Machine Learning, cap. 2 e 3. Cambridge University Press, 2020.</p>
+    <p><b>Chollet, F.</b> Deep Learning with Python, 2. ed., cap. 2 (operações com tensores). Manning, 2021.</p>
+    <p><b>Strang, G.</b> Introduction to Linear Algebra. Wellesley-Cambridge Press.</p>
+    <p><b>3Blue1Brown (G. Sanderson).</b> Essence of Linear Algebra (série de vídeos). youtube.com/3blue1brown</p>
+    <p><b>Harris, C. et al.</b> Array programming with NumPy. Nature, 585, 2020.</p>
+    <p><b>NumPy.</b> Documentação: Broadcasting; numpy.matmul. numpy.org/doc</p>
+    <p><b>Smith, N. J.</b> PEP 465: A dedicated infix operator for matrix multiplication. Python, 2014.</p>
+    <p><b>Stanford CS231n.</b> Python Numpy Tutorial. cs231n.github.io</p>
+  </div>
+  <p class="small" style="margin-top:16px">Features, pesos e pacientes dos exemplos são valores ilustrativos.</p>
+</section>
+
+<!-- 28 · CRÉDITOS -->
+<section class="slide dark" data-t="Créditos das imagens">
+  <p class="kicker">Créditos das imagens</p>
+  <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
+  <div class="refs" style="color:var(--on-dark)">
+    <p><b style="color:var(--paper)">Retinografia com retinopatia diabética</b> · “Fundus - diabetic retinopathy”, Shaofeng Hao et al., CC BY 4.0. Recortada, com a letra do canto removida; miniatura achatada gerada nesta aula.</p>
+  </div>
+  <p class="small" style="margin-top:30px">Foto obtida no Wikimedia Commons (commons.wikimedia.org), reduzida para a apresentação. Diagramas e widgets produzidos para esta aula.</p>
+</section>
+
+<!-- 29 · INSTAGRAM CRATA -->
+<section class="slide copper" data-t="Siga a CRATA">
+  <p class="kicker">Obrigado · até a próxima</p>
+  <div class="grow" style="display:grid;grid-template-columns:1fr 440px;gap:70px;align-items:center">
+   <div>
+    <p class="body" style="font-size:40px;color:var(--warm)">Acompanhe a CRATA no Instagram</p>
+    <p style="font-family:var(--f-display);font-weight:800;font-size:104px;line-height:1;color:var(--white);letter-spacing:-.02em;margin-top:24px">@somoscrata</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:60px;font-family:var(--f-mono);font-size:30px;letter-spacing:.06em;color:var(--ink)">
+      <span>instagram.com/somoscrata</span><span>crata.com.br</span>
+    </div>
+   </div>
+   <figure style="margin:0;background:#fff;border-radius:28px;padding:26px;text-align:center">
+     <img src="img/qr-instagram-crata.svg" alt="QR code para instagram.com/somoscrata" style="width:100%;display:block;image-rendering:pixelated">
+     <figcaption style="font-family:var(--f-mono);font-size:20px;letter-spacing:.1em;color:var(--ink);margin-top:8px">APONTE A CÂMERA</figcaption>
+   </figure>
+  </div>
+  <aside class="note"><ul><li>Deixar este slide na tela enquanto a turma sai.</li></ul></aside>
+</section>
+
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><span id="count"></span><button id="notesBtn" type="button">N · notas</button><button id="fsBtn" type="button">F · tela cheia</button></div>
+<div id="notes"><h4 id="notesTitle"></h4><div id="notesBody"></div></div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  let cur = 0;
+
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  const notes = document.getElementById('notes');
+  const steps = new Map();
+  const setStep = (sl, k) => {
+    steps.set(sl, k);
+    sl.querySelectorAll('.st').forEach((e, j) => e.classList.toggle('on', j === k));
+    sl.querySelectorAll('.sd').forEach((e, j) => { e.classList.toggle('cur', j === k); e.classList.toggle('past', j < k); });
+    sl.querySelectorAll('.rv').forEach((e, j) => e.classList.toggle('on', j <= k));
+    if (sl._onStep) sl._onStep(k);
+  };
+  const initSteps = () => document.querySelectorAll('[data-steps]').forEach(sl => {
+    setStep(sl, 0);
+    sl.querySelectorAll('.sd').forEach(d => d.addEventListener('click', ev => { ev.stopPropagation(); setStep(sl, +d.dataset.go); }));
+  });
+  const next = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) < n - 1) return setStep(sl, steps.get(sl) + 1);
+    if (cur < N - 1) { const t = slides[cur + 1]; if (t.dataset.steps) setStep(t, 0); go(cur + 1); }
+  };
+  const prev = () => {
+    const sl = slides[cur], n = +sl.dataset.steps || 0;
+    if (n && steps.get(sl) > 0) return setStep(sl, steps.get(sl) - 1);
+    if (cur > 0) { const t = slides[cur - 1]; if (t.dataset.steps) setStep(t, +t.dataset.steps - 1); go(cur - 1); }
+  };
+  const go = i => {
+    cur = Math.max(0, Math.min(N - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    document.getElementById('bar').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + N;
+    document.getElementById('notesTitle').textContent = (cur + 1) + ' · ' + (slides[cur].dataset.t || '');
+    const n = slides[cur].querySelector('.note');
+    document.getElementById('notesBody').innerHTML = n ? n.innerHTML : '<p>Sem notas.</p>';
+    if (location.hash.split('.')[0] !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  };
+  const fromHash = () => {
+    const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash); if (!m) return 0;
+    const i = Math.max(0, Math.min(N - 1, +m[1] - 1)), sl = slides[i];
+    if (sl.dataset.steps) setStep(sl, Math.max(0, Math.min(+sl.dataset.steps - 1, (+m[2] || 1) - 1)));
+    return i;
+  };
+  addEventListener('hashchange', () => go(fromHash()));
+
+  const toggleNotes = () => notes.classList.toggle('on');
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  document.getElementById('notesBtn').onclick = toggleNotes;
+  document.getElementById('fsBtn').onclick = toggleFs;
+
+  addEventListener('keydown', e => {
+    if (e.target.isContentEditable || e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(N - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('button,input,label,.slot,canvas,a')) return;
+    const r = stage.getBoundingClientRect();
+    e.clientX > r.left + r.width / 3 ? next() : prev();
+  });
+
+  /* Rede decorativa da capa */
+  (() => {
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const layers = [3, 5, 5, 2], pts = [];
+    layers.forEach((n, li) => { for (let k = 0; k < n; k++) pts.push({ li, x: 420 + li * 140 + (rnd() - .5) * 24, y: 560 + (k - (n - 1) / 2) * 130 + (rnd() - .5) * 30 }); });
+    const L = document.getElementById('net-lines'), G = document.getElementById('net-nodes');
+    if (!L || !G) return;
+    let h = '';
+    pts.forEach(a => pts.forEach(b => { if (b.li === a.li + 1) h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-opacity="${(.15 + rnd() * .45).toFixed(2)}"/>`; }));
+    L.innerHTML = h;
+    G.innerHTML = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.li === 3 ? 16 : 11}" fill="${p.li === 3 ? '#C4622D' : '#1A1A1A'}" stroke="#C4622D" stroke-width="2"/>`).join('');
+  })();
+
+  const $ = id => document.getElementById(id);
+  const fmt = (v, d = 0) => v.toFixed(d).replace('.', ',');
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = r => { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  /* ===== Aula 6 ===== */
+  const NS6 = 'http://www.w3.org/2000/svg';
+  const sv = (p, t, a, txt) => { const e = document.createElementNS(NS6, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+  const f6 = (v, d = 2) => { const s = (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ','); return s.replace(/^-/, '−'); };
+  const arrowDefs = (svg, id, color) => { const d = sv(svg, 'defs', {}); const m = sv(d, 'marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }); sv(m, 'path', { d: 'M0,0 L10,5 L0,10 z', fill: color }); };
+
+  /* Vetor como seta (estático) */
+  (() => {
+    const svg = $('a6-vsvg'); if (!svg) return;
+    const O = [90, 450], S = 95, P = (x, y) => [O[0] + x * S, O[1] - y * S];
+    arrowDefs(svg, 'a6-ar1', '#C4622D');
+    for (let i = 0; i <= 7; i++) { const [x] = P(i, 0); sv(svg, 'line', { x1: x, y1: 40, x2: x, y2: 450, stroke: '#33302C' }); if (i) sv(svg, 'text', { x, y: 478, 'text-anchor': 'middle', fill: '#8C857B', 'font-size': 18, 'font-family': 'DM Mono' }, i); }
+    for (let j = 0; j <= 4; j++) { const [, y] = P(0, j); sv(svg, 'line', { x1: 90, y1: y, x2: 800, y2: y, stroke: '#33302C' }); if (j) sv(svg, 'text', { x: 74, y: y + 6, 'text-anchor': 'end', fill: '#8C857B', 'font-size': 18, 'font-family': 'DM Mono' }, j); }
+    sv(svg, 'text', { x: 800, y: 508, 'text-anchor': 'end', fill: '#8C857B', 'font-size': 19, 'font-family': 'DM Sans' }, 'x₁ · área de exsudatos →');
+    sv(svg, 'text', { x: 100, y: 30, fill: '#8C857B', 'font-size': 19, 'font-family': 'DM Sans' }, '↑ x₂ · hemorragias');
+    [[0.4, 0.3], [0.8, 0.5], [0.3, 1], [5.2, 3.4], [6.1, 2.8], [4.4, 3.8], [1.2, 0.2], [0.6, 0.8]].forEach(([a, b]) => { const [x, y] = P(a, b); sv(svg, 'circle', { cx: x, cy: y, r: 9, fill: '#4A4540' }); });
+    const [x, y] = P(1.5, 2);
+    sv(svg, 'line', { x1: O[0], y1: O[1], x2: x, y2: y, stroke: '#C4622D', 'stroke-width': 6, 'marker-end': 'url(#a6-ar1)' });
+    sv(svg, 'line', { x1: x, y1: y, x2: x, y2: O[1], stroke: '#C4622D', 'stroke-dasharray': '6 6', 'stroke-opacity': .5 });
+    sv(svg, 'line', { x1: x, y1: y, x2: O[0], y2: y, stroke: '#C4622D', 'stroke-dasharray': '6 6', 'stroke-opacity': .5 });
+    sv(svg, 'text', { x: x + 18, y: y - 10, fill: '#F7F5F1', 'font-size': 28, 'font-family': 'DM Mono' }, 'x = (1,5, 2)');
+    sv(svg, 'text', { x: 790, y: 30, 'text-anchor': 'end', fill: '#8C857B', 'font-size': 19, 'font-family': 'DM Sans' }, 'outros pacientes (cinza)');
+  })();
+
+  /* Produto escalar com setas arrastáveis */
+  (() => {
+    const svg = $('a6-dsvg'); if (!svg) return;
+    const W = 900, H = 620, S = 62, O = [W / 2, H / 2];
+    const toP = (a, b) => [O[0] + a * S, O[1] - b * S], toV = (x, y) => [(x - O[0]) / S, (O[1] - y) / S];
+    const d = sv(svg, 'defs', {});
+    const cp = sv(d, 'clipPath', { id: 'a6-clip' }); sv(cp, 'rect', { x: 0, y: 0, width: W, height: H, rx: 20 });
+    [['a6-aw', '#C4622D'], ['a6-ax', '#F7F5F1']].forEach(([id, c]) => { const m = sv(d, 'marker', { id, viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }); sv(m, 'path', { d: 'M0,0 L10,5 L0,10 z', fill: c }); });
+    const g = sv(svg, 'g', { 'clip-path': 'url(#a6-clip)' });
+    const half = sv(g, 'polygon', { fill: 'rgba(196,98,45,.13)' });
+    for (let i = -7; i <= 7; i++) sv(g, 'line', { x1: O[0] + i * S, y1: 0, x2: O[0] + i * S, y2: H, stroke: i ? '#2A2724' : '#4A4540' });
+    for (let j = -5; j <= 5; j++) sv(g, 'line', { x1: 0, y1: O[1] - j * S, x2: W, y2: O[1] - j * S, stroke: j ? '#2A2724' : '#4A4540' });
+    const dline = sv(g, 'line', { stroke: '#C4622D', 'stroke-width': 3, 'stroke-dasharray': '12 8' });
+    const proj = sv(g, 'line', { stroke: '#F7F5F1', 'stroke-width': 2, 'stroke-dasharray': '4 6', 'stroke-opacity': .6 });
+    const arc = sv(g, 'path', { fill: 'none', stroke: '#8C857B', 'stroke-width': 2 });
+    const lw = sv(g, 'line', { stroke: '#C4622D', 'stroke-width': 7, 'marker-end': 'url(#a6-aw)' });
+    const lx = sv(g, 'line', { stroke: '#F7F5F1', 'stroke-width': 7, 'marker-end': 'url(#a6-ax)' });
+    const tw = sv(g, 'text', { fill: '#C4622D', 'font-size': 30, 'font-family': 'DM Mono', 'font-weight': 500 }, 'w');
+    const tx = sv(g, 'text', { fill: '#F7F5F1', 'font-size': 30, 'font-family': 'DM Mono', 'font-weight': 500 }, 'x');
+    const hw = sv(g, 'circle', { r: 20, fill: 'rgba(196,98,45,.35)', stroke: '#C4622D', 'stroke-width': 2, class: 'h' });
+    const hx = sv(g, 'circle', { r: 20, fill: 'rgba(247,245,241,.25)', stroke: '#F7F5F1', 'stroke-width': 2, class: 'h' });
+    let w = [0.8, 0.5].map(v => v * 4), x = [1.5, 2], drag = null;
+    w = [3.2, 2];
+    const upd = () => {
+      const b = +$('a6-b').value, nw = Math.hypot(...w), nx = Math.hypot(...x), dot = w[0] * x[0] + w[1] * x[1];
+      const [ox, oy] = O, [wx, wy] = toP(...w), [xx, xy] = toP(...x);
+      lw.setAttribute('x1', ox); lw.setAttribute('y1', oy); lw.setAttribute('x2', wx); lw.setAttribute('y2', wy);
+      lx.setAttribute('x1', ox); lx.setAttribute('y1', oy); lx.setAttribute('x2', xx); lx.setAttribute('y2', xy);
+      hw.setAttribute('cx', wx); hw.setAttribute('cy', wy); hx.setAttribute('cx', xx); hx.setAttribute('cy', xy);
+      tw.setAttribute('x', wx + 18); tw.setAttribute('y', wy - 16); tx.setAttribute('x', xx + 18); tx.setAttribute('y', xy - 16);
+      // reta de decisão: w·p + b = 0
+      if (nw > 0.05) {
+        const u = [w[0] / nw, w[1] / nw], c = [-b / nw * u[0], -b / nw * u[1]], t = [-u[1], u[0]], L = 40;
+        const A = toP(c[0] + t[0] * L, c[1] + t[1] * L), B = toP(c[0] - t[0] * L, c[1] - t[1] * L);
+        dline.setAttribute('x1', A[0]); dline.setAttribute('y1', A[1]); dline.setAttribute('x2', B[0]); dline.setAttribute('y2', B[1]);
+        const C = toP(c[0] - t[0] * L + u[0] * L, c[1] - t[1] * L + u[1] * L), D = toP(c[0] + t[0] * L + u[0] * L, c[1] + t[1] * L + u[1] * L);
+        half.setAttribute('points', [A, B, C, D].map(p => p.join(',')).join(' '));
+        const pr = dot / nw, P = toP(u[0] * pr, u[1] * pr);
+        proj.setAttribute('x1', xx); proj.setAttribute('y1', xy); proj.setAttribute('x2', P[0]); proj.setAttribute('y2', P[1]);
+      }
+      const aw = Math.atan2(w[1], w[0]), ax = Math.atan2(x[1], x[0]);
+      let th = nw && nx ? Math.acos(Math.max(-1, Math.min(1, dot / nw / nx))) : 0;
+      let a0 = aw, da = ax - aw; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      const R = 46, p0 = [ox + R * Math.cos(a0), oy - R * Math.sin(a0)], p1 = [ox + R * Math.cos(a0 + da), oy - R * Math.sin(a0 + da)];
+      arc.setAttribute('d', `M${p0[0]},${p0[1]} A${R},${R} 0 0 ${da > 0 ? 0 : 1} ${p1[0]},${p1[1]}`);
+      $('a6-dv').textContent = f6(dot, 1);
+      $('a6-dc').textContent = `${f6(w[0], 1)}×${f6(x[0], 1)} + ${f6(w[1], 1)}×${f6(x[1], 1)}`;
+      $('a6-nw').textContent = f6(nw, 2); $('a6-nx').textContent = f6(nx, 2);
+      $('a6-th').textContent = Math.round(th * 180 / Math.PI) + '°';
+      const z = dot + b; $('a6-z').textContent = f6(z, 1); $('a6-bo').textContent = f6(b, 1);
+      $('a6-vd').textContent = Math.abs(dot) < 0.3 ? 'Perpendiculares: w · x ≈ 0' : (z > 0 ? 'w · x + b > 0 → encaminhar' : 'w · x + b ≤ 0 → não encaminhar');
+    };
+    const snap = v => Math.round(v * 10) / 10;
+    const pt = e => { const r = svg.getBoundingClientRect(); return toV((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H).map(v => Math.max(-6.8, Math.min(6.8, snap(v)))); };
+    hw.addEventListener('pointerdown', e => { drag = 'w'; svg.setPointerCapture(e.pointerId); e.stopPropagation(); });
+    hx.addEventListener('pointerdown', e => { drag = 'x'; svg.setPointerCapture(e.pointerId); e.stopPropagation(); });
+    svg.addEventListener('pointermove', e => { if (!drag) return; const p = pt(e); p[1] = Math.max(-4.8, Math.min(4.8, p[1])); if (drag === 'w') w = p; else x = p; upd(); });
+    svg.addEventListener('pointerup', () => drag = null);
+    svg.addEventListener('click', e => e.stopPropagation());
+    $('a6-b').addEventListener('input', upd);
+    $('s-a6dot').querySelectorAll('[data-p]').forEach(bt => bt.addEventListener('click', () => {
+      const p = +bt.dataset.p; w = [3.2, 2];
+      x = p === 0 ? [2.4, 1.5] : p === 1 ? [-1.5, 2.4] : [-2.4, -1.5]; upd();
+    }));
+    upd();
+  })();
+
+  /* Neurônio → camada */
+  (() => {
+    const sec = $('s-a6lay'), svg = $('a6-lsvg'); if (!svg) return;
+    const IN = [[120, 190], [120, 370]], NE = [[560, 120], [560, 280], [560, 440]];
+    const nrs = NE.map((p, j) => {
+      const g = sv(svg, 'g', { class: 'nr' });
+      IN.forEach(q => sv(g, 'line', { x1: q[0] + 50, y1: q[1], x2: p[0] - 50, y2: p[1], stroke: '#C4622D', 'stroke-width': 3, 'stroke-opacity': .7 }));
+      sv(g, 'circle', { cx: p[0], cy: p[1], r: 50, fill: '#1A1A1A', stroke: '#C4622D', 'stroke-width': 3 });
+      sv(g, 'text', { x: p[0], y: p[1] + 10, 'text-anchor': 'middle', fill: '#F7F5F1', 'font-size': 28, 'font-family': 'DM Mono' }, 'z' + '₁₂₃'[j]);
+      sv(g, 'line', { x1: p[0] + 50, y1: p[1], x2: p[0] + 150, y2: p[1], stroke: '#8C857B', 'stroke-width': 2 });
+      return g;
+    });
+    IN.forEach((q, i) => { sv(svg, 'circle', { cx: q[0], cy: q[1], r: 50, fill: '#262422', stroke: '#F7F5F1', 'stroke-width': 3 }); sv(svg, 'text', { x: q[0], y: q[1] + 10, 'text-anchor': 'middle', fill: '#F7F5F1', 'font-size': 28, 'font-family': 'DM Mono' }, 'x' + '₁₂'[i]); });
+    const eq = sv(svg, 'text', { x: 410, y: 545, 'text-anchor': 'middle', fill: '#C4622D', 'font-size': 30, 'font-family': 'DM Mono' }, '');
+    const cells = [...$('a6-W').querySelectorAll('tr')].slice(1).map(r => [...r.querySelectorAll('td')]);
+    const ths = [...$('a6-W').querySelectorAll('th.c')];
+    const caps = [
+      '<b>Neurônio 1</b> é o perceptron da aula 5: z₁ = 0,8·x₁ + 0,5·x₂ + b₁. Seus pesos são a coluna 1.',
+      '<b>Neurônio 2</b> recebe as mesmas entradas, com outros pesos: z₂ = −1·x₁ + 1·x₂ + b₂.',
+      '<b>Neurônio 3</b>: z₃ = 0,5·x₁ − 0,5·x₂ + b₃. Três neurônios, três colunas.',
+      'As três somas de uma vez: <b>z = x @ W + b</b>, com x (2,) @ W (2, 3) → z (3,).'];
+    sec._onStep = k => {
+      const n = Math.min(k, 2);
+      nrs.forEach((g, j) => g.style.opacity = j <= n ? 1 : .08);
+      cells.forEach(r => r.forEach((c, j) => { c.classList.toggle('on', j <= n); c.classList.toggle('cur', k < 3 ? j === k : true); c.style.opacity = j <= n ? 1 : .25; }));
+      ths.forEach((t, j) => t.style.opacity = j <= n ? 1 : .25);
+      eq.textContent = k === 3 ? 'z = x @ W + b' : '';
+      $('a6-lcap').innerHTML = caps[k];
+    };
+  })();
+
+  /* Produto matricial célula a célula */
+  (() => {
+    const sec = $('s-a6mm'); if (!sec) return;
+    const X = [[1.5, 2], [0.5, 0], [3, 1]], W = [[0.8, -1, 0.5], [0.5, 1, -0.5]], PN = ['A', 'B', 'C'];
+    const Y = X.map(r => W[0].map((_, j) => r[0] * W[0][j] + r[1] * W[1][j]));
+    const tab = (el, M) => { el.innerHTML = M.map(r => '<tr>' + r.map(v => `<td>${f6(v)}</td>`).join('') + '</tr>').join(''); return [...el.querySelectorAll('tr')].map(r => [...r.children]); };
+    const cX = tab($('a6-mX'), X), cW = tab($('a6-mW'), W), cY = tab($('a6-mY'), Y);
+    sec._onStep = k => {
+      const c = k - 1, i = Math.floor(c / 3), j = c % 3;
+      cX.forEach((r, a) => r.forEach(e => { e.classList.toggle('hl', k > 0 && a === i); e.classList.toggle('dim', k > 0 && a !== i); }));
+      cW.forEach(r => r.forEach((e, b) => { e.classList.toggle('hl', k > 0 && b === j); e.classList.toggle('dim', k > 0 && b !== j); }));
+      cY.forEach((r, a) => r.forEach((e, b) => { const n = a * 3 + b; e.classList.toggle('e', n > c); e.classList.toggle('cur', n === c); }));
+      $('a6-mc').innerHTML = k === 0
+        ? 'Y[i, j] = linha i de X · coluna j de W<small>Clique para calcular a primeira célula: paciente A, neurônio 1.</small>'
+        : `Y[${PN[i]}, ${j + 1}] = ${f6(X[i][0])} × ${f6(W[0][j])} + ${f6(X[i][1])} × ${f6(W[1][j])} = <em>${f6(Y[i][j])}</em><small>paciente ${PN[i]} · neurônio ${j + 1}${k === 9 ? ' · 9 células × 2 multiplicações = 18 multiplicações no total' : ''}</small>`;
+    };
+  })();
+
+  /* Quiz de shapes */
+  { const s = $('s-a6qz'); if (s) s._onStep = k => s.querySelectorAll('.a6-qz .it').forEach((e, i) => e.classList.toggle('rev', i < k)); }
+
+  /* Flatten + contagem de parâmetros */
+  (() => {
+    const sec = $('s-a6fl'); if (!sec) return;
+    const SID = [32, 64, 128, 224, 512, 1024], KS = [1, 16, 64, 128, 512, 1024, 4096];
+    const big = n => n >= 1e9 ? f6(n / 1e9, 1) + ' bi' : n >= 1e6 ? f6(n / 1e6, 1) + ' mi' : n.toLocaleString('pt-BR');
+    const upd = () => {
+      const s = SID[+$('a6-s').value], k = KS[+$('a6-k').value], d = s * s * 3, p = d * k + k;
+      $('a6-so').textContent = s + ' px'; $('a6-ko').textContent = k.toLocaleString('pt-BR');
+      $('a6-eq').innerHTML = `<b>${s}×${s}×3</b> = ${d.toLocaleString('pt-BR')} entradas × <b>${k.toLocaleString('pt-BR')}</b> + ${k.toLocaleString('pt-BR')} bias`;
+      $('a6-pv').textContent = p.toLocaleString('pt-BR');
+      const mb = p * 4 / 1e6; $('a6-mb').textContent = mb >= 1000 ? f6(mb / 1000, 1) + ' GB' : f6(mb, mb < 10 ? 1 : 0) + ' MB';
+      $('a6-mul').textContent = big(d * k);
+    };
+    $('a6-s').addEventListener('input', upd); $('a6-k').addEventListener('input', upd); upd();
+    const cv = $('a6-strip'), c = cv.getContext('2d'), im = new Image();
+    im.onload = () => {
+      const o = document.createElement('canvas'); o.width = o.height = 20; o.getContext('2d').drawImage(im, 0, 0, 20, 20);
+      for (let r = 0; r < 20; r++) c.drawImage(o, 0, r, 20, 1, r * 20, 0, 20, 1);
+    };
+    im.src = 'img/retina-rd.jpg';
+  })();
+
+
+  initSteps();
+  go(fromHash());
+})();
+</script>
+</body>
+</html>
