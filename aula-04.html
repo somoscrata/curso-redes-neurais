@@ -1619,21 +1619,6 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
   <aside class="note"><ul><li>Esquema simplificado, sem escala. O cérebro humano tem da ordem de 86 bilhões de neurônios, e cada um pode ter milhares de sinapses.</li><li>As quatro ideias que o neurônio artificial herdou: (1) várias entradas; (2) cada entrada tem uma força própria, que pode ser positiva (excitatória) ou negativa (inibitória); (3) as entradas se somam; (4) existe um limiar a partir do qual o neurônio “dispara”.</li><li>O que <strong>não</strong> herdou: o tempo (neurônios reais disparam em sequências de pulsos, com frequência), a química das sinapses, a geometria dos dendritos, o fato de o cérebro não aprender por backpropagation (até onde se sabe). Redes neurais artificiais são matemática inspirada, não um modelo do cérebro.</li><li>Frase para a turma: um avião não bate as asas. A inspiração foi o pássaro; o que funciona é aerodinâmica.</li></ul></aside>
 </section>
 
-<!-- 22 · ROSENBLATT / MARK I -->
-<section class="slide dark" data-t="Rosenblatt e o Mark I">
-  <p class="kicker">1958 · Frank Rosenblatt · Cornell Aeronautical Laboratory</p>
-  <h2 style="font-size:60px">O perceptron de Rosenblatt: um neurônio que <em>ajusta os próprios pesos</em></h2>
-  <div class="mk">
-    <figure class="ph mk-img"><img src="img/mark1-perceptron-usn.jpg" alt="Um operador ajusta a câmera do Mark I Perceptron, apontada para um cartaz com a letra C; ao fundo, os painéis da máquina"><figcaption>Mark I Perceptron<small>foto oficial da Marinha dos EUA, divulgada em 24/06/1960 · domínio público</small></figcaption></figure>
-    <div class="mk-side">
-      <div><b>400</b><p>fotocélulas formavam uma “retina” de <strong>20 × 20</strong> pixels.</p></div>
-      <div><b>pesos</b><p>eram <strong>potenciômetros</strong>, girados por motores durante o treino.</p></div>
-      <div class="hot"><b>aprender</b><p>era errar e <strong>girar os botões</strong> na direção do acerto.</p></div>
-    </div>
-  </div>
-  <p class="src">F. Rosenblatt, “The perceptron: a probabilistic model for information storage and organization in the brain”, Psychological Review, 1958 · foto: U.S. Navy (USN 710739), 1960, domínio público</p>
-  <aside class="note"><ul><li>Antes dele: em 1943, McCulloch e Pitts já tinham proposto um neurônio de limiar, com entradas 0 ou 1, que virava a porta lógica E ou OU conforme o limiar. Mas os números eram fixos, escolhidos à mão, como o nosso 5. A novidade de Rosenblatt é que a máquina ajusta os números a partir de exemplos.</li><li>O artigo é de 1958. Naquele ano o perceptron ainda era um programa: a demonstração de julho de 1958 rodou num computador IBM 704, o do Weather Bureau. A máquina Mark I veio depois, no Cornell Aeronautical Laboratory, e foi apresentada ao público em junho de 1960 (a foto do slide foi divulgada pela Marinha em 24/06/1960). A pesquisa era patrocinada pelo Office of Naval Research, com apoio do Rome Air Development Center, da Força Aérea.</li><li>Na foto: um operador ajusta a câmera, o “olho” da máquina, apontada para um cartaz com a letra C, iluminado por duas lâmpadas; ao fundo, os gabinetes do Mark I. As fotocélulas viram pixels; um painel de fios ligava pixels às unidades de associação; os pesos eram potenciômetros com motores. É, literalmente, uma rede neural feita de fios e motores. Segundo a legenda oficial da foto, treinada com letras de um tipo ela as identificava sem erro; misturando um segundo tipo de letra, acertava 85% das vezes.</li><li>A imprensa exagerou. New York Times, 8 de julho de 1958, despacho da agência UPI com a manchete “New Navy Device Learns by Doing”: a Marinha esperava que a máquina viesse a andar, falar, ver, escrever, se reproduzir e ter consciência da própria existência. A expectativa inflada é parte do que levou à decepção dos anos 70.</li><li>Ligação com o nosso problema: a “retina” de 20×20 do Mark I é um tensor de 400 números, como uma foto das nossas câmeras, reduzida a 224 × 224 em cores, é um tensor de 150.528 (aula 2). A ideia não mudou; a escala, sim.</li></ul></aside>
-</section>
 
 <!-- 23 · ANATOMIA -->
 <section class="slide light" data-t="Anatomia do perceptron" id="a5-anat" data-steps="4">
@@ -1892,8 +1877,7 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
   <p class="kicker">Créditos das imagens</p>
   <h2 style="font-size:52px">Imagens usadas nesta aula</h2>
   <div class="refs" style="color:var(--on-dark)">
-    <p><b style="color:var(--paper)">Mark I Perceptron</b> · “330-PSA-80-60 (USN 710739)”, foto oficial da Marinha dos EUA divulgada em 24/06/1960, acervo do National Museum of the U.S. Navy, domínio público (PD-USNavy). Recortada e reduzida.</p>
-    <p><b style="color:var(--paper)">Catetos em armadilha fotográfica</b> · “Collared peccary (Pecari tajacu) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
+        <p><b style="color:var(--paper)">Catetos em armadilha fotográfica</b> · “Collared peccary (Pecari tajacu) at the Rio Doce state park 001”, Richard Hatakeyama, CC BY-SA 4.0. Reduzida e recortada.</p>
     <p><b style="color:var(--paper)">Diagramas e gráficos</b> · desenhados para esta aula</p>
   </div>
   <p class="small" style="margin-top:30px">Fotos obtidas no Wikimedia Commons (commons.wikimedia.org), reduzidas para a apresentação.</p>
