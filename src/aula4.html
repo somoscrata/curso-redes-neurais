@@ -251,37 +251,31 @@
   <p class="kicker">O primeiro baseline · sem rede, sem treino</p>
   <h2 style="font-size:52px">5 ou mais blocos diferentes do fundo → <em>tem animal</em>.</h2>
   <div class="rule2">
-    <figure><img src="img/armadilha-cateto.jpg" alt="Foto de armadilha fotográfica com catetos"><figcaption>a câmera não se move: o que mudou em relação ao fundo é candidato a animal</figcaption></figure>
+    <figure class="bk">
+      <img src="img/armadilha-cateto.jpg" alt="Foto de armadilha fotográfica com catetos, dividida em 10 blocos">
+      <div class="bk-g">
+        <i>5</i><i>12</i><i class="on">36</i><i>10</i><i>8</i>
+        <i class="on">48</i><i class="on">33</i><i class="on">64</i><i class="on">27</i><i class="on">39</i>
+      </div>
+      <figcaption>número em cada bloco: quanto o brilho mudou em relação à foto vazia (ilustrativo)</figcaption>
+    </figure>
     <div>
-      <pre class="code"><span class="c"># foto e fundo (mesma câmera, vazia) em cinza,</span>
-<span class="c"># cortados em 10 blocos: brilho médio de cada um</span>
-dif = abs(blocos(foto) - blocos(fundo))
-n_mudou = (dif &gt; 25).sum()
-tem_animal = n_mudou &gt;= <span class="s">5</span></pre>
-      <div class="cols c2" style="margin-top:30px;gap:26px">
-        <div class="card"><span class="lbl">Enxerga</span><p>Animal grande, claro, perto da câmera.</p></div>
-        <div class="card"><span class="lbl">Não enxerga</span><p>Animal na sombra ou camuflado. Confunde nuvem e sol com animal.</p></div>
+      <ol class="bk-s">
+        <li><div><b>Guardar o fundo.</b><span>Uma foto vazia da mesma câmera. A câmera não se move, então o fundo quase não muda.</span></div></li>
+        <li><div><b>Comparar bloco a bloco.</b><span>Dividir as duas fotos em 10 blocos e medir quanto o brilho médio de cada bloco mudou (escala de 0 a 255).</span></div></li>
+        <li><div><b>Contar os blocos que mudaram.</b><span>Mudou mais de 25 → o bloco conta. Se 5 ou mais blocos contam → tem animal.</span></div></li>
+      </ol>
+      <p class="bk-r">Nesta foto: <b>6 de 10</b> blocos mudaram · 6 ≥ 5 → <b>tem animal</b></p>
+      <div class="cols c2" style="margin-top:26px;gap:26px">
+        <div class="card"><span class="lbl">Acerta</span><p>Animal grande, claro, perto da câmera.</p></div>
+        <div class="card"><span class="lbl">Erra</span><p>Animal na sombra ou camuflado. Nuvem e sol mudando a luz.</p></div>
       </div>
     </div>
   </div>
   <p class="src" style="color:var(--on-light-soft)">Foto real de armadilha fotográfica (R. Hatakeyama, CC BY-SA 4.0) · os limiares 25 e 5 são ilustrativos, ajustados na validação</p>
-  <aside class="note"><ul><li>A tarefa: foto vazia ou com animal? É o filtro que vem antes de identificar a espécie, e o que mais poupa trabalho de quem rotula.</li><li>A câmera fica presa numa árvore, então o fundo quase não muda. A regra compara cada foto com uma foto vazia da mesma câmera, bloco a bloco. <code>blocos</code> é uma função de três linhas: passa a imagem para cinza e tira a média do brilho numa grade de 2 × 5.</li><li>Os números 25 e 5 são parâmetros, e são ilustrativos. Mesmo uma regra manual tem parâmetros, e eles devem ser escolhidos na validação, não no teste.</li><li>Guardar essa forma da regra, “n_mudou ≥ 5”: logo depois da prática 1 a pergunta vai ser quem escolheu o 5, e a regra reaparece como x₁ ≥ 5, um neurônio com w₁ = 1 e b = −5.</li><li>Por que vale a pena: custa uma tarde, é explicável para a equipe de campo, e diz quanto da tarefa é “fácil”. Se a rede neural não superar essa regra, algo está errado na rede, nos dados ou na divisão.</li><li>Zinkevich, regra nº 1 (aula 2): não tenha medo de lançar sem ML. Uma regra assim também é um modelo.</li></ul></aside>
+  <aside class="note"><ul><li>A tarefa: foto vazia ou com animal? É o filtro que vem antes de identificar a espécie, e o que mais poupa trabalho de quem rotula.</li><li>A câmera fica presa numa árvore, então o fundo quase não muda. A regra compara cada foto com uma foto vazia da mesma câmera, bloco a bloco, numa grade de 2 × 5. Os números na foto são ilustrativos: mostram os blocos onde estão os catetos mudando bastante e os de mata quase nada.</li><li>Em código, são três linhas: <code>dif = abs(blocos(foto) - blocos(fundo))</code>; <code>n_mudou = (dif &gt; 25).sum()</code>; <code>tem_animal = n_mudou &gt;= 5</code>. <code>blocos</code> passa a imagem para cinza e tira o brilho médio de cada bloco.</li><li>Os números 25 e 5 são parâmetros, e são ilustrativos. Mesmo uma regra manual tem parâmetros, e eles devem ser escolhidos na validação, não no teste.</li><li>Guardar essa forma da regra, “n_mudou ≥ 5”: logo depois da prática 1 a pergunta vai ser quem escolheu o 5, e a regra reaparece como x₁ ≥ 5, um neurônio com w₁ = 1 e b = −5.</li><li>Por que vale a pena: custa uma tarde, é explicável para a equipe de campo, e diz quanto da tarefa é “fácil”. Se a rede neural não superar essa regra, algo está errado na rede, nos dados ou na divisão.</li><li>Zinkevich, regra nº 1 (aula 2): não tenha medo de lançar sem ML. Uma regra assim também é um modelo.</li></ul></aside>
 </section>
 
-<!-- 18 · ESCADA DE BASELINES -->
-<section class="slide dark" data-t="Escada de baselines" data-steps="4">
-  <p class="kicker">No mesmo teste, por visita · cada degrau custa mais e precisa render mais</p>
-  <h2 style="font-size:58px">Comparação de <em>baselines</em>: cada modelo precisa superar o anterior</h2>
-  <div class="bl">
-    <div class="bl-h"><span></span><span>Acurácia</span><span>Animais encontrados</span></div>
-    <div class="bl-r rv"><div class="bl-n"><b>Classe majoritária</b><small>sempre “vazia”</small></div><div class="bl-b"><i style="width:54%"></i><em>54%</em></div><div class="bl-b s"><i style="width:0%"></i><em>0%</em></div></div>
-    <div class="bl-r rv"><div class="bl-n"><b>Regra dos blocos</b><small>2 limiares, escritos à mão</small></div><div class="bl-b"><i style="width:74%"></i><em>74%</em></div><div class="bl-b s"><i style="width:62%"></i><em>62%</em></div></div>
-    <div class="bl-r rv"><div class="bl-n"><b>Regressão logística</b><small>em 10 medidas simples da foto</small></div><div class="bl-b"><i style="width:85%"></i><em>85%</em></div><div class="bl-b s"><i style="width:80%"></i><em>80%</em></div></div>
-    <div class="bl-r rv nn"><div class="bl-n"><b>Rede neural</b><small>aulas 11 a 24</small></div><div class="bl-b"><i style="width:0"></i><em>?</em></div><div class="bl-b s"><i style="width:0"></i><em>?</em></div></div>
-  </div>
-  <p class="src">Valores ilustrativos, com 46% de fotos com animal · animais encontrados = sensibilidade, que ganha nome e fórmula na aula 20</p>
-  <aside class="note"><ul><li>Um degrau por clique.</li><li>Degrau 1, classe majoritária: o “modelo preguiçoso” da aula 2. Com 54% de fotos vazias (a proporção que a aula 3 encontrou), acerta 54% sem encontrar um único animal. Por isso olhamos as duas colunas.</li><li>Degrau 2, a regra: encontra boa parte dos animais, com alarmes falsos quando a luz muda. Já é útil.</li><li>Degrau 3, regressão logística: um modelo linear simples sobre poucas medidas extraídas da foto (blocos que mudaram, brilho médio, contraste, hora do dia…). Treina em segundos. É o baseline “de ML”. A regressão logística é, aliás, um neurônio só, com uma curva suave na saída. O perceptron que montamos daqui a pouco é o mesmo neurônio com um degrau.</li><li>Degrau 4: a rede tem que superar o degrau 3 de forma clara, no mesmo teste e com a mesma divisão. Se ganha por 0,5 ponto, talvez não valha o custo (aula 28).</li><li>Os números são ilustrativos. Cada grupo começa a preencher a sua própria escada agora, na prática 1, com os números reais do seu dataset, e acrescenta o degrau do perceptron na prática 2.</li></ul></aside>
-</section>
 
 <!-- 19 · PRÁTICA 1 -->
 <section class="slide dark" data-t="Prática 1">
@@ -602,7 +596,7 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
     <p><b>Zhang, C. et al.</b> Understanding deep learning requires rethinking generalization. ICLR, 2017.</p>
     <p><b>Zinkevich, M.</b> Rules of Machine Learning: Best Practices for ML Engineering. Google.</p>
   </div>
-  <p class="small" style="margin-top:16px">Pontos do ajuste de curva, notas da simulação, visitas da divisão e números da escada de baselines são dados ilustrativos.</p>
+  <p class="small" style="margin-top:16px">Pontos do ajuste de curva, notas da simulação e visitas da divisão são dados ilustrativos, assim como as mudanças de brilho na regra dos blocos.</p>
 </section>
 
 <!-- 36 · REFERÊNCIAS 2 -->
