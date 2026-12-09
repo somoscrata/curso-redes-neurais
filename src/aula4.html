@@ -319,7 +319,7 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
     <p class="q" style="color:var(--white);font-size:92px">“5 ou mais blocos diferentes → tem animal.” <em style="color:var(--ink);font-style:normal">Quem escolheu o 5?</em></p>
     <p class="lead" style="color:var(--warm);max-width:1500px">E se os contornos novos também contassem? Quanto vale cada medida? Como seria uma regra melhor?</p>
   </div>
-  <aside class="note"><ul><li>O número 5 é ilustrativo: o importante é que alguém escolheu um limiar olhando os dados.</li><li>A segunda medida: além do brilho, dá para contar em quantos blocos apareceu um contorno que não existia no fundo. Uma nuvem muda o brilho de muitos blocos sem criar contorno nenhum; um animal na sombra quase não muda o brilho, mas tem contorno.</li><li>Perguntar à turma como seria uma regra melhor. Costumam aparecer coisas como “brilho + contorno ≥ 8” ou “brilho ≥ 5 ou contorno ≥ 6”. Anotar duas no quadro: a primeira é exatamente um perceptron (pesos 1 e 1, limiar 8). Voltamos a ela daqui a quatro slides, em “A regra era um perceptron”.</li><li>É a virada da aula. Até aqui, quem escolhia os números do modelo éramos nós, e a validação só conferia a escolha. A pergunta agora: e se, em vez de a gente chutar os números, eles fossem ajustados pelos exemplos? É isso que Rosenblatt fez em 1958.</li></ul></aside>
+  <aside class="note"><ul><li>O número 5 é ilustrativo: o importante é que alguém escolheu um limiar olhando os dados.</li><li>A segunda medida: além do brilho, dá para contar em quantos blocos apareceu um contorno que não existia no fundo. Uma nuvem muda o brilho de muitos blocos sem criar contorno nenhum; um animal na sombra quase não muda o brilho, mas tem contorno.</li><li>Perguntar à turma como seria uma regra melhor. Costumam aparecer coisas como “brilho + contorno ≥ 8” ou “brilho ≥ 5 ou contorno ≥ 6”. Anotar duas no quadro: a primeira é exatamente um perceptron (pesos 1 e 1, limiar 8, ou seja, bias −8). Vale dizer isso em voz alta ao chegar na anatomia do perceptron: a regra dos blocos também é um, com w₁ = 1, w₂ = 0 e b = −5.</li><li>É a virada da aula. Até aqui, quem escolhia os números do modelo éramos nós, e a validação só conferia a escolha. A pergunta agora: e se, em vez de a gente chutar os números, eles fossem ajustados pelos exemplos? É isso que Rosenblatt fez em 1958.</li></ul></aside>
 </section>
 
 <!-- 21 · NEURÔNIO BIOLÓGICO -->
@@ -414,18 +414,6 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
   <aside class="note"><ul><li>Começa configurado como a regra dos blocos: w₁ = 1, w₂ = 0, b = −5, ou seja, “tem animal se blocos de brilho − 5 ≥ 0”. Os contornos não contam (peso zero: a linha some).</li><li>Roteiro: (1) com x₁ = 6, x₂ = 2, diz que tem animal. (2) Baixar x₁ para 3 e subir x₂ para 9: um animal na sombra, que quase não muda o brilho mas tem contorno nítido. A regra diz “vazia”. Faz sentido? (3) Subir w₂ para 0,6: agora os contornos contam. (4) Pedir para alguém achar pesos que acertem as duas fotos.</li><li>Experimentar w₂ negativo: o neurônio passa a dizer que contorno novo é sinal de foto vazia. Os números não sabem nada de floresta; quem dá sentido a eles são os dados (parte 4).</li><li>A espessura da linha mostra o tamanho do peso; a cor, o sinal (cobre positivo, cinza negativo).</li></ul></aside>
 </section>
 
-<!-- 25 · A REGRA ERA UM PERCEPTRON -->
-<section class="slide dark" data-t="A regra era um perceptron" id="a5-eq" data-steps="3">
-  <p class="kicker">O baseline, reescrito</p>
-  <h2 style="font-size:60px">Toda regra de limiar é um perceptron com pesos <em>escolhidos à mão</em>.</h2>
-  <div class="eq">
-    <div class="eq-r rv"><span class="lbl">Regra dos blocos</span><p class="eq-f">x₁ ≥ 5</p><p class="eq-c">“5 ou mais blocos diferentes → tem animal”</p></div>
-    <div class="eq-r rv"><span class="lbl">Como perceptron</span><p class="eq-f"><b>1</b>·x₁ + <b>0</b>·x₂ <b>− 5</b> ≥ 0</p><p class="eq-c">w₁ = 1 · w₂ = 0 · b = −5</p></div>
-    <div class="eq-r hot rv"><span class="lbl">Regra com duas medidas</span><p class="eq-f"><b>1</b>·x₁ + <b>1</b>·x₂ <b>− 8</b> ≥ 0</p><p class="eq-c">“brilho + contorno ≥ 8” · w₁ = 1 · w₂ = 1 · b = −8</p></div>
-  </div>
-  <p class="eq-les">No perceptron, os pesos e o bias são <em>ajustados a partir dos exemplos</em>.</p>
-  <aside class="note"><ul><li>Se a turma propôs outra regra em “Quem escolheu o 5?”, usá-la no lugar do terceiro exemplo.</li><li>Regras com “ou” (brilho ≥ 5 <em>ou</em> contorno ≥ 6) não cabem num único perceptron: precisam de dois neurônios combinados. É uma prévia da parte 4.</li><li>Isso também justifica o baseline: comparar o perceptron treinado com a regra à mão é comparar o mesmo modelo com números escolhidos de dois jeitos. Se o treinado não ganhar, algo está errado com os dados ou com o treino.</li></ul></aside>
-</section>
 
 <!-- 26 · PARTE 4 -->
 <section class="slide copper" data-t="Parte 4">
