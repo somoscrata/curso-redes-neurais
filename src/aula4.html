@@ -399,26 +399,6 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
   <aside class="note"><ul><li>Começa configurado como a regra dos blocos: w₁ = 1, w₂ = 0, b = −5, ou seja, “tem animal se blocos de brilho − 5 ≥ 0”. Os contornos não contam (peso zero: a linha some).</li><li>Roteiro: (1) com x₁ = 6, x₂ = 2, diz que tem animal. (2) Baixar x₁ para 3 e subir x₂ para 9: um animal na sombra, que quase não muda o brilho mas tem contorno nítido. A regra diz “vazia”. Faz sentido? (3) Subir w₂ para 0,6: agora os contornos contam. (4) Pedir para alguém achar pesos que acertem as duas fotos.</li><li>Experimentar w₂ negativo: o neurônio passa a dizer que contorno novo é sinal de foto vazia. Os números não sabem nada de floresta; quem dá sentido a eles são os dados (parte 4).</li><li>A espessura da linha mostra o tamanho do peso; a cor, o sinal (cobre positivo, cinza negativo).</li></ul></aside>
 </section>
 
-<!-- + · EXEMPLO DE MLP -->
-<section class="slide dark" data-t="Exemplo de MLP" id="a4-mlp-s">
-  <p class="kicker">Vários neurônios em camadas · pesos escolhidos à mão, só para ver o cálculo</p>
-  <h2 style="font-size:56px">Uma rede de duas camadas (MLP) para <em>foto vazia ou com animal</em></h2>
-  <div class="neu">
-    <div>
-      <svg id="a4-mlp" viewBox="0 0 1000 560" width="1000" height="560"></svg>
-      <p class="neu-f" id="a4-mlp-f">–</p>
-    </div>
-    <div class="neu-side">
-      <span class="lbl">O exemplo</span>
-      <div class="ctl"><label><span>x₁ · blocos de brilho</span><span id="a4-mx1o">6</span></label><input type="range" id="a4-mx1" min="0" max="10" step="1" value="6"></div>
-      <div class="ctl"><label><span>x₂ · blocos de contorno</span><span id="a4-mx2o">2</span></label><input type="range" id="a4-mx2" min="0" max="10" step="1" value="2"></div>
-      <div class="mlp-pre"><button class="btn sm" type="button" data-x="6,2">Animal perto</button><button class="btn sm" type="button" data-x="2,6">Animal na sombra</button><button class="btn sm" type="button" data-x="8,0">Nuvem</button><button class="btn sm" type="button" data-x="1,1">Vazia</button></div>
-      <span class="lbl" style="margin-top:14px">Camada escondida</span>
-      <div class="mlp-h" id="a4-mlp-h"></div>
-    </div>
-  </div>
-  <aside class="note"><ul><li>MLP (multilayer perceptron) é isto: neurônios iguais ao do slide anterior, organizados em camadas. As saídas da camada escondida viram as entradas do neurônio de saída.</li><li>Cada neurônio escondido responde a uma pergunta simples: h₁ “a luz mudou em 5 ou mais blocos?”; h₂ “apareceu contorno em 3 ou mais blocos?”; h₃ “a luz mudou muito <strong>sem</strong> contorno?”, que é o padrão de uma nuvem passando. A saída junta as três: tem animal se h₁ ou h₂ disparam, a não ser que h₃ dispare (peso −2).</li><li>Roteiro com os botões: “Animal perto” (6, 2): h₁ dispara, saída 1. “Animal na sombra” (2, 6): a regra dos blocos dizia vazia; aqui h₂ dispara e a rede acerta. “Nuvem” (8, 0): h₁ dispara, mas h₃ também, e o −2 derruba a saída: vazia. Um neurônio sozinho não consegue acertar esses três casos ao mesmo tempo; a camada escondida consegue.</li><li>Os pesos foram escolhidos à mão para o cálculo ficar legível. Numa rede de verdade ninguém escolhe: eles são aprendidos com os exemplos, com gradiente e backpropagation (aulas 9 a 12), e os neurônios escondidos raramente têm um significado tão limpo.</li><li>Gancho para a parte 4: o XOR mostra o mesmo fenômeno no menor exemplo possível.</li></ul></aside>
-</section>
 
 
 <!-- 26 · PARTE 4 -->
@@ -497,6 +477,27 @@ for m in [DummyClassifier(strategy=<span class="s">"most_frequent"</span>),
     </div>
   </div>
   <aside class="note"><ul><li>Desafio para a turma: alguém consegue 4 de 4? Não consegue: os dois pontos cobre estão em cantos opostos, e os dois cinza também. Qualquer reta que deixa os dois cobre do mesmo lado leva junto pelo menos um cinza.</li><li>Prova curta, se alguém pedir: (0,1) e (1,0) exigem w₂ + b ≥ 0 e w₁ + b ≥ 0; (0,0) e (1,1) exigem b &lt; 0 e w₁ + w₂ + b &lt; 0. Somando as duas primeiras: w₁ + w₂ + 2b ≥ 0, logo w₁ + w₂ + b ≥ −b &gt; 0. Contradição.</li><li>O botão “treinar” aplica a regra do perceptron por 20 épocas: os erros por época nunca chegam a zero. É o caso não separável do teorema de convergência: sem reta que separe, a regra nunca para.</li><li>História: em 1969, o livro Perceptrons, de Minsky e Papert, provou que um perceptron de uma camada não calcula funções como o XOR. Muita gente leu como “redes neurais não funcionam”, e o interesse e o financiamento caíram por mais de uma década, o primeiro inverno das redes neurais (linha do tempo da aula 1). Já se sabia que camadas resolveriam o XOR; faltava saber treiná-las, o que veio com o backpropagation, popularizado em 1986 (aula 10).</li><li>Nas fotos das câmeras, um padrão tipo XOR apareceria se a combinação de sinais importasse mais que cada um sozinho. Em imagens, quase tudo é assim: um pixel escuro sozinho não diz nada; o que importa é a combinação com os vizinhos.</li></ul></aside>
+</section>
+
+<!-- + · EXEMPLO DE MLP -->
+<section class="slide dark" data-t="Exemplo de MLP" id="a4-mlp-s">
+  <p class="kicker">Vários neurônios em camadas · pesos escolhidos à mão, só para ver o cálculo</p>
+  <h2 style="font-size:56px">Uma rede de duas camadas (MLP) para <em>foto vazia ou com animal</em></h2>
+  <div class="neu">
+    <div>
+      <svg id="a4-mlp" viewBox="0 0 1000 560" width="1000" height="560"></svg>
+      <p class="neu-f" id="a4-mlp-f">–</p>
+    </div>
+    <div class="neu-side">
+      <span class="lbl">O exemplo</span>
+      <div class="ctl"><label><span>x₁ · blocos de brilho</span><span id="a4-mx1o">6</span></label><input type="range" id="a4-mx1" min="0" max="10" step="1" value="6"></div>
+      <div class="ctl"><label><span>x₂ · blocos de contorno</span><span id="a4-mx2o">2</span></label><input type="range" id="a4-mx2" min="0" max="10" step="1" value="2"></div>
+      <div class="mlp-pre"><button class="btn sm" type="button" data-x="6,2">Animal perto</button><button class="btn sm" type="button" data-x="2,6">Animal na sombra</button><button class="btn sm" type="button" data-x="8,0">Nuvem</button><button class="btn sm" type="button" data-x="1,1">Vazia</button></div>
+      <span class="lbl" style="margin-top:14px">Camada escondida</span>
+      <div class="mlp-h" id="a4-mlp-h"></div>
+    </div>
+  </div>
+  <aside class="note"><ul><li>MLP (multilayer perceptron) é isto: neurônios iguais ao do slide anterior, organizados em camadas. As saídas da camada escondida viram as entradas do neurônio de saída.</li><li>Cada neurônio escondido responde a uma pergunta simples: h₁ “a luz mudou em 5 ou mais blocos?”; h₂ “apareceu contorno em 3 ou mais blocos?”; h₃ “a luz mudou muito <strong>sem</strong> contorno?”, que é o padrão de uma nuvem passando. A saída junta as três: tem animal se h₁ ou h₂ disparam, a não ser que h₃ dispare (peso −2).</li><li>Roteiro com os botões: “Animal perto” (6, 2): h₁ dispara, saída 1. “Animal na sombra” (2, 6): a regra dos blocos dizia vazia; aqui h₂ dispara e a rede acerta. “Nuvem” (8, 0): h₁ dispara, mas h₃ também, e o −2 derruba a saída: vazia. Um neurônio sozinho não consegue acertar esses três casos ao mesmo tempo; a camada escondida consegue.</li><li>Os pesos foram escolhidos à mão para o cálculo ficar legível. Numa rede de verdade ninguém escolhe: eles são aprendidos com os exemplos, com gradiente e backpropagation (aulas 9 a 12), e os neurônios escondidos raramente têm um significado tão limpo.</li><li>O slide anterior mostrou que um neurônio não resolve o XOR. Aqui a camada escondida resolve um caso real parecido (animal perto, animal na sombra e nuvem). O próximo slide mostra o mesmo truque no menor exemplo possível: o XOR com duas retas.</li></ul></aside>
 </section>
 
 <!-- 31 · DUAS RETAS RESOLVEM -->
