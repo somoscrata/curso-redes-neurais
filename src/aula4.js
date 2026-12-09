@@ -245,51 +245,52 @@
     ids.forEach(k => el[k].addEventListener('input', upd)); upd();
   })();
 
-  /* Widget: exemplo de MLP (2 entradas → 3 escondidos → 1 saída, degrau, pesos à mão) */
+  /* Widget: exemplo de MLP no XOR (2 entradas → A, B → C, degrau, pesos à mão) */
   (() => {
     const s = $('a4-mlp'); if (!s) return;
     const H = [
-      { w: [1, 0], b: -5, nm: 'h₁ · a luz mudou', f: 'x₁ − 5 ≥ 0' },
-      { w: [0, 1], b: -3, nm: 'h₂ · tem contorno', f: 'x₂ − 3 ≥ 0' },
-      { w: [1, -2], b: -4, nm: 'h₃ · só luz (nuvem?)', f: 'x₁ − 2x₂ − 4 ≥ 0' }];
-    const WO = [1, 1, -2], BO = -1;
-    const x1 = $('a4-mx1'), x2 = $('a4-mx2'), g = mk5(s, 'g', {});
-    const IX = 90, IY = [170, 400], HX = 450, HY = [90, 280, 470], OX = 740, OY = 280, RX = 915;
+      { w: [1, 1], b: -0.5, nm: 'A · OU', f: 'x₁ + x₂ − 0,5 ≥ 0' },
+      { w: [-1, -1], b: 1.5, nm: 'B · NÃO-E', f: '−x₁ − x₂ + 1,5 ≥ 0' }];
+    const WO = [1, 1], BO = -1.5, g = mk5(s, 'g', {}), seen = new Set();
+    const IX = 100, IY = [150, 410], HX = 480, HY = [150, 410], OX = 760, OY = 280, RX = 920;
+    const net = x => { const hz = H.map(h => h.w[0] * x[0] + h.w[1] * x[1] + h.b), hv = hz.map(z => z >= 0 ? 1 : 0); const oz = WO[0] * hv[0] + WO[1] * hv[1] + BO; return { hz, hv, oz, y: oz >= 0 ? 1 : 0 }; };
+    let x = [0, 1];
+    const lab = (tx, ty, t) => mk5(g, 'text', { x: tx, y: ty, 'text-anchor': 'middle', style: 'font:500 22px var(--f-mono);fill:#F7F5F1;paint-order:stroke;stroke:#1A1A1A;stroke-width:8px' }, t);
     const upd = () => {
-      const x = [+x1.value, +x2.value];
-      $('a4-mx1o').textContent = x[0]; $('a4-mx2o').textContent = x[1];
-      const hz = H.map(h => h.w[0] * x[0] + h.w[1] * x[1] + h.b), hv = hz.map(z => z >= 0 ? 1 : 0);
-      const oz = WO.reduce((a, w, k) => a + w * hv[k], BO), y = oz >= 0 ? 1 : 0;
+      seen.add(x.join(','));
+      const { hz, hv, oz, y } = net(x);
       g.innerHTML = '';
-      const line = (xa, ya, xb, yb, w, on) => mk5(g, 'line', { x1: xa, y1: ya, x2: xb, y2: yb, stroke: w === 0 ? '#33302C' : w > 0 ? COB : GRY, 'stroke-width': w === 0 ? 2 : 2 + Math.abs(w) * 4, 'stroke-dasharray': w === 0 ? '6 8' : 'none', opacity: on ? 1 : .35, 'stroke-linecap': 'round' });
-      H.forEach((h, k) => IY.forEach((iy, i) => line(IX, iy, HX, HY[k], h.w[i], x[i] > 0)));
+      const line = (xa, ya, xb, yb, w, on) => mk5(g, 'line', { x1: xa, y1: ya, x2: xb, y2: yb, stroke: w > 0 ? COB : GRY, 'stroke-width': 2 + Math.abs(w) * 4, opacity: on ? 1 : .3, 'stroke-linecap': 'round' });
+      H.forEach((h, k) => IY.forEach((iy, i) => line(IX, iy, HX, HY[k], h.w[i], x[i])));
       H.forEach((h, k) => line(HX, HY[k], OX, OY, WO[k], hv[k]));
-      [['+1', 590, 150], ['+1', 590, 268], ['−2', 590, 400]].forEach(([t, tx, ty]) => mk5(g, 'text', { x: tx, y: ty, 'text-anchor': 'middle', style: 'font:500 24px var(--f-mono);fill:#F7F5F1' }, t));
+      [[250, 128, '+1'], [250, 432, '−1'], [212, 206, '−1'], [212, 360, '+1'], [630, 196, '+1'], [630, 372, '+1']].forEach(([tx, ty, t]) => lab(tx, ty, t));
       IY.forEach((iy, i) => {
-        mk5(g, 'circle', { cx: IX, cy: iy, r: 54, fill: '#0D0D0D', stroke: '#D8D3CB', 'stroke-width': 3 });
-        mk5(g, 'text', { x: IX, y: iy + 16, 'text-anchor': 'middle', style: 'font:700 44px var(--f-body);fill:#F7F5F1' }, String(x[i]));
-        mk5(g, 'text', { x: IX, y: iy + (i ? 92 : -70), 'text-anchor': 'middle', style: 'font:400 19px var(--f-mono);fill:#8C857B' }, i ? 'contorno' : 'brilho');
+        mk5(g, 'circle', { cx: IX, cy: iy, r: 54, fill: x[i] ? '#F7F5F1' : '#0D0D0D', stroke: '#D8D3CB', 'stroke-width': 3 });
+        mk5(g, 'text', { x: IX, y: iy + 16, 'text-anchor': 'middle', style: `font:700 46px var(--f-body);fill:${x[i] ? '#0D0D0D' : '#F7F5F1'}` }, String(x[i]));
+        mk5(g, 'text', { x: IX, y: iy + (i ? 92 : -72), 'text-anchor': 'middle', style: 'font:400 20px var(--f-mono);fill:#8C857B' }, i ? 'x₂' : 'x₁');
       });
       H.forEach((h, k) => {
-        mk5(g, 'circle', { cx: HX, cy: HY[k], r: 50, fill: hv[k] ? COB : '#262422', stroke: '#D8D3CB', 'stroke-width': 3 });
-        mk5(g, 'text', { x: HX, y: HY[k] + 15, 'text-anchor': 'middle', style: 'font:700 42px var(--f-body);fill:#fff' }, String(hv[k]));
-        mk5(g, 'text', { x: HX, y: HY[k] - 62, 'text-anchor': 'middle', style: 'font:500 19px var(--f-mono);fill:#8C857B' }, 'h' + '₁₂₃'[k]);
+        mk5(g, 'circle', { cx: HX, cy: HY[k], r: 56, fill: hv[k] ? COB : '#262422', stroke: '#D8D3CB', 'stroke-width': 3 });
+        mk5(g, 'text', { x: HX, y: HY[k] + 16, 'text-anchor': 'middle', style: 'font:700 44px var(--f-body);fill:#fff' }, String(hv[k]));
+        mk5(g, 'text', { x: HX, y: HY[k] + (k ? 94 : -72), 'text-anchor': 'middle', style: 'font:500 20px var(--f-mono);fill:#8C857B' }, (k ? 'B' : 'A') + ' · b = ' + f1(h.b));
       });
-      mk5(g, 'text', { x: HX, y: 548, 'text-anchor': 'middle', style: 'font:400 18px var(--f-mono);fill:#8C857B' }, 'camada escondida');
       mk5(g, 'circle', { cx: OX, cy: OY, r: 64, fill: '#262422', stroke: '#D8D3CB', 'stroke-width': 3 });
       mk5(g, 'text', { x: OX, y: OY - 12, 'text-anchor': 'middle', style: 'font:400 18px var(--f-mono);fill:#8C857B' }, 'z');
       mk5(g, 'text', { x: OX, y: OY + 28, 'text-anchor': 'middle', style: `font:500 34px var(--f-mono);fill:${y ? COB : '#D8D3CB'}` }, f1(oz));
-      mk5(g, 'line', { x1: OX, y1: OY + 64, x2: OX, y2: OY + 120, stroke: GRY, 'stroke-width': 4 });
-      mk5(g, 'text', { x: OX, y: OY + 146, 'text-anchor': 'middle', style: 'font:500 22px var(--f-mono);fill:#F7F5F1' }, 'b = −1');
-      mk5(g, 'line', { x1: OX + 64, y1: OY, x2: RX - 56, y2: OY, stroke: GRY, 'stroke-width': 4 });
-      mk5(g, 'circle', { cx: RX, cy: OY, r: 56, fill: y ? COB : '#4A4540' });
-      mk5(g, 'text', { x: RX, y: OY + 18, 'text-anchor': 'middle', style: 'font:700 50px var(--f-body);fill:#fff' }, String(y));
-      mk5(g, 'text', { x: RX - 10, y: OY + 100, 'text-anchor': 'middle', style: `font:600 24px var(--f-body);fill:${y ? COB : '#D8D3CB'}` }, y ? 'tem animal' : 'vazia');
-      $('a4-mlp-h').innerHTML = H.map((h, k) => `<div><p><b>${h.nm}</b><span>${h.f}</span></p><i class="${hv[k] ? 'on' : ''}">${hv[k]}</i></div>`).join('');
-      $('a4-mlp-f').innerHTML = `saída: z = ${hv[0]} + ${hv[1]} − 2·${hv[2]} − 1 = <b>${f1(oz)}</b> → ŷ = <b>${y}</b>`;
+      mk5(g, 'text', { x: OX, y: OY + 104, 'text-anchor': 'middle', style: 'font:500 20px var(--f-mono);fill:#8C857B' }, 'C · b = −1,5');
+      mk5(g, 'line', { x1: OX + 64, y1: OY, x2: RX - 52, y2: OY, stroke: GRY, 'stroke-width': 4 });
+      mk5(g, 'circle', { cx: RX, cy: OY, r: 52, fill: y ? COB : '#4A4540' });
+      mk5(g, 'text', { x: RX, y: OY + 17, 'text-anchor': 'middle', style: 'font:700 48px var(--f-body);fill:#fff' }, String(y));
+      mk5(g, 'text', { x: RX, y: OY - 70, 'text-anchor': 'middle', style: 'font:500 20px var(--f-mono);fill:#8C857B' }, 'ŷ');
+      $('a4-mlp-h').innerHTML = H.map((h, k) => `<div><p><b>${h.nm}</b><span>${h.f.replace(/x₁/g, 'x₁').replace('≥ 0', '')}= ${f1(hz[k])} ≥ 0?</span></p><i class="${hv[k] ? 'on' : ''}">${hv[k]}</i></div>`).join('');
+      $('a4-mlp-f').innerHTML = `saída C: z = ${hv[0]} + ${hv[1]} − 1,5 = <b>${f1(oz)}</b> → ŷ = <b>${y}</b>`;
+      $('a4-mlp-t').innerHTML = '<tr><th>x₁</th><th>x₂</th><th>A</th><th>B</th><th>ŷ</th><th>XOR</th></tr>' + [[0, 0], [0, 1], [1, 0], [1, 1]].map(p => {
+        const k = p.join(','), r = net(p), v = seen.has(k);
+        return `<tr class="${k === x.join(',') ? 'cur' : ''}"><td>${p[0]}</td><td>${p[1]}</td><td>${v ? r.hv[0] : '·'}</td><td>${v ? r.hv[1] : '·'}</td><td class="${v ? 'ok' : ''}">${v ? r.y : '·'}</td><td>${p[0] ^ p[1]}</td></tr>`;
+      }).join('');
+      s.closest('section').querySelectorAll('.mlp-pre button').forEach(bt => bt.classList.toggle('on', bt.dataset.x === x.join(',')));
     };
-    [x1, x2].forEach(e => e.addEventListener('input', upd));
-    s.closest('section').querySelectorAll('.mlp-pre button').forEach(bt => bt.addEventListener('click', ev => { ev.stopPropagation(); const [a, c] = bt.dataset.x.split(','); x1.value = a; x2.value = c; upd(); }));
+    s.closest('section').querySelectorAll('.mlp-pre button').forEach(bt => bt.addEventListener('click', ev => { ev.stopPropagation(); x = bt.dataset.x.split(',').map(Number); upd(); }));
     upd();
   })();
 
